@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="世界护照：12 个地标、6 大洲、12 枚汉字印章，每打卡一次盖一枚，集满就是你的环球纪念页。" />
+  <meta name="description" content="世界护照：24 个地标、6 大洲、24 枚汉字印章，每打卡一次盖一枚，集满就是你的环球纪念页。" />
   <meta name="theme-color" content="#070c14" />
   <title>世界护照 · 世界留言簿 · 世界足迹</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c14' stroke='%23e3b56a' stroke-width='2'/%3E%3Cpath d='M32 18c-6 0-10 4.6-10 10.4 0 7.4 10 17.6 10 17.6s10-10.2 10-17.6C42 22.6 38 18 32 18z' fill='%23e3b56a'/%3E%3C/svg%3E" />
@@ -36,6 +36,10 @@
       <a class="rail-item" href="landmarks.html" data-nav="atlas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4.8h9.2A2.6 2.6 0 0 1 16.8 7.4v12.2H7.6A2.6 2.6 0 0 1 5 17z" stroke-linejoin="round"/><path d="M5 17a2.6 2.6 0 0 1 2.6-2.6h9.2"/></svg>
         <span>图鉴</span>
+      </a>
+      <a class="rail-item" href="guides.html" data-nav="guides">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 20V4" stroke-linecap="round"/><path d="M6 5.5h9.4l1.8 2.4-1.8 2.4H6" stroke-linejoin="round"/><path d="M6 12.6h6.2l1.4 2-1.4 2H6" stroke-linejoin="round"/></svg>
+        <span>攻略</span>
       </a>
       <a class="rail-item is-active" href="passport.html" data-nav="passport" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9.2 3.5v17"/><circle cx="14.2" cy="9" r="2.1"/><path d="M12.2 14.2h4" stroke-linecap="round"/></svg>
@@ -142,7 +146,7 @@
           <div class="pp-gate-quick-list" id="ppGateQuickList"></div>
         </div>
 
-        <!-- 12 格未点亮预览（不可点，纯展示） -->
+        <!-- 24 格未点亮预览（不可点，纯展示；6 列 × 4 行） -->
         <div class="pp-gate-preview" aria-hidden="true">
           <div class="pp-gate-preview-grid">
             <span class="pp-seal pp-seal--sm"><b>墙</b></span>
@@ -157,9 +161,21 @@
             <span class="pp-seal pp-seal--sm"><b>炬</b></span>
             <span class="pp-seal pp-seal--sm"><b>城</b></span>
             <span class="pp-seal pp-seal--sm"><b>帆</b></span>
+            <span class="pp-seal pp-seal--sm"><b>窟</b></span>
+            <span class="pp-seal pp-seal--sm"><b>布</b></span>
+            <span class="pp-seal pp-seal--sm"><b>寺</b></span>
+            <span class="pp-seal pp-seal--sm"><b>巅</b></span>
+            <span class="pp-seal pp-seal--sm"><b>钟</b></span>
+            <span class="pp-seal pp-seal--sm"><b>堂</b></span>
+            <span class="pp-seal pp-seal--sm"><b>堡</b></span>
+            <span class="pp-seal pp-seal--sm"><b>光</b></span>
+            <span class="pp-seal pp-seal--sm"><b>峡</b></span>
+            <span class="pp-seal pp-seal--sm"><b>像</b></span>
+            <span class="pp-seal pp-seal--sm"><b>瀑</b></span>
+            <span class="pp-seal pp-seal--sm"><b>礁</b></span>
           </div>
         </div>
-        <p class="pp-gate-preview-cap">集满 12 枚，六大洲就都到过了。</p>
+        <p class="pp-gate-preview-cap">集满 24 枚，六大洲就都到过了。</p>
       </div>
     </section>
 
@@ -182,7 +198,7 @@
           <div class="pp-hero-text">
             <p class="eyebrow"><span class="eyebrow-dot"></span>PASSPORT · 世界护照</p>
             <h1 id="ppHeroTitle">你的世界护照</h1>
-            <p class="pp-hero-desc">每到一个地标，就有一枚汉字印章落进这本册子。集满 12 枚，六大洲就都到过了。</p>
+            <p class="pp-hero-desc">每到一个地标，就有一枚汉字印章落进这本册子。集满 24 枚，六大洲就都到过了。</p>
           </div>
 
           <div class="pp-cover" id="ppCover" aria-hidden="true">
@@ -228,24 +244,24 @@
         <div class="pp-progress" id="ppProgress">
           <div class="pp-progress-head">
             <p class="pp-progress-count">
-              <b id="ppCount">0</b><span class="pp-progress-total"> / 12 枚印章</span>
+              <b id="ppCount">0</b><span class="pp-progress-total"> / 24 枚印章</span>
             </p>
             <span class="pp-percent" id="ppPercent">0%</span>
           </div>
 
-          <div class="pp-bar" id="ppBar" role="progressbar" aria-label="集章进度" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
+          <div class="pp-bar" id="ppBar" role="progressbar" aria-label="集章进度" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
             <i class="pp-bar-fill" id="ppBarFill"></i>
           </div>
 
           <div class="pp-progress-meta">
-            <span class="pp-remain" id="ppRemain">还差 12 枚集满</span>
+            <span class="pp-remain" id="ppRemain">还差 24 枚集满</span>
             <div class="pp-continents" id="ppContinents" aria-label="六大洲集章进度">
-              <span class="pp-cont" data-continent="亚洲">亚洲 <b>0/5</b></span>
-              <span class="pp-cont" data-continent="欧洲">欧洲 <b>0/3</b></span>
-              <span class="pp-cont" data-continent="非洲">非洲 <b>0/1</b></span>
-              <span class="pp-cont" data-continent="北美洲">北美洲 <b>0/1</b></span>
-              <span class="pp-cont" data-continent="南美洲">南美洲 <b>0/1</b></span>
-              <span class="pp-cont" data-continent="大洋洲">大洋洲 <b>0/1</b></span>
+              <span class="pp-cont" data-continent="亚洲">亚洲 <b>0/9</b></span>
+              <span class="pp-cont" data-continent="欧洲">欧洲 <b>0/7</b></span>
+              <span class="pp-cont" data-continent="非洲">非洲 <b>0/2</b></span>
+              <span class="pp-cont" data-continent="北美洲">北美洲 <b>0/2</b></span>
+              <span class="pp-cont" data-continent="南美洲">南美洲 <b>0/2</b></span>
+              <span class="pp-cont" data-continent="大洋洲">大洋洲 <b>0/2</b></span>
             </div>
           </div>
 
@@ -255,7 +271,7 @@
               <a class="btn btn-primary btn-sm" id="ppNextLink" href="index.html?lm=great-wall#checkin">去盖这枚章 →</a>
             </div>
             <div class="pp-complete-note" id="ppCompleteNote" hidden>
-              <span class="pp-complete-text">12 枚已全部集齐 · 环球集章完成</span>
+              <span class="pp-complete-text" id="ppCompleteText">24 枚已全部集齐 · 环球集章完成</span>
               <button class="pp-linkbtn" type="button" id="ppFinishOpen">查看完成纪念</button>
             </div>
           </div>
@@ -269,14 +285,14 @@
         <!-- 0 章引导 / 空状态文案（JS 控制 hidden 与文案） -->
         <p class="pp-guide" id="ppGuide" hidden></p>
 
-        <!-- 护照内页：米白纸面 + 12 枚印章网格 -->
+        <!-- 护照内页：米白纸面 + 24 枚印章网格（v2.6 起 24 地标） -->
         <div class="pp-paper" id="ppPaper">
           <div class="pp-paper-head">
             <span>PASSPORT OF WORLD FOOTPRINTS</span>
-            <span>PAGE 01 · 12 STAMPS</span>
+            <span>PAGE 01 · 24 STAMPS</span>
           </div>
 
-          <!-- 12 格初始静态占位（未收集态），passport.js 会用 WFStamp.collect() 的结果重渲染 -->
+          <!-- 24 格初始静态占位（未收集态），passport.js 会用 WFStamp.collect() 的结果重渲染 -->
           <div class="pp-grid" id="ppGrid">
             <button type="button" class="pp-stamp" data-stamp="great-wall" data-state="off" aria-label="长城，未收集，去盖章">
               <span class="pp-stamp-top"><span class="pp-no">No.01</span><span class="pp-times" hidden></span></span>
@@ -350,10 +366,82 @@
               <span class="pp-stamp-name">悉尼歌剧院</span>
               <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
             </button>
+            <button type="button" class="pp-stamp" data-stamp="angkor-wat" data-state="off" aria-label="吴哥窟，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.13</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>窟</b></span>
+              <span class="pp-stamp-name">吴哥窟</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="potala-palace" data-state="off" aria-label="布达拉宫，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.14</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>布</b></span>
+              <span class="pp-stamp-name">布达拉宫</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="kiyomizu-dera" data-state="off" aria-label="清水寺，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.15</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>寺</b></span>
+              <span class="pp-stamp-name">清水寺</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="burj-khalifa" data-state="off" aria-label="哈利法塔，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.16</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>巅</b></span>
+              <span class="pp-stamp-name">哈利法塔</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="big-ben" data-state="off" aria-label="大本钟，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.17</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>钟</b></span>
+              <span class="pp-stamp-name">大本钟</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="sagrada-familia" data-state="off" aria-label="圣家堂，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.18</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>堂</b></span>
+              <span class="pp-stamp-name">圣家堂</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="neuschwanstein" data-state="off" aria-label="新天鹅堡，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.19</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>堡</b></span>
+              <span class="pp-stamp-name">新天鹅堡</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="iceland-aurora" data-state="off" aria-label="冰岛极光，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.20</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>光</b></span>
+              <span class="pp-stamp-name">冰岛极光</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="grand-canyon" data-state="off" aria-label="大峡谷，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.21</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>峡</b></span>
+              <span class="pp-stamp-name">大峡谷</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="christ-redeemer" data-state="off" aria-label="里约基督像，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.22</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>像</b></span>
+              <span class="pp-stamp-name">里约基督像</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="victoria-falls" data-state="off" aria-label="维多利亚瀑布，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.23</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>瀑</b></span>
+              <span class="pp-stamp-name">维多利亚瀑布</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="great-barrier-reef" data-state="off" aria-label="大堡礁，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.24</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>礁</b></span>
+              <span class="pp-stamp-name">大堡礁</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
           </div>
 
           <!-- 集满钢印（.pp-paper.is-complete 时由 CSS 显示） -->
-          <div class="pp-complete-stamp" aria-hidden="true">COMPLETE 12/12</div>
+          <div class="pp-complete-stamp" aria-hidden="true">COMPLETE 24/24</div>
         </div>
 
         <!-- 自由地点脚注（customCount > 0 时显示） -->
@@ -378,6 +466,7 @@
             <a href="index.html">首页</a>
             <a href="index.html#explore">地图探索</a>
             <a href="landmarks.html">地标图鉴</a>
+            <a href="guides.html">世界攻略</a>
             <a href="wall.html">足迹墙</a>
             <a href="me.html">我的足迹</a>
             <a href="passport.html">世界护照</a>
@@ -409,7 +498,7 @@
       <button class="modal-close" type="button" data-close-finish aria-label="关闭">×</button>
       <p class="pp-finish-eyebrow">WORLD PASSPORT · CERTIFICATE</p>
       <h2 id="ppFinishTitle">环球集章完成</h2>
-      <p class="pp-finish-sub">六大洲，十二处地标，你已全部盖下。</p>
+      <p class="pp-finish-sub">六大洲，二十四座地标，你已全部盖下。</p>
       <div class="pp-finish-stamps" id="ppFinishStamps" aria-hidden="true"></div>
       <p class="pp-finish-holder">持照人 <b id="ppFinishNick">世界旅人</b><span class="pp-finish-date" id="ppFinishDate"></span></p>
       <p class="pp-finish-bless" id="ppFinishBless">愿你的下一站，也有风景为你盖章。</p>

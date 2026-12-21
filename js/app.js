@@ -374,7 +374,7 @@
       '<div class="spot-empty">' +
       '<div class="spot-empty-mark">◎</div>' +
       "<h3>选一个坐标</h3>" +
-      "<p>金色光点是十二处世界级地标，青色光点是大家自己记录的地方——田间、街角、某个只属于自己的角落。点开任意一个，看看这里发生过的抵达。</p>" +
+      "<p>金色光点是二十四座世界级地标，青色光点是大家自己记录的地方——田间、街角、某个只属于自己的角落。点开任意一个，看看这里发生过的抵达。</p>" +
       "</div>";
   }
 
@@ -636,6 +636,19 @@
     const msgEl = $("#detailMsg");
     msgEl.textContent = row.message || "（只留了一张照片，没说话）";
 
+    /* v2.6：地标足迹 → 「看这份攻略」直达 guides.html#<地标 id>；自由地点没有攻略，隐藏 */
+    const guideEl = $("#detailGuide");
+    if (guideEl) {
+      const lmGuide = row.kind !== "custom" && row.landmark_id ? findLandmark(row.landmark_id) : null;
+      if (lmGuide) {
+        guideEl.hidden = false;
+        guideEl.setAttribute("href", "guides.html#" + encodeURIComponent(lmGuide.id));
+      } else {
+        guideEl.hidden = true;
+        guideEl.setAttribute("href", "guides.html");
+      }
+    }
+
     const freshEl = $("#detailFresh");
     if (freshEl) {
       if (state.detailFresh && state.freshStamp) {
@@ -645,11 +658,12 @@
         const nickEnc = encodeURIComponent(nick);
         let title = "发布完成", sub = "你的这张留影已经钉在地图上了", href = "", linkText = "", seal = "";
         if (fs.type === "new") {
-          const full = fs.count >= (fs.total || 12);
+          const totalAll = fs.total || LANDMARKS.length || 24;
+          const full = fs.count >= totalAll;
           title = full ? "发布完成 · 最后一枚印章入册" : "发布完成 · 新章入册";
           sub = full
-            ? "12 / 12 集章完成，" + nick + " 的世界护照已集满！"
-            : lm.name + "「" + lm.stamp + "」已盖进 " + nick + " 的世界护照（" + fs.count + " / " + (fs.total || 12) + "）";
+            ? fs.count + " / " + totalAll + " 集章完成，" + nick + " 的世界护照已集满！"
+            : lm.name + "「" + lm.stamp + "」已盖进 " + nick + " 的世界护照（" + fs.count + " / " + totalAll + "）";
           href = "passport.html?nick=" + nickEnc + "&stamp=" + encodeURIComponent(lm.id);
           linkText = full ? "去翻开护照 →" : "翻开护照看看 →";
           if (window.WFStamp) seal = window.WFStamp.sealHTML(lm, { on: true, size: "mini", fresh: true });
@@ -661,7 +675,7 @@
           if (window.WFStamp) seal = window.WFStamp.sealHTML(lm, { on: true, size: "mini" });
         } else if (fs.type === "custom") {
           title = "发布完成 · 已收进足迹";
-          sub = "自由地点不占护照的 12 枚章，但会留在你的足迹地图里";
+          sub = "自由地点不占护照的 " + (LANDMARKS.length || 24) + " 枚章，但会留在你的足迹地图里";
           href = "me.html?nick=" + nickEnc;
           linkText = "看我的足迹 →";
         } else if (fs.type === "anon") {
@@ -1563,7 +1577,7 @@
       } else if (isLm && lmObj) {
         const prevCount = prevRec ? prevRec.count : 0;
         if (prevCount === 0) {
-          state.freshStamp = { type: "new", lm: lmObj, nick: nickNow, count: (beforePP ? beforePP.count : 0) + 1, total: (beforePP && beforePP.total) || 12 };
+          state.freshStamp = { type: "new", lm: lmObj, nick: nickNow, count: (beforePP ? beforePP.count : 0) + 1, total: (beforePP && beforePP.total) || LANDMARKS.length || 24 };
         } else {
           state.freshStamp = { type: "repeat", lm: lmObj, nick: nickNow, count: prevCount + 1 };
         }

@@ -593,13 +593,23 @@
 }
 
 /* ---------- v2 移动端与无障碍补丁（v2 §3.6） ---------- */
+/* v2.6 视觉走查：≤1023 有全局底栏（高 64）与右下角「＋ 发布」FAB（right 16 / bottom 78 / 50px），
+   回到顶部在 641–1023 区间原来停在 base 的 right 26 / bottom 26（落进底栏），
+   在 ≤640 又被 FAB 完全压住 —— 统一挪到 FAB 左侧，留 12px 缝 */
+@media (max-width: 1023px) {
+  .to-top {
+    right: 78px;
+    bottom: 80px;
+  }
+}
+
 @media (max-width: 640px) {
-  /* 回到顶部：触控区 ≥44px */
+  /* 回到顶部：触控区 ≥44px（位置沿用上面的 FAB 避让） */
   .to-top {
     width: 46px;
     height: 46px;
-    right: 14px;
-    bottom: 76px;
+    right: 78px;
+    bottom: 78px;
   }
 
   .invite-actions .btn {

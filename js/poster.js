@@ -1,8 +1,8 @@
 /* ============================================================
    D4 · 旅人称号 + 集章海报（js/poster.js · window.WFPoster）
    ------------------------------------------------------------
-   · titleFor(pp) / titleForCount(n)  纯派生称号（0 初来乍到 / 1–2 刚刚启程 /
-     3–5 跨洲旅人 / 6–8 远行者 / 9–11 环球候补 / 12 环球集章家）
+   · titleFor(pp) / titleForCount(n)  纯派生称号（v2.6 起按 24 枚体系标定：
+     0 初来乍到 / 1–3 刚刚启程 / 4–8 跨洲旅人 / 9–14 远行者 / 15–20 环球候补 / 21–24 环球集章家）
    · download({ nick, pp })  Canvas 750×1334 纯绘制 → PNG → 弹层预览 + 下载 / 分享
    全部图形 Canvas 直接画，不加载外域图片（不污染 canvas，离线也能生成）。
    ============================================================ */
@@ -14,14 +14,15 @@ window.WFPoster = (function () {
   var SERIF = '"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif';
   var SANS = '"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
 
-  /* ---------- 称号规则（PRD v2 §6 D4） ---------- */
+  /* ---------- 称号规则（PRD v2 §6 D4；v2.6 随 24 枚印章扩容重新标定档位） ---------- */
   function titleForCount(n) {
     n = Math.max(0, parseInt(n, 10) || 0);
+    /* 0 初来乍到 / 1–3 刚刚启程 / 4–8 跨洲旅人 / 9–14 远行者 / 15–20 环球候补 / 21–24 环球集章家 */
     if (n <= 0) return "初来乍到";
-    if (n <= 2) return "刚刚启程";
-    if (n <= 5) return "跨洲旅人";
-    if (n <= 8) return "远行者";
-    if (n <= 11) return "环球候补";
+    if (n <= 3) return "刚刚启程";
+    if (n <= 8) return "跨洲旅人";
+    if (n <= 14) return "远行者";
+    if (n <= 20) return "环球候补";
     return "环球集章家";
   }
 
@@ -180,15 +181,20 @@ window.WFPoster = (function () {
     ctx.fillText(title, W / 2, pillY + pillH / 2 + 1);
     ctx.textBaseline = "alphabetic";
 
-    /* 12 枚章 4×3 */
+    /* v2.6：24 枚章 6×4（原 12 枚 4×3）。
+       列宽 = 6 × 106，圆心半径 r = 36；4 行行高 142：cy = 470 / 612 / 754 / 896，
+       最末行编号落在 cy + r + 48 = 980，与下方进度区（py = 1070）留出 ~90px，不溢出不重叠。 */
     var ordered = (pp && pp.ordered) || [];
-    var cols = 4;
-    var cellW = 148;
+    var cols = ordered.length > 12 ? 6 : 4;
+    var cellW = cols === 6 ? 106 : 148;
     var gridW = cols * cellW;
     var startX = (W - gridW) / 2;
-    var topY = 478;
-    var rowH = 176;
-    var r = 50;
+    var topY = cols === 6 ? 470 : 478;
+    var rowH = cols === 6 ? 142 : 176;
+    var r = cols === 6 ? 36 : 50;
+    var nameSize = cols === 6 ? 16 : 20;
+    var nameGap = cols === 6 ? 30 : 34;
+    var noGap = cols === 6 ? 47 : 54;
 
     ordered.forEach(function (it, i) {
       var col = i % cols;
@@ -201,22 +207,22 @@ window.WFPoster = (function () {
 
       ctx.textAlign = "center";
       ctx.fillStyle = it.on ? "#3a3127" : "rgba(90,78,60,0.55)";
-      ctx.font = "500 20px " + SANS;
+      ctx.font = "500 " + nameSize + "px " + SANS;
       var lmName = (it.lm && it.lm.name) || "";
       if (lmName) {
-        fitText(ctx, lmName, cellW - 12, 20, 12);
-        ctx.fillText(lmName, cx, cy + r + 34);
+        fitText(ctx, lmName, cellW - (cols === 6 ? 8 : 12), nameSize, cols === 6 ? 11 : 12);
+        ctx.fillText(lmName, cx, cy + r + nameGap);
       }
 
       ctx.fillStyle = "rgba(160,132,84,0.75)";
-      ctx.font = "500 14px " + SANS;
-      ctx.fillText("No." + pad2(i + 1), cx, cy + r + 54);
+      ctx.font = "500 " + (cols === 6 ? 12 : 14) + "px " + SANS;
+      ctx.fillText("No." + pad2(i + 1), cx, cy + r + noGap);
     });
 
     /* 进度区 */
     var py = 1070;
     var count = pp && pp.count != null ? pp.count : 0;
-    var total = pp && pp.total != null ? pp.total : ordered.length || 12;
+    var total = pp && pp.total != null ? pp.total : ordered.length || 24;
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#a08454";
@@ -254,27 +260,28 @@ window.WFPoster = (function () {
     });
     ctx.textAlign = "center";
     ctx.fillStyle = "#3a3127";
+    var contLine = "已点亮 " + got.length + " / 6 大洲" + (got.length ? " · " + got.join(" · ") : " · 还没有大洲亮起");
+    /* v2.6 修（QA P2-1）：6 洲全亮时整行 24px 约 699px，会穿出内框（可用宽 W-224=526）；
+       用 fitText 按 24→16 档自动降字号（6 洲实测落 18px），2/6 与 24/24 两版都不穿框 */
     ctx.font = "600 24px " + SANS;
-    ctx.fillText(
-      "已点亮 " + got.length + " / 6 大洲" + (got.length ? " · " + got.join(" · ") : " · 还没有大洲亮起"),
-      W / 2,
-      barY + 62
-    );
+    fitText(ctx, contLine, W - 224, 24, 16);
+    ctx.fillText(contLine, W / 2, barY + 62);
 
     /* 底部：站点 + 日期 */
     ctx.strokeStyle = "rgba(160,132,84,0.35)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(170, 1222);
-    ctx.lineTo(W - 170, 1222);
+    ctx.moveTo(170, 1212);
+    ctx.lineTo(W - 170, 1212);
     ctx.stroke();
 
     ctx.fillStyle = "#2a241c";
     ctx.font = "700 24px " + SERIF;
-    ctx.fillText("世界足迹 World Footprints", W / 2, 1262);
+    ctx.fillText("世界足迹 World Footprints", W / 2, 1250);
     ctx.fillStyle = "#a08454";
     ctx.font = "500 18px " + SANS;
-    ctx.fillText("一本会生长的世界留言簿 · " + todayStr(), W / 2, 1294);
+    /* v2.6 视觉走查：原 y=1294 落在内框线 (y=1284) 之下，整行上移到 1276，字脚 1281 仍留 3px 余量 */
+    ctx.fillText("一本会生长的世界留言簿 · " + todayStr(), W / 2, 1276);
   }
 
   /* ---------- 弹层 ---------- */

@@ -243,6 +243,9 @@
         ? lm.lat.toFixed(2) + "°, " + lm.lng.toFixed(2) + "°"
         : "—";
     $("#amCheckin").href = "index.html?lm=" + encodeURIComponent(lm.id) + "#checkin";
+    /* v2.6：攻略入口 → guides.html#<地标 id> 直接打开这份攻略 */
+    const amGuide = $("#amGuide");
+    if (amGuide) amGuide.href = "guides.html#" + encodeURIComponent(lm.id);
 
     renderStrip(lm);
 
@@ -364,8 +367,9 @@
       }
     });
 
-    /* 支持 landmarks.html?lm=great-wall 直接看某一个 */
-    const preset = new URLSearchParams(location.search).get("lm");
+    /* 支持 landmarks.html?lm=great-wall 与 landmarks.html#great-wall 直接看某一个（v2.6：攻略页「看地标详情」用 #<id>） */
+    const hashId = String(location.hash || "").replace(/^#/, "");
+    const preset = new URLSearchParams(location.search).get("lm") || (hashId ? decodeURIComponent(hashId) : "");
     if (preset) setTimeout(function () { openModal(preset); }, 200);
   });
 })();

@@ -2,7 +2,7 @@
 /* ============================================================
    世界足迹 · 一键验收（工作流第 ① 层）
    用法：
-     node scripts/verify.mjs              语法检查 + 本地 E2E（87 项）
+     node scripts/verify.mjs              语法检查 + 本地 E2E（119 项）
      node scripts/verify.mjs --cloud      再加 云端 E2E（79 项）
      node scripts/verify.mjs --syntax     只做语法检查（最快，<2 秒）
      node scripts/verify.mjs --json       额外输出机器可读摘要
@@ -52,7 +52,7 @@ function syntaxCheck() {
   return { name: "语法检查（js + data）", total: files.length, ok: files.length - bad.length, bad };
 }
 
-/* ---------- 2. 本地 E2E（87 项） ---------- */
+/* ---------- 2. 本地 E2E（119 项，含 v2.5 §11 与 v2.6 §12） ---------- */
 function runLocal() {
   const script = path.join(ROOT, ".qa", "e2e-v2-local.js");
   if (!fs.existsSync(script)) return { name: "本地 E2E", available: false, why: "缺少 .qa/e2e-v2-local.js" };

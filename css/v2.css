@@ -58,6 +58,41 @@
   70% { box-shadow: 0 0 0 8px rgba(227, 181, 106, 0); }
   100% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0); }
 }
+/* v2.5 此刻在线：与 .now-label / live-dot 同色系，放在 .now-viewport 之后 */
+.now-online {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 16px;
+  border-left: 1px solid rgba(227, 181, 106, 0.22);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #cfc6ae;
+  white-space: nowrap;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+}
+.now-online[hidden] {
+  display: none;
+}
+.now-online .online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6fd08c;
+  box-shadow: 0 0 0 0 rgba(111, 208, 140, 0.5);
+  animation: onlinePulse 2.6s ease-out infinite;
+}
+.now-online #nowOnlineNum {
+  color: #e3b56a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes onlinePulse {
+  0% { box-shadow: 0 0 0 0 rgba(111, 208, 140, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(111, 208, 140, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(111, 208, 140, 0); }
+}
 .now-viewport {
   position: relative;
   flex: 1 1 auto;
@@ -155,12 +190,21 @@
   .now-item {
     font-size: 12.5px;
   }
+  .now-online {
+    padding-left: 10px;
+    gap: 4px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
 }
 /* reduced-motion：静态单行、可横向滚动查看（不滚动也不截断内容）
    v2 视觉走查修订：原先改成换行，但 .ticker-group 是 flex:0 0 auto 的 max-content 宽度，
    换行并不生效，内容被裁成一行长条；改为「不动画 + 可横滑」的静态列表。 */
 @media (prefers-reduced-motion: reduce) {
   .now-label .live-dot {
+    animation: none;
+  }
+  .now-online .online-dot {
     animation: none;
   }
   .now-viewport {
@@ -623,6 +667,36 @@
 .daily-count b {
   color: var(--gold, #e3b56a);
   font-variant-numeric: tabular-nums;
+}
+/* v2.6：今日一景 CTA 组（「看攻略 →」+「去这里打卡 →」并排，窄屏自动换行） */
+.daily-ctas {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.daily-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--gold, #e3b56a);
+  text-decoration: underline;
+  text-decoration-color: rgba(227, 181, 106, 0.4);
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  transition: color 0.25s, text-decoration-color 0.25s;
+}
+.daily-guide-link:hover,
+.daily-guide-link:focus-visible {
+  color: #f3d79e;
+  text-decoration-color: #f3d79e;
+}
+.daily-guide-link:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 .daily-hot {
   border-left: 1px dashed var(--line, rgba(255, 255, 255, 0.09));

@@ -134,14 +134,15 @@ window.WFStamp = (function () {
     };
   }
 
-  /* D4 旅人称号（纯派生，按已集章数；与 js/poster.js 的 titleForCount 同规则） */
+  /* D4 旅人称号（纯派生，按已集章数；与 js/poster.js 的 titleForCount 同规则）
+     v2.6 起按 24 枚体系标定：0 初来乍到 / 1–3 刚刚启程 / 4–8 跨洲旅人 / 9–14 远行者 / 15–20 环球候补 / 21–24 环球集章家 */
   function titleFor(count) {
     var n = Math.max(0, parseInt(count, 10) || 0);
     if (n <= 0) return "初来乍到";
-    if (n <= 2) return "刚刚启程";
-    if (n <= 5) return "跨洲旅人";
-    if (n <= 8) return "远行者";
-    if (n <= 11) return "环球候补";
+    if (n <= 3) return "刚刚启程";
+    if (n <= 8) return "跨洲旅人";
+    if (n <= 14) return "远行者";
+    if (n <= 20) return "环球候补";
     return "环球集章家";
   }
 

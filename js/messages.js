@@ -404,6 +404,7 @@
       S.rtOff = window.WFStore.subscribeMessages({
         uid: uid,
         onInsert: function (row) { try { onRealtimeInsert(row); } catch (e) {} },
+        onUpdate: function (row) { try { onRealtimeUpdate(row); } catch (e) {} }, /* v2.5：已读秒回 */
         onStatus: function (st) { if (S.rtUid === uid) S.rtStatus = String(st || ""); }
       }) || null;
     } catch (e) {
@@ -499,6 +500,44 @@
     liveAnnounce(m);
     renderLists();
     if (chatVisible && m.receiver_id === S.me.id && document.visibilityState === "visible") markRead();
+  }
+
+  /* ---------------- v2.5 已读秒回：Realtime UPDATE（messages.read_at 变更） ----------------
+     payload 不信任：只取 id / sender_id / receiver_id / read_at 白名单字段；
+     仅当「我发出的（sender_id===me）+ 发给当前会话对象（receiver_id===S.selected.uid）+ read_at 非空」时生效：
+     内存里对应消息补上 read_at，并只改那一条气泡的 .msg-state（送达 → 已读），不整段重绘、不动输入框；找不到就忽略。 */
+  function onRealtimeUpdate(raw) {
+    if (!raw || typeof raw !== "object" || !S.me) return;
+    var s = String(raw.sender_id || "");
+    var r = String(raw.receiver_id || "");
+    if (s !== S.me.id && r !== S.me.id) return;
+    var readAt = raw.read_at ? String(raw.read_at) : "";
+    if (!readAt) return;
+    if (!(s === S.me.id && S.selected && r === String(S.selected.uid))) return;
+    if (raw.id == null) return;
+    var rid = String(raw.id);
+    var target = null;
+    for (var i = 0; i < S.msgs.length; i++) {
+      if (String(S.msgs[i].id) === rid) { target = S.msgs[i]; break; }
+    }
+    if (!target) return; /* 找不到就忽略（可能已被轮询/更早的实时消息替代） */
+    if (target.read_at === readAt) return;
+    target.read_at = readAt;
+    /* 原地更新那一条气泡（不走 renderLog，避免整段重绘打断输入；文本用 textContent，payload 不进 HTML） */
+    try {
+      var log = $("#msgLog");
+      if (log) {
+        var nodes = log.querySelectorAll(".msg-row");
+        for (var j = 0; j < nodes.length; j++) {
+          if (nodes[j].getAttribute("data-id") === rid) {
+            var stEl = nodes[j].querySelector(".msg-state");
+            if (stEl) stEl.textContent = "已读";
+            nodes[j].classList.add("is-read");
+            break;
+          }
+        }
+      }
+    } catch (e) {}
   }
 
   /* ---------------- 左栏渲染 ---------------- */
@@ -1057,6 +1096,8 @@
     pollNow: function () { if (S.poller) S.poller.tickNow(); },
     /* v2.4 测试钩子：绕过网络直接走一遍「收到 Realtime INSERT」的处理路径（本地 E2E 用） */
     simulateInsert: function (row) { try { onRealtimeInsert(row); return true; } catch (e) { return false; } },
+    /* v2.5 测试钩子：走一遍「收到 Realtime UPDATE（已读回执）」的处理路径 */
+    simulateUpdate: function (row) { try { onRealtimeUpdate(row); return true; } catch (e) { return false; } },
     realtimeStatus: function () { return S.rtStatus; }
   };
 })();

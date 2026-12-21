@@ -1421,7 +1421,7 @@ window.WFStore = (function () {
     return noop;
   }
 
-  /* ---------- v2.4 实时私信：messages 表 INSERT ----------
+  /* ---------- v2.4 实时私信：messages 表 INSERT / UPDATE（v2.5 增已读回执） ----------
      仅云端模式生效：走 supabase.channel('wf:messages:<uid>').on('postgres_changes')（WFSB 已登录 client，频道自带登录态 JWT）；
      RLS（auth.uid() = sender_id or auth.uid() = receiver_id）保证只收到自己参与的私信，回调前再按 uid 过滤一遍（不信任 payload）；
      本地演示 / 未登录 / 无实时能力：静默 no-op，onStatus("DISABLED")，返回退订函数。 */
@@ -1429,6 +1429,7 @@ window.WFStore = (function () {
     handlers = handlers || {};
     var noop = function () {};
     var onInsert = typeof handlers.onInsert === "function" ? handlers.onInsert : noop;
+    var onUpdate = typeof handlers.onUpdate === "function" ? handlers.onUpdate : noop;
     var onDelete = typeof handlers.onDelete === "function" ? handlers.onDelete : noop;
     var onStatus = typeof handlers.onStatus === "function" ? handlers.onStatus : noop;
     var uid = handlers.uid != null && handlers.uid !== "" ? String(handlers.uid) : (curUid() || "");
@@ -1445,8 +1446,53 @@ window.WFStore = (function () {
       schema: "public",
       table: "messages",
       onInsert: function (row) { if (mine(row)) onInsert(row); },
+      /* v2.5：UPDATE（已读回执 read_at 等）同样过滤后再回调 */
+      onUpdate: typeof handlers.onUpdate === "function" ? function (row) { if (mine(row)) onUpdate(row); } : undefined,
       onDelete: typeof handlers.onDelete === "function" ? function (row) { if (mine(row)) onDelete(row); } : undefined,
       onStatus: onStatus
+    });
+  }
+
+  /* ---------- v2.5 此刻在线：Supabase Realtime Presence（channel "wf:online"） ----------
+     云端模式：key = 当前登录 uid；未登录用随机 tab id（sessionStorage 持久，同一标签页刷新不变）；
+     state = { nick: 当前昵称或 "旅人", at: Date.now() }；透传 onSync(count) / onStatus(status)。
+     本地演示 / 无实时能力：onStatus("DISABLED") 并返回 no-op。 */
+  function tabPresenceId() {
+    try {
+      var k = "wf_presence_tab";
+      var v = sessionStorage.getItem(k);
+      if (!v) {
+        v = "tab-" + (window.WFNet && window.WFNet.genId ? window.WFNet.genId() : (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8)));
+        sessionStorage.setItem(k, v);
+      }
+      return v;
+    } catch (e) {
+      return "tab-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    }
+  }
+  function subscribePresence(handlers) {
+    handlers = handlers || {};
+    var noop = function () {};
+    var onSync = typeof handlers.onSync === "function" ? handlers.onSync : noop;
+    var onStatus = typeof handlers.onStatus === "function" ? handlers.onStatus : noop;
+    if (!isCloud() || !(window.WFNet && typeof window.WFNet.subscribePresence === "function")) {
+      try { onStatus("DISABLED"); } catch (e) {}
+      return noop;
+    }
+    var uid = curUid();
+    var key = uid || tabPresenceId();
+    var nick = "";
+    try {
+      var u = window.WFAuth && window.WFAuth.user ? window.WFAuth.user() : null;
+      nick = u && u.nickname ? String(u.nickname).trim() : "";
+    } catch (e) {}
+    if (!nick) { try { nick = String(localStorage.getItem("wf_nickname") || "").trim(); } catch (e) {} }
+    return window.WFNet.subscribePresence({
+      channel: "wf:online",
+      key: key,
+      state: { nick: nick || "旅人", at: Date.now() },
+      onSync: function (count) { try { onSync(count); } catch (e) {} },
+      onStatus: function (st, err) { try { onStatus(st, err || null); } catch (e) {} }
     });
   }
 
@@ -1455,6 +1501,7 @@ window.WFStore = (function () {
     list: list,
     subscribeFootprints: subscribeFootprints,
     subscribeMessages: subscribeMessages,
+    subscribePresence: subscribePresence,
     add: add,
     allComments: allComments,
     addComment: addComment,

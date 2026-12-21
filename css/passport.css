@@ -179,7 +179,7 @@
   transform: translateY(-2px);
 }
 
-/* 12 格未点亮预览：暖纸小样 */
+/* 24 格未点亮预览：暖纸小样（v2.6 起 24 枚，桌面 6 列 × 4 行） */
 .pp-gate-preview {
   margin: 38px auto 0;
   max-width: 640px;
@@ -577,7 +577,7 @@
   letter-spacing: 0.04em;
 }
 
-/* 进度条 + 1/12 刻度线 */
+/* 进度条 + 1/24 刻度线（v2.6 起 24 枚章） */
 .pp-bar {
   position: relative;
   height: 12px;
@@ -595,9 +595,9 @@
   background-image: repeating-linear-gradient(
     90deg,
     transparent 0,
-    transparent calc(100% / 12 - 1px),
-    rgba(7, 12, 20, 0.55) calc(100% / 12 - 1px),
-    rgba(7, 12, 20, 0.55) calc(100% / 12)
+    transparent calc(100% / 24 - 1px),
+    rgba(7, 12, 20, 0.55) calc(100% / 24 - 1px),
+    rgba(7, 12, 20, 0.55) calc(100% / 24)
   );
   pointer-events: none;
 }
@@ -819,12 +819,36 @@
   transform: rotate(-8deg) scale(1);
 }
 
-/* 12 格印章网格 */
+/* v2.6 视觉走查：集满钢印原来是 top 64 / right 34，旋转后下沿压到第一行印章（桌面压 No.06、390 压 No.02/03），
+   且叠在页眉右侧文字上。改为贴着纸面右上角、落进页眉那一行里（旋转后 bbox 约 10..62，小于网格顶 ~84）；
+   页眉右侧让出 206px 给印章，分隔线改由 ::after 铺满整行（left 0 / right 0 = 页眉 padding box 全宽），避免线被截断 */
+.pp-paper.is-complete .pp-paper-head {
+  position: relative;
+  padding-right: 206px;
+  border-bottom-color: transparent;
+}
+
+.pp-paper.is-complete .pp-paper-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(42, 36, 27, 0.16);
+}
+
+.pp-paper.is-complete .pp-complete-stamp {
+  top: 22px;
+  right: 30px;
+}
+
+/* 24 格印章网格（v2.6：桌面 6 列 × 4 行；≤1023px 4 列 × 6 行；≤640px 3 列 × 8 行） */
 .pp-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 16px;
-  row-gap: 20px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 18px;
   margin-top: 22px;
 }
 
@@ -1025,19 +1049,31 @@
   --pp-seal-ink: #bd3529;
 }
 
-/* 12 枚印章旋转角（按索引，-5° ~ +5°） */
-.pp-stamp:nth-child(12n + 1) .pp-seal { --rot: -5deg; }
-.pp-stamp:nth-child(12n + 2) .pp-seal { --rot: 3deg; }
-.pp-stamp:nth-child(12n + 3) .pp-seal { --rot: -2deg; }
-.pp-stamp:nth-child(12n + 4) .pp-seal { --rot: 4deg; }
-.pp-stamp:nth-child(12n + 5) .pp-seal { --rot: -4deg; }
-.pp-stamp:nth-child(12n + 6) .pp-seal { --rot: 2deg; }
-.pp-stamp:nth-child(12n + 7) .pp-seal { --rot: -3deg; }
-.pp-stamp:nth-child(12n + 8) .pp-seal { --rot: 5deg; }
-.pp-stamp:nth-child(12n + 9) .pp-seal { --rot: -3deg; }
-.pp-stamp:nth-child(12n + 10) .pp-seal { --rot: 1deg; }
-.pp-stamp:nth-child(12n + 11) .pp-seal { --rot: -4deg; }
-.pp-stamp:nth-child(12n + 12) .pp-seal { --rot: 2deg; }
+/* 24 枚印章旋转角（按索引 24n + k，-5° ~ +5°；前 12 枚沿用 v2 规则，第 13–24 枚错开排布） */
+.pp-stamp:nth-child(24n + 1) .pp-seal { --rot: -5deg; }
+.pp-stamp:nth-child(24n + 2) .pp-seal { --rot: 3deg; }
+.pp-stamp:nth-child(24n + 3) .pp-seal { --rot: -2deg; }
+.pp-stamp:nth-child(24n + 4) .pp-seal { --rot: 4deg; }
+.pp-stamp:nth-child(24n + 5) .pp-seal { --rot: -4deg; }
+.pp-stamp:nth-child(24n + 6) .pp-seal { --rot: 2deg; }
+.pp-stamp:nth-child(24n + 7) .pp-seal { --rot: -3deg; }
+.pp-stamp:nth-child(24n + 8) .pp-seal { --rot: 5deg; }
+.pp-stamp:nth-child(24n + 9) .pp-seal { --rot: -3deg; }
+.pp-stamp:nth-child(24n + 10) .pp-seal { --rot: 1deg; }
+.pp-stamp:nth-child(24n + 11) .pp-seal { --rot: -4deg; }
+.pp-stamp:nth-child(24n + 12) .pp-seal { --rot: 2deg; }
+.pp-stamp:nth-child(24n + 13) .pp-seal { --rot: -2deg; }
+.pp-stamp:nth-child(24n + 14) .pp-seal { --rot: 4deg; }
+.pp-stamp:nth-child(24n + 15) .pp-seal { --rot: -5deg; }
+.pp-stamp:nth-child(24n + 16) .pp-seal { --rot: 3deg; }
+.pp-stamp:nth-child(24n + 17) .pp-seal { --rot: -1deg; }
+.pp-stamp:nth-child(24n + 18) .pp-seal { --rot: 5deg; }
+.pp-stamp:nth-child(24n + 19) .pp-seal { --rot: -3deg; }
+.pp-stamp:nth-child(24n + 20) .pp-seal { --rot: 2deg; }
+.pp-stamp:nth-child(24n + 21) .pp-seal { --rot: -4deg; }
+.pp-stamp:nth-child(24n + 22) .pp-seal { --rot: 1deg; }
+.pp-stamp:nth-child(24n + 23) .pp-seal { --rot: -2deg; }
+.pp-stamp:nth-child(24n + 24) .pp-seal { --rot: 4deg; }
 
 /* 未点亮不旋转 */
 .pp-stamp[data-state="off"] .pp-seal {
@@ -1526,7 +1562,7 @@
   }
 
   .pp-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: 12px;
     row-gap: 16px;
   }
@@ -1679,6 +1715,7 @@
   }
 
   .pp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 6px;
     row-gap: 10px;
     margin-top: 14px;
@@ -1718,9 +1755,19 @@
     display: none;
   }
 
+  /* v2.6 视觉走查：集满钢印贴纸面右上角（bbox 约 top -8..41），页眉限宽 170px 不与印章相叠 */
+  .pp-paper.is-complete .pp-paper-head {
+    padding-right: 148px;
+  }
+
+  .pp-paper.is-complete .pp-complete-stamp {
+    top: 10px;
+    right: 12px;
+  }
+
   .pp-complete-stamp {
-    top: 48px;
-    right: 16px;
+    top: 10px;
+    right: 12px;
     font-size: 0.64rem;
     padding: 4px 9px;
   }

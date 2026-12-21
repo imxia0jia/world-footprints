@@ -364,7 +364,7 @@ window.WFNet = (function () {
   }
 
   /* ---------- v2.3 实时：把 supabase.channel(...).on('postgres_changes') 包一层（wss 由 supabase-js 管） ----------
-     opts: { channel, schema, table, onInsert(newRow, payload), onDelete(oldRow, payload), onStatus(status, err) }
+     opts: { channel, schema, table, onInsert(newRow, payload), onUpdate(newRow, payload), onDelete(oldRow, payload), onStatus(status, err) }
      返回取消订阅函数；没有实时能力（本地演示模式 / supabase.js 被拦截）时返回 no-op，并通过 onStatus("DISABLED") 告知上层静默降级 */
   function isCloud() {
     try { return !!(window.WFStore && typeof window.WFStore.isCloud === "function" && window.WFStore.isCloud()); } catch (e) { return false; }
@@ -388,6 +388,10 @@ window.WFNet = (function () {
       if (typeof opts.onInsert === "function" && channel && typeof channel.on === "function") {
         channel = channel.on("postgres_changes", { event: "INSERT", schema: schema, table: table }, safeCall(function (p) { opts.onInsert(p["new"] || null, p); }));
       }
+      /* v2.5：UPDATE（例如私信已读回执 read_at 变更） */
+      if (typeof opts.onUpdate === "function" && channel && typeof channel.on === "function") {
+        channel = channel.on("postgres_changes", { event: "UPDATE", schema: schema, table: table }, safeCall(function (p) { opts.onUpdate(p["new"] || null, p); }));
+      }
       if (typeof opts.onDelete === "function" && channel && typeof channel.on === "function") {
         channel = channel.on("postgres_changes", { event: "DELETE", schema: schema, table: table }, safeCall(function (p) { opts.onDelete(p.old || null, p); }));
       }
@@ -409,6 +413,80 @@ window.WFNet = (function () {
     };
   }
 
+  /* ---------- v2.5 此刻在线：Supabase Realtime Presence（channel "wf:online"） ----------
+     opts: { channel, key, state, onSync(count), onStatus(status, err) }
+       · client.channel(name, { config: { presence: { key } } })
+       · channel.on("presence", { event: "sync" }, ...) → count = presenceState() 中「有非空 meta 数组」的 key 数量
+       · 订阅 SUBSCRIBED 后 channel.track(state)
+       · 返回退订函数（先 try untrack 再 removeChannel）
+       · 没有实时能力（本地演示 / supabase.js 被拦截）→ onStatus("DISABLED") + no-op；任何异常静默，不抛错 */
+  function subscribePresence(opts) {
+    opts = opts || {};
+    var onStatus = typeof opts.onStatus === "function" ? opts.onStatus : function () {};
+    var onSync = typeof opts.onSync === "function" ? opts.onSync : function () {};
+    var client = window.WFSB;
+    var name = opts.channel || "wf:online";
+    var key = opts.key != null ? String(opts.key) : "";
+    var stateObj = (opts.state && typeof opts.state === "object") ? opts.state : {};
+    if (!client || typeof client.channel !== "function") {
+      try { onStatus("DISABLED"); } catch (e) {}
+      return function () {};
+    }
+    var channel = null;
+    var cancelled = false;
+    var subscribed = false;
+    function countPresence() {
+      var ps = {};
+      try { if (channel && typeof channel.presenceState === "function") ps = channel.presenceState() || {}; } catch (e) { ps = {}; }
+      var n = 0;
+      Object.keys(ps || {}).forEach(function (k) {
+        var arr = ps[k];
+        if (arr && typeof arr.length === "number" && arr.length > 0) n += 1;
+      });
+      return n;
+    }
+    try {
+      channel = client.channel(name, key ? { config: { presence: { key: key } } } : undefined);
+      if (channel && typeof channel.on === "function") {
+        channel = channel.on("presence", { event: "sync" }, function () {
+          if (cancelled) return;
+          try { onSync(countPresence()); } catch (e) {}
+        });
+      }
+      channel = channel.subscribe(function (status, err) {
+        if (cancelled) return;
+        var st = String(status || "");
+        if (st === "SUBSCRIBED" && !subscribed) {
+          subscribed = true;
+          try {
+            if (channel && typeof channel.track === "function") {
+              var pr = channel.track(stateObj);
+              if (pr && typeof pr.catch === "function") pr.catch(function () {});
+            }
+          } catch (e) {}
+        }
+        try { onStatus(st, err || null); } catch (e) {}
+      });
+    } catch (err) {
+      try { onStatus("CHANNEL_ERROR", err || null); } catch (e) {}
+      return function () { cancelled = true; };
+    }
+    return function unsubscribe() {
+      if (cancelled) return;
+      cancelled = true;
+      try {
+        if (subscribed && channel && typeof channel.untrack === "function") {
+          var ur = channel.untrack();
+          if (ur && typeof ur.catch === "function") ur.catch(function () {});
+        }
+      } catch (e) {}
+      try {
+        if (typeof client.removeChannel === "function") client.removeChannel(channel);
+        else if (channel && typeof channel.unsubscribe === "function") channel.unsubscribe();
+      } catch (e) {}
+    };
+  }
+
   return {
     sleep: sleep,
     timeout: timeout,
@@ -419,6 +497,7 @@ window.WFNet = (function () {
     safeVideoUrl: safeVideoUrl,
     isCloud: isCloud,
     subscribeTable: subscribeTable,
+    subscribePresence: subscribePresence,
     retry: retry,
     isNetworkError: isNetworkError,
     isAuthError: isAuthError,

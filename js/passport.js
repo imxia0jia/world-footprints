@@ -306,9 +306,14 @@
     }
 
     /* 进度卡 */
-    var count = pp.count, total = pp.total || 12;
+    var count = pp.count, total = pp.total || (window.LANDMARKS ? window.LANDMARKS.length : 24) || 24;
     var countEl = $("#ppCount"), pctEl = $("#ppPercent"), bar = $("#ppBar"), fill = $("#ppBarFill"), remain = $("#ppRemain");
     if (countEl) countEl.textContent = String(count);
+    /* v2.6：静态文案里写的是 24，这里再按实际总数同步一遍（地标数变化时无需改 HTML） */
+    var totalEl = document.querySelector(".pp-progress-total");
+    if (totalEl) totalEl.textContent = " / " + total + " 枚印章";
+    var completeTextEl = $("#ppCompleteText");
+    if (completeTextEl) completeTextEl.textContent = total + " 枚已全部集齐 · 环球集章完成";
     if (pctEl) pctEl.textContent = pp.percent + "%";
     if (bar) {
       bar.setAttribute("aria-valuemax", String(total));
@@ -326,7 +331,7 @@
       }
     }
     if (remain) {
-      if (count >= total) remain.textContent = "12 枚已全部集齐";
+      if (count >= total) remain.textContent = total + " 枚已全部集齐";
       else remain.textContent = "还差 " + (total - count) + " 枚集满";
     }
 
@@ -380,7 +385,7 @@
       }
     }
 
-    /* 纸面 12 格 */
+    /* 纸面 24 格（v2.6 起 LANDMARKS 24 枚，网格随 pp.ordered 动态渲染） */
     var grid = $("#ppGrid"), paper = $("#ppPaper");
     if (grid) {
       grid.innerHTML = pp.ordered.map(function (it, idx) {

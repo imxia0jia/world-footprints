@@ -30,6 +30,11 @@ window.WFTicker = (function () {
   var onFp = null;
   var rtOff = null;
   var rtStatus = "IDLE";
+  /* v2.5 此刻在线（Presence）：本地演示 / DISABLED → 保持 hidden */
+  var presenceOff = null;
+  var presenceStatus = "IDLE";
+  var presenceUid = null; /* 上次订阅 presence 时用的 uid（""=未登录 → tab id）；uid 变了才重订 */
+  var authHooked = false;
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
@@ -176,9 +181,19 @@ window.WFTicker = (function () {
     return hit;
   }
 
+  /* v2.5 修复（真机探针）：ticker.js 的 DOMContentLoaded 回调早于 app.js 执行，那时 WFStore.init() 还没被调用，
+     state.mode 还是默认值 → subscribeFootprints / subscribePresence 会误判「非云端」直接 onStatus("DISABLED") 且不再重试。
+     WFStore.init() 只是重新读一次 window.WFSB，幂等无副作用，这里在订阅前先确保它跑过。 */
+  function ensureStoreInit() {
+    try {
+      if (window.WFStore && typeof window.WFStore.init === "function") window.WFStore.init();
+    } catch (e) {}
+  }
+
   /* 本地演示模式 / 无实时能力：no-op，静默降级只靠轮询（不报错、不弹窗） */
   function subscribeRealtime() {
     if (rtOff) return;
+    ensureStoreInit();
     if (!window.WFStore || typeof window.WFStore.subscribeFootprints !== "function") {
       rtStatus = "DISABLED";
       return;
@@ -230,6 +245,91 @@ window.WFTicker = (function () {
     });
   }
 
+  /* ---------- v2.5 此刻在线：Presence 人数显示（onSync(count)） ---------- */
+  function paintOnline(count) {
+    var box = document.getElementById("nowOnline");
+    var num = document.getElementById("nowOnlineNum");
+    if (!box || !num) return;
+    var n = Math.max(0, count | 0);
+    if (n > 0) {
+      num.textContent = String(n);
+      box.hidden = false;
+      box.setAttribute("aria-label", n + " 位旅人在线");
+    } else {
+      box.hidden = true;
+      box.removeAttribute("aria-label");
+    }
+  }
+
+  /* 当前登录 uid（未登录 / 本地模式无会话 → ""） */
+  function currentUid() {
+    try {
+      if (window.WFAuth && typeof window.WFAuth.user === "function") {
+        var u = window.WFAuth.user();
+        return u && u.id ? String(u.id) : "";
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function stopPresence() {
+    try { if (typeof presenceOff === "function") presenceOff(); } catch (e) {}
+    presenceOff = null;
+  }
+
+  /* 云端 getSession 是异步的：首轮订阅时可能还没恢复会话（key 退成 tab id）。登录 / 登出 / 会话恢复导致 uid 变化时，
+     退订旧频道并按新 key 重订一次，保证 key = uid 更准确 */
+  function resubscribePresenceIfNeeded() {
+    if (!started) return;
+    if (currentUid() === presenceUid) return;
+    stopPresence();
+    subscribePresence();
+  }
+
+  function hookAuth() {
+    if (authHooked) return;
+    if (!window.WFAuth || typeof window.WFAuth.onChange !== "function") return;
+    authHooked = true;
+    try {
+      window.WFAuth.onChange(function () {
+        try { resubscribePresenceIfNeeded(); } catch (e) {}
+      });
+    } catch (e) {}
+    try {
+      if (window.WFAuth.ready && typeof window.WFAuth.ready.then === "function") {
+        window.WFAuth.ready.then(function () {
+          try { resubscribePresenceIfNeeded(); } catch (e) {}
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  /* 云端模式订阅频道 wf:online；count>0 显示人数、count 0 隐藏；本地演示 / DISABLED / 异常 → 保持 hidden，轮询照常 */
+  function subscribePresence() {
+    if (presenceOff) return;
+    ensureStoreInit();
+    presenceUid = currentUid();
+    if (!window.WFStore || typeof window.WFStore.subscribePresence !== "function") {
+      presenceStatus = "DISABLED";
+      paintOnline(0);
+      return;
+    }
+    presenceStatus = "IDLE";
+    try {
+      presenceOff = window.WFStore.subscribePresence({
+        onSync: function (count) { try { paintOnline(count); } catch (e) {} },
+        onStatus: function (st) {
+          presenceStatus = String(st || "");
+          if (presenceStatus === "DISABLED" || presenceStatus === "CHANNEL_ERROR" || presenceStatus === "TIMED_OUT" || presenceStatus === "CLOSED") paintOnline(0);
+        }
+      }) || null;
+    } catch (e) {
+      presenceStatus = "DISABLED";
+      presenceOff = null;
+      paintOnline(0);
+    }
+  }
+
   function start() {
     if (started) return;
     strip = document.getElementById("nowStrip");
@@ -251,6 +351,10 @@ window.WFTicker = (function () {
     window.addEventListener("wf:footprint", onFp);
     /* v2.3：云端模式叠一层 Realtime；本地演示 / 断线只回落轮询 */
     subscribeRealtime();
+    /* v2.5：此刻在线人数（Presence）；本地演示 / DISABLED 保持 hidden */
+    subscribePresence();
+    /* v2.5 修复：登录 / 登出 / 云端会话恢复后按新 uid 重订一次 Presence */
+    hookAuth();
   }
 
   /* 停止轮询/实时订阅并解绑监听（页面卸载 / 热重载时可调用，老秦 P2-31） */
@@ -261,6 +365,8 @@ window.WFTicker = (function () {
     if (onFp) { window.removeEventListener("wf:footprint", onFp); onFp = null; }
     try { if (typeof rtOff === "function") rtOff(); } catch (e) {}
     rtOff = null;
+    stopPresence();
+    presenceUid = null;
     freshIds.forEach(function (t) { clearTimeout(t); });
     freshIds.clear();
     started = false;
@@ -280,6 +386,7 @@ window.WFTicker = (function () {
     ingest: ingest,
     remove: removeRow,
     realtimeStatus: function () { return rtStatus; },
+    presenceStatus: function () { return presenceStatus; },
     FRESH_MS: FRESH_MS,
     destroy: destroy
   };

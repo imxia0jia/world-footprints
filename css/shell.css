@@ -588,6 +588,9 @@
   .top-search {
     height: 38px;
     padding: 0 13px;
+    /* v2.6 补修：input 的固有宽度把搜索胶囊的自动最小宽度撑到 ~236px，
+       窄屏下顶栏三段会溢出；允许它收缩，把剩余宽度全给搜索框 */
+    min-width: 0;
   }
 
   .top-search kbd {
@@ -607,6 +610,28 @@
 
   .user-btn .ub-name {
     display: none;
+  }
+}
+
+/* v2.6 补修（360px 顶栏）：印章 42 + 搜索（固有宽 236，不收缩）+ 用户钮 45 + gap 24 = 347，
+   超过 360 下 nav-inner 的 312 宽，user-btn 右缘跑到 371px 被 overflow-x:hidden 裁掉。
+   收紧三段 gap 与左右内边距，让整组落在 nav-inner（24..336）之内 */
+@media (max-width: 380px) {
+  .nav-inner {
+    gap: 10px;
+  }
+
+  .top-search {
+    padding: 0 11px;
+    gap: 8px;
+  }
+
+  .top-actions {
+    gap: 8px;
+  }
+
+  .user-btn {
+    padding: 0 8px 0 4px;
   }
 }
 

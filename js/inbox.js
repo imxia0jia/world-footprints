@@ -14,6 +14,9 @@ window.WFInbox = (function () {
   let count = 0;
   let lastOkAt = 0;
   let authListenerBound = false;
+  /* v2.4 实时私信未读：Realtime messages INSERT（登录后退订/重订；本地演示静默降级） */
+  let rtOff = null;
+  let rtUid = null;
 
   function applyBadges(n) {
     count = Math.max(0, n | 0);
@@ -66,10 +69,39 @@ window.WFInbox = (function () {
     if (cached) applyBadges(cached);
     poller = window.WFNet.poll(tick, { interval: 15000, maxBackoff: 30000 });
     poller.start();
+    startRealtime(currentUser);
   }
 
   function stop() {
+    stopRealtime();
     if (poller) { poller.stop(); poller = null; }
+  }
+
+  /* v2.4：登录后订阅 messages 的 INSERT，发给自己的新私信一到就刷新未读数字（15s 轮询保留兜底）；
+     本地演示 / 无实时能力 → subscribeMessages 回调 onStatus("DISABLED") 并返回 no-op；任何异常静默降级，不打扰。 */
+  function startRealtime(user) {
+    if (!user || !user.id || rtOff) return;
+    if (!window.WFStore || typeof window.WFStore.subscribeMessages !== "function") return;
+    const uid = String(user.id);
+    rtUid = uid;
+    try {
+      rtOff = window.WFStore.subscribeMessages({
+        uid: uid,
+        onInsert: function (row) {
+          if (!currentUser || String(currentUser.id) !== uid) return;
+          if (!row || String(row.receiver_id || "") !== uid) return;
+          if (poller) refresh();
+          else tick().catch(function () {});
+        },
+        onStatus: function () { /* CONNECTED / TIMED_OUT / CHANNEL_ERROR / DISABLED 一律静默，轮询照常 */ }
+      }) || null;
+    } catch (e) { rtOff = null; }
+  }
+
+  function stopRealtime() {
+    if (rtOff) { try { rtOff(); } catch (e) {} }
+    rtOff = null;
+    rtUid = null;
   }
 
   function refresh() {
@@ -101,6 +133,8 @@ window.WFInbox = (function () {
   if (window.WFNet) {
     window.WFNet.onOnline(function () { refresh(); });
   }
+  /* 切页 / 离开时退订实时私信 */
+  window.addEventListener("pagehide", function () { stopRealtime(); });
 
   /* 重新渲染出新的 [data-unread-badge]（如登录后用户菜单重建）时回填 */
   function reapply() {

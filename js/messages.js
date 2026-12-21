@@ -39,7 +39,11 @@
     profileTick: 0,
     search: "",
     initialized: false,
-    modalOpenTick: 0
+    modalOpenTick: 0,
+    /* v2.4 实时私信（Realtime INSERT，3s 轮询保留作兜底） */
+    rtOff: null,
+    rtUid: null,
+    rtStatus: "IDLE"
   };
 
   /* ---------------- 小工具 ---------------- */
@@ -127,6 +131,7 @@
     if (v.loading) v.loading.hidden = true;
     if (v.error) v.error.hidden = true;
     if (v.app) v.app.hidden = true;
+    stopRealtime();
     stopPolling();
   }
 
@@ -136,6 +141,7 @@
     if (v.gate) v.gate.hidden = true;
     if (v.error) v.error.hidden = false;
     if (v.app) v.app.hidden = true;
+    stopRealtime();
     stopPolling();
   }
 
@@ -317,6 +323,7 @@
         else showPane("empty");
       }
       startPolling();
+      startRealtime();
       if (isRetry) toast("已刷新");
     } catch (err) {
       /* 登出 / 切号期间失败的请求：静默丢弃 */
@@ -382,6 +389,116 @@
   }
   function stopPolling() {
     if (S.poller) { S.poller.stop(); S.poller = null; }
+  }
+
+  /* ---------------- v2.4 实时私信（Realtime INSERT；3s 轮询保留兜底） ----------------
+     订阅状态异常/断开 → 只记录 S.rtStatus，静默忽略，轮询照常；
+     登出 / 切号 / pagehide → stopRealtime() 退订。 */
+  function startRealtime() {
+    if (!S.me || S.rtOff) return;
+    if (!window.WFStore || typeof window.WFStore.subscribeMessages !== "function") return;
+    var uid = S.me.id;
+    S.rtUid = uid;
+    S.rtStatus = "IDLE";
+    try {
+      S.rtOff = window.WFStore.subscribeMessages({
+        uid: uid,
+        onInsert: function (row) { try { onRealtimeInsert(row); } catch (e) {} },
+        onStatus: function (st) { if (S.rtUid === uid) S.rtStatus = String(st || ""); }
+      }) || null;
+    } catch (e) {
+      S.rtOff = null;
+      S.rtStatus = "DISABLED";
+    }
+  }
+
+  function stopRealtime() {
+    if (S.rtOff) { try { S.rtOff(); } catch (e) {} }
+    S.rtOff = null;
+    S.rtUid = null;
+  }
+
+  /* Realtime payload 不信任：只挑白名单字段做规范化副本（id / 文本全部当纯字符串，渲染时仍走 esc/textContent） */
+  function cleanMsg(row) {
+    if (!row || typeof row !== "object" || !S.me) return null;
+    if (row.id == null || String(row.id).trim() === "") return null;
+    var s = String(row.sender_id || "");
+    var r = String(row.receiver_id || "");
+    if (s !== S.me.id && r !== S.me.id) return null;
+    return {
+      id: String(row.id),
+      client_id: String(row.client_id || ""),
+      sender_id: s,
+      receiver_id: r,
+      sender_nickname: String(row.sender_nickname || ""),
+      receiver_nickname: String(row.receiver_nickname || ""),
+      content: String(row.content || ""),
+      created_at: row.created_at || new Date().toISOString(),
+      read_at: row.read_at || null
+    };
+  }
+
+  /* sr-only 播报（textContent，不打断输入、不拼 HTML） */
+  function liveAnnounce(m) {
+    var el = $("#msgLive");
+    if (!el) return;
+    var peer = peerOfMsg(m);
+    var nick = (peer && peer.nick) || "旅人";
+    var text = String(m.content || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    el.textContent = "新私信 · " + nick + " · " + text;
+  }
+
+  function onRealtimeInsert(raw) {
+    var m = cleanMsg(raw);
+    if (!m || !S.me) return;
+    /* 去重①：同 id 已在内存（轮询已带回 / 已插入过）→ 忽略 */
+    for (var i = 0; i < S.msgs.length; i++) {
+      if (String(S.msgs[i].id) === m.id) return;
+    }
+    /* 去重②：与本地乐观气泡对上（client_id + sender_id）→ 原地替换，不出现两条 */
+    var replaced = false;
+    if (m.client_id) {
+      for (var j = 0; j < S.msgs.length; j++) {
+        var loc = S.msgs[j];
+        if (loc._status && loc.client_id && loc.client_id === m.client_id && loc.sender_id === m.sender_id) {
+          S.msgs[j] = m;
+          replaced = true;
+          break;
+        }
+      }
+    }
+    if (!replaced) S.msgs.push(m);
+    S.msgs.sort(function (a, b) {
+      return (window.WFNet ? window.WFNet.cmpTime(a.created_at, b.created_at, 1) : 0) || String(a.id).localeCompare(String(b.id));
+    });
+
+    var sel = S.selected;
+    var isCurrentChat = !!(sel && (
+      (m.sender_id === sel.uid && m.receiver_id === S.me.id) ||
+      (m.sender_id === S.me.id && m.receiver_id === sel.uid)
+    ));
+
+    if (!isCurrentChat) {
+      /* 别人发来的（非当前会话）：刷新会话列表 / 未读，并触发一次轮询（单飞，失败由轮询退避兜底） */
+      renderLists();
+      if (S.poller && typeof S.poller.tickNow === "function") { try { S.poller.tickNow(); } catch (e) {} }
+      if (window.WFInbox && typeof window.WFInbox.refresh === "function") { try { window.WFInbox.refresh(); } catch (e) {} }
+      return;
+    }
+
+    /* 当前会话：立刻上屏；在底部时自动滚到底，否则提示「有新消息 ↓」；随后走现有标已读逻辑 */
+    var chat = $("#msgChat");
+    var chatVisible = !!(chat && !chat.hidden);
+    var wasNear = isNearBottom();
+    S.serverChatMsgs = msgsWith(sel.uid);
+    if (chatVisible) {
+      renderLog({ keepScroll: true });
+      if (wasNear || m.sender_id === S.me.id) { scrollToBottom(); showNewTip(false); }
+      else showNewTip(true);
+    }
+    liveAnnounce(m);
+    renderLists();
+    if (chatVisible && m.receiver_id === S.me.id && document.visibilityState === "visible") markRead();
   }
 
   /* ---------------- 左栏渲染 ---------------- */
@@ -888,6 +1005,9 @@
     if (window.WFNet) {
       window.WFNet.onOnline(function () { if (S.poller) S.poller.tickNow(); });
     }
+
+    /* v2.4：切页 / 离开时退订实时私信（轮询随之停止） */
+    window.addEventListener("pagehide", function () { stopRealtime(); });
   }
 
   /* ---------------- 启动 ---------------- */
@@ -912,6 +1032,7 @@
         var was = S.me ? S.me.id : null;
         var now = s ? s.id : null;
         if (was !== now) {
+          stopRealtime(); /* v2.4：登出 / 切号先退订实时私信 */
           stopPolling();
           S.me = s || null;
           resetMemory();
@@ -930,5 +1051,12 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  window.WFMessages = { state: S, reload: function () { return loadAllData(true); }, pollNow: function () { if (S.poller) S.poller.tickNow(); } };
+  window.WFMessages = {
+    state: S,
+    reload: function () { return loadAllData(true); },
+    pollNow: function () { if (S.poller) S.poller.tickNow(); },
+    /* v2.4 测试钩子：绕过网络直接走一遍「收到 Realtime INSERT」的处理路径（本地 E2E 用） */
+    simulateInsert: function (row) { try { onRealtimeInsert(row); return true; } catch (e) { return false; } },
+    realtimeStatus: function () { return S.rtStatus; }
+  };
 })();

@@ -1421,10 +1421,40 @@ window.WFStore = (function () {
     return noop;
   }
 
+  /* ---------- v2.4 实时私信：messages 表 INSERT ----------
+     仅云端模式生效：走 supabase.channel('wf:messages:<uid>').on('postgres_changes')（WFSB 已登录 client，频道自带登录态 JWT）；
+     RLS（auth.uid() = sender_id or auth.uid() = receiver_id）保证只收到自己参与的私信，回调前再按 uid 过滤一遍（不信任 payload）；
+     本地演示 / 未登录 / 无实时能力：静默 no-op，onStatus("DISABLED")，返回退订函数。 */
+  function subscribeMessages(handlers) {
+    handlers = handlers || {};
+    var noop = function () {};
+    var onInsert = typeof handlers.onInsert === "function" ? handlers.onInsert : noop;
+    var onDelete = typeof handlers.onDelete === "function" ? handlers.onDelete : noop;
+    var onStatus = typeof handlers.onStatus === "function" ? handlers.onStatus : noop;
+    var uid = handlers.uid != null && handlers.uid !== "" ? String(handlers.uid) : (curUid() || "");
+    if (!isCloud() || !client || !uid || !(window.WFNet && typeof window.WFNet.subscribeTable === "function")) {
+      try { onStatus("DISABLED"); } catch (e) {}
+      return noop;
+    }
+    var mine = function (row) {
+      if (!row || typeof row !== "object") return false;
+      return String(row.receiver_id || "") === uid || String(row.sender_id || "") === uid;
+    };
+    return window.WFNet.subscribeTable({
+      channel: "wf:messages:" + uid,
+      schema: "public",
+      table: "messages",
+      onInsert: function (row) { if (mine(row)) onInsert(row); },
+      onDelete: typeof handlers.onDelete === "function" ? function (row) { if (mine(row)) onDelete(row); } : undefined,
+      onStatus: onStatus
+    });
+  }
+
   return {
     init: init,
     list: list,
     subscribeFootprints: subscribeFootprints,
+    subscribeMessages: subscribeMessages,
     add: add,
     allComments: allComments,
     addComment: addComment,

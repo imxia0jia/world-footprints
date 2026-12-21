@@ -2,22 +2,34 @@
    D2 · 「此刻世界」实时足迹滚动条（js/ticker.js）
    ------------------------------------------------------------
    数据：WFStore.list()（复用现有接口，不新增表）
-   刷新：WFNet.poll 30s（页签隐藏自动暂停，失败退避）
+   刷新：WFNet.poll 30s（页签隐藏自动暂停，失败退避）—— 兜底
+         v2.3：云端模式再叠一层 Supabase Realtime（WFStore.subscribeFootprints，
+         postgres_changes INSERT / DELETE），新留影秒级出现在最前面并带「新」高亮，
+         断开/超时/本地演示一律静默降级，只回落 30s 轮询，不弹窗不打扰
    交互：hover / focus 暂停（CSS）；点击条目打开详情（WFApp.openDetail）
    降级：无数据整条隐藏；reduced-motion 静态两行（CSS 处理）
+   无障碍：新条目通过 #tickerLive（aria-live="polite"）播报一条简短文案
+   安全：Realtime payload 的每个字段一律 esc() 后才拼进 HTML，不信任任何 HTML
    ============================================================ */
 window.WFTicker = (function () {
   "use strict";
 
   var POLL_MS = 30000;
   var MAX = 10;
+  var FRESH_MS = 5000; /* 「新」高亮持续时长：JS 到点撤掉 class，CSS 动画同长 */
+  var LIVE_TTL = 120000; /* 实时插入的条目在内存里保留多久（等轮询结果对齐后交给 rows） */
   var strip = null;
   var track = null;
+  var liveEl = null;
   var rows = [];
+  var liveRows = new Map(); /* id -> { row, at }：Realtime 先到、轮询还没带回来的行 */
+  var freshIds = new Map(); /* id -> timer：正在高亮的条目 */
   var timer = null;
   var poller = null;
   var started = false;
   var onFp = null;
+  var rtOff = null;
+  var rtStatus = "IDLE";
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
@@ -53,14 +65,15 @@ window.WFTicker = (function () {
     return { name: lm ? lm.name : "未知地点", stamp: lm ? (Array.from(String(lm.stamp || lm.name || ""))[0] || "") : "" };
   }
 
-  function itemHTML(row) {
+  function itemHTML(row, fresh) {
     var p = placeOf(row);
     var nick = String(row.nickname || "匿名旅人").trim() || "匿名旅人";
-    var when = timeAgo(row.created_at || row.visit_date);
+    var when = fresh ? "刚刚" : timeAgo(row.created_at || row.visit_date);
     var verb = p.stamp ? ("在" + p.name + "盖下「" + p.stamp + "」") : ("在" + p.name + "钉下一张留影");
     if (p.stamp && row.kind === "landmark") verb = "在" + p.name + "盖下「" + p.stamp + "」";
     return (
-      '<button type="button" class="now-item" data-id="' + esc(row.id) + '">' +
+      '<button type="button" class="now-item' + (fresh ? " is-new" : "") + '" data-id="' + esc(row.id) + '">' +
+        (fresh ? '<span class="now-new" aria-hidden="true">新</span>' : "") +
         '<span class="now-time">' + esc(when) + "</span>" +
         '<span class="now-dot" aria-hidden="true">' + (p.stamp ? esc(p.stamp) : "✦") + "</span>" +
         '<span class="now-text"><b>' + esc(nick) + "</b> " + esc(verb) + "</span>" +
@@ -68,10 +81,26 @@ window.WFTicker = (function () {
     );
   }
 
+  /* 合并「轮询列表」+「Realtime 先到还没被轮询带回来的行」，按 id 去重（服务端版本优先） */
+  function mergedRows() {
+    var now = Date.now();
+    var byId = new Map();
+    liveRows.forEach(function (v, id) {
+      if (!v || !v.row || now - v.at > LIVE_TTL) { liveRows.delete(id); return; }
+      byId.set(String(id), v.row);
+    });
+    (rows || []).forEach(function (r) {
+      if (!r || r.id == null) return;
+      var id = String(r.id);
+      byId.set(id, r);
+      if (liveRows.has(id)) liveRows.delete(id); /* 轮询已带回，交由 rows 管理 */
+    });
+    return Array.from(byId.values());
+  }
+
   function render() {
     if (!strip || !track) return;
-    var list = (rows || [])
-      .slice()
+    var list = mergedRows()
       .sort(function (a, b) {
         return window.WFNet.cmpTime(a.created_at || a.visit_date || 0, b.created_at || b.visit_date || 0, -1);
       })
@@ -83,7 +112,7 @@ window.WFTicker = (function () {
       return;
     }
 
-    var html = list.map(itemHTML).join("");
+    var html = list.map(function (r) { return itemHTML(r, freshIds.has(String(r.id))); }).join("");
     /* 跑马灯：两份内容首尾相接，translateX(-50%) 无缝循环；第二份 aria-hidden 避免读屏重复 */
     track.innerHTML =
       '<div class="ticker-move" style="--ticker-dur:' + Math.max(18, list.length * 4.2).toFixed(1) + 's">' +
@@ -91,6 +120,79 @@ window.WFTicker = (function () {
         '<div class="ticker-group" aria-hidden="true">' + html + "</div>" +
       "</div>";
     strip.hidden = false;
+  }
+
+  /* 无障碍播报一条简短文案（走 textContent，不拼 HTML） */
+  function announce(row) {
+    if (!liveEl) return;
+    var p = placeOf(row);
+    var nick = String(row.nickname || "匿名旅人").trim() || "匿名旅人";
+    liveEl.textContent = "新留影 · " + nick + " · " + p.name;
+  }
+
+  /* ---------- Realtime：INSERT → 去重插入 + 高亮；DELETE → 移除 ---------- */
+  function ingest(raw) {
+    if (!raw || typeof raw !== "object") return false;
+    if (raw.id == null || String(raw.id).trim() === "") return false;
+    var id = String(raw.id);
+    /* 去重：轮询里已有 / 已由 Realtime 插入过 → 忽略，不重复高亮 */
+    if (liveRows.has(id)) return false;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i] && String(rows[i].id) === id) return false;
+    }
+    var row = {
+      id: raw.id,
+      nickname: raw.nickname,
+      kind: raw.kind,
+      landmark_id: raw.landmark_id,
+      place_name: raw.place_name,
+      photo_url: raw.photo_url,
+      visit_date: raw.visit_date,
+      created_at: raw.created_at || raw.visit_date || new Date().toISOString()
+    };
+    liveRows.set(id, { row: row, at: Date.now() });
+    /* 高亮窗口：几秒后自动撤掉 is-new / 「新」角标 */
+    var oldTimer = freshIds.get(id);
+    if (oldTimer) clearTimeout(oldTimer);
+    freshIds.set(id, setTimeout(function () {
+      freshIds.delete(id);
+      if (started) render();
+    }, FRESH_MS));
+    announce(row);
+    render();
+    return true;
+  }
+
+  function removeRow(id) {
+    if (id == null) return false;
+    var key = String(id);
+    var hit = false;
+    if (liveRows.has(key)) { liveRows.delete(key); hit = true; }
+    var nextRows = rows.filter(function (r) { return !r || String(r.id) !== key; });
+    if (nextRows.length !== rows.length) { rows = nextRows; hit = true; }
+    var t = freshIds.get(key);
+    if (t) { clearTimeout(t); freshIds.delete(key); }
+    if (hit) render();
+    return hit;
+  }
+
+  /* 本地演示模式 / 无实时能力：no-op，静默降级只靠轮询（不报错、不弹窗） */
+  function subscribeRealtime() {
+    if (rtOff) return;
+    if (!window.WFStore || typeof window.WFStore.subscribeFootprints !== "function") {
+      rtStatus = "DISABLED";
+      return;
+    }
+    try {
+      rtOff = window.WFStore.subscribeFootprints({
+        onInsert: function (row) { ingest(row); },
+        onDelete: function (oldRow) { if (oldRow && oldRow.id != null) removeRow(oldRow.id); },
+        onStatus: function (st) { rtStatus = String(st || ""); }
+      }) || null;
+    } catch (e) {
+      rtStatus = "DISABLED";
+      rtOff = null;
+    }
   }
 
   function load(silent) {
@@ -102,7 +204,7 @@ window.WFTicker = (function () {
       })
       .catch(function () {
         /* 网络失败：保留上次渲染；若从未有数据则隐藏 */
-        if (!rows.length && strip) strip.hidden = true;
+        if (!rows.length && !liveRows.size && strip) strip.hidden = true;
         if (!silent && window.WFNet && window.WFNet.friendlyError) {
           /* 不弹 toast，避免与首屏主请求重复打扰 */
         }
@@ -134,6 +236,7 @@ window.WFTicker = (function () {
     track = document.getElementById("tickerTrack");
     if (!strip || !track) return;
     started = true;
+    liveEl = document.getElementById("tickerLive");
     bind();
     if (window.WFNet && typeof window.WFNet.poll === "function") {
       /* poll.start() 会立刻执行首轮 tick，后续每 30s 一次；页签隐藏暂停、失败退避 */
@@ -146,14 +249,20 @@ window.WFTicker = (function () {
     /* 发布新足迹后 app.js 会派发 wf:footprint 事件，这里即时刷新 */
     onFp = function () { load(true); };
     window.addEventListener("wf:footprint", onFp);
+    /* v2.3：云端模式叠一层 Realtime；本地演示 / 断线只回落轮询 */
+    subscribeRealtime();
   }
 
-  /* 停止轮询并解绑监听（页面卸载 / 热重载时可调用，老秦 P2-31） */
+  /* 停止轮询/实时订阅并解绑监听（页面卸载 / 热重载时可调用，老秦 P2-31） */
   function destroy() {
     try { if (poller && typeof poller.stop === "function") poller.stop(); } catch (e) {}
     poller = null;
     if (timer) { clearInterval(timer); timer = null; }
     if (onFp) { window.removeEventListener("wf:footprint", onFp); onFp = null; }
+    try { if (typeof rtOff === "function") rtOff(); } catch (e) {}
+    rtOff = null;
+    freshIds.forEach(function (t) { clearTimeout(t); });
+    freshIds.clear();
     started = false;
   }
   window.addEventListener("pagehide", destroy);
@@ -168,6 +277,10 @@ window.WFTicker = (function () {
     refresh: function () { return load(false); },
     render: render,
     timeAgo: timeAgo,
+    ingest: ingest,
+    remove: removeRow,
+    realtimeStatus: function () { return rtStatus; },
+    FRESH_MS: FRESH_MS,
     destroy: destroy
   };
 })();

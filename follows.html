@@ -131,6 +131,16 @@
           <p>关注关系跟着账号走，注册一个昵称，这里就会记下你关注的人。</p>
           <button class="btn btn-primary" type="button" id="folLoginBtn">登录 / 注册</button>
         </div>
+
+        <!-- ============ v2.3 同路人 · 足迹重合度（独立分区，不影响上面 tab / #folFigs 的 ARIA 结构） ============ -->
+        <section class="fol-soulmates" id="folSoulmates" aria-labelledby="soulTitle" hidden>
+          <div class="fol-soul-head">
+            <h2 id="soulTitle">同路人</h2>
+            <p class="fol-soul-sub">和你在同一处地标留下过脚印的人，按足迹重合度排的前三位。</p>
+          </div>
+          <div class="fol-soul-list" id="soulList"></div>
+          <p class="fol-soul-empty" id="soulEmpty" role="status" hidden>还没有和你踩过同一块砖的旅人——多留几个脚印，同路人会自己找上门。</p>
+        </section>
       </div>
     </section>
   </main>
@@ -172,6 +182,7 @@
   <script src="js/net.js"></script>
   <script src="js/inbox.js"></script>
   <script src="js/site.js"></script>
+  <script src="js/match.js"></script>
   <script src="js/follows.js"></script>
 </body>
 </html>

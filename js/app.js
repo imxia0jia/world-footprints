@@ -95,7 +95,7 @@
     renderModeBadge(mode);
 
     /* 暴露给其它模块（D2 ticker 点击条目 → 复用详情弹层） */
-    window.WFApp = { openDetail: openDetail, refresh: refresh, state: state };
+    window.WFApp = { openDetail: openDetail, refresh: refresh, state: state, focusLandmark: focusLandmark, openCheckin: openCheckin };
 
     /* 订阅登录态变更：会话晚到 / 另一标签页登录退出时，重绘详情、统计与列表（老秦 P1-06） */
     if (window.WFAuth && window.WFAuth.onChange) {
@@ -156,6 +156,8 @@
     renderPicks();
     if (state.activeLandmark) renderSpotPanel(state.activeLandmark);
     if (state.detailId) paintDetail(state.detailId);
+    /* v2.3 今日一景 · 世界日历：用同一份 rows 刷新留影人数与本周最热 TOP3（本地演示 / 云端一致，失败不影响主流程） */
+    try { if (window.WFDaily && typeof window.WFDaily.update === "function") window.WFDaily.update(state.rows); } catch (e) {}
 
     if (opts.initial && !state.mapReady) {
       const ok = window.WFMap.init(
@@ -1528,10 +1530,10 @@
     const stageUI = function (stage) {
       if (stage === "compress") {
         btn.textContent = "正在压缩…";
-        setFormNote(cloudMode ? "第 1/3 步 · 正在压缩照片…" : "第 1/3 步 · 正在压缩并保存…", false);
+        setFormNote(cloudMode ? "第 1/3 步 · 正在压缩照片…" : (state.pendingIsVideo ? "第 1/3 步 · 正在准备视频…" : "第 1/3 步 · 正在压缩照片…"), false);
       } else if (stage === "upload") {
-        btn.textContent = state.pendingIsVideo ? "正在上传视频…" : "正在上传…";
-        setFormNote(cloudMode ? (state.pendingIsVideo ? "第 2/3 步 · 正在上传视频…" : "第 2/3 步 · 正在上传照片…") : "第 2/3 步 · 正在保存到本地…", false);
+        btn.textContent = state.pendingIsVideo ? (cloudMode ? "正在上传视频…" : "正在保存视频…") : (cloudMode ? "正在上传…" : "正在保存…");
+        setFormNote(cloudMode ? (state.pendingIsVideo ? "第 2/3 步 · 正在上传视频…" : "第 2/3 步 · 正在上传照片…") : (state.pendingIsVideo ? "第 2/3 步 · 正在保存视频到本地…" : "第 2/3 步 · 正在保存照片到本地…"), false);
       } else if (stage === "insert") {
         btn.textContent = "正在入库…";
         setFormNote(cloudMode ? "第 3/3 步 · 正在写入足迹记录…" : "第 3/3 步 · 正在写入本地记录…", false);
@@ -1970,10 +1972,33 @@
     if (sc === "data") return /^data:image\/(png|jpe?g|gif|webp|avif|bmp|x-icon)([;,]|$)/i.test(s) ? s : "";
     return "";
   }
-  /* 视频地址额外放行本页自己从 IndexedDB 解出来的 blob: */
+  /* 视频地址：统一委托 WFNet.safeVideoUrl（放行本页 blob:，其余按 safeMediaUrl 白名单），回退保留本地逻辑 */
   function safeVideo(src) {
+    try {
+      if (window.WFNet && typeof window.WFNet.safeVideoUrl === "function") return window.WFNet.safeVideoUrl(src);
+    } catch (e) {}
     const s = String(src == null ? "" : src).trim();
-    if (/^blob:/i.test(s)) return s;
+    if (/^blob:/i.test(s) && !/[\u0000-\u001f\u007f]/.test(s)) return s;
     return safeMedia(s);
+  }
+  /* v2.3 今日一景 CTA：把首页地图/地标筛选切到目标地标，再打开对应打卡弹层 */
+  function focusLandmark(id) {
+    const lm = findLandmark(id);
+    if (!lm) return false;
+    try {
+      const tabs = $("#continentTabs");
+      if (tabs) {
+        syncChips("continentTabs", "data-continent", "全部");
+        if (state.mapReady && window.WFMap && typeof window.WFMap.filterContinent === "function") window.WFMap.filterContinent("全部");
+      }
+      if (state.mapReady && window.WFMap && typeof window.WFMap.select === "function") window.WFMap.select(lm.id, { fly: true });
+      state.activeLandmark = lm;
+      renderSpotPanel(lm);
+      const explore = $("#explore");
+      if (explore && typeof explore.scrollIntoView === "function") {
+        try { explore.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { explore.scrollIntoView(); }
+      }
+    } catch (e) {}
+    return true;
   }
 })();

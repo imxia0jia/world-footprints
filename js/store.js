@@ -491,6 +491,7 @@ window.WFStore = (function () {
 
     if (file && isVideo) {
       if (file.size > MAX_VIDEO) throw new Error("视频请控制在 40MB 以内");
+      stage("compress"); /* QA P3-2：本地视频也走第 1 步（不重编码，仅准备/校验），避免 1/3→3/3 跳号 */
       stage("upload");
       const key = "v-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
       await idbPut(key, file);
@@ -502,6 +503,7 @@ window.WFStore = (function () {
       const prep = opts.processedBlob
         ? { blob: opts.processedBlob }
         : await prepareImage(file, 1080, 0.72);
+      stage("upload"); /* QA P3-2：本地照片补第 2 步（转 dataURL 存入本地），避免 1/3→3/3 跳号 */
       photoUrl = await blobToDataURL(prep.blob);
     }
     stage("insert");
@@ -781,7 +783,7 @@ window.WFStore = (function () {
           if (isTimeoutErr(err)) {
             const exists = await rowExists(function () { return client.from("likes").select("id").eq("footprint_id", fid).eq("nickname", nick).limit(1); }, "核对点赞");
             if (exists === true) { window.WFNet.noteSuccess(); dropCache("likes"); return { liked: true, verified: true }; }
-            if (exists === false) throw err;
+            if (exists === false) throw new Error("点赞没成功（已核对，服务器上没有），请稍后再试");
             throw window.WFNet.uncertainError("点赞", err);
           }
           throw err;
@@ -843,7 +845,7 @@ window.WFStore = (function () {
           if (isTimeoutErr(err)) {
             const exists = await rowExists(function () { return client.from("favorites").select("id").eq("footprint_id", fid).eq("nickname", nick).limit(1); }, "核对收藏");
             if (exists === true) { window.WFNet.noteSuccess(); dropCache("favs"); return { saved: true, verified: true }; }
-            if (exists === false) throw err;
+            if (exists === false) throw new Error("收藏没成功（已核对，服务器上没有），请稍后再试");
             throw window.WFNet.uncertainError("收藏", err);
           }
           throw err;
@@ -906,7 +908,7 @@ window.WFStore = (function () {
           if (isTimeoutErr(err)) {
             const exists = await rowExists(function () { return client.from("follows").select("id").eq("follower", a).eq("followee", b).limit(1); }, "核对关注");
             if (exists === true) { window.WFNet.noteSuccess(); dropCache("follows"); return { following: true, verified: true }; }
-            if (exists === false) throw err;
+            if (exists === false) throw new Error("关注没成功（已核对，服务器上没有），请稍后再试");
             throw window.WFNet.uncertainError("关注", err);
           }
           throw err;
@@ -988,7 +990,7 @@ window.WFStore = (function () {
         if (isTimeoutErr(err)) {
           const still = await rowExists(function () { return client.from("footprints").select("id").eq("id", fid).eq("owner_id", String(uid)).limit(1); }, "核对删除足迹");
           if (still === false) res = { data: [{ id: fid }] };
-          else if (still === true) throw err;
+          else if (still === true) throw new Error("删除足迹没成功（已核对，服务器上还在），请稍后再试");
           else throw window.WFNet.uncertainError("删除足迹", err);
         } else throw err;
       }
@@ -1065,7 +1067,7 @@ window.WFStore = (function () {
         if (isTimeoutErr(err)) {
           const still = await rowExists(function () { return client.from("comments").select("id").eq("id", cid).limit(1); }, "核对删除评论");
           if (still === false) res = { data: [{ id: cid }] };
-          else if (still === true) throw err;
+          else if (still === true) throw new Error("删除评论没成功（已核对，服务器上还在），请稍后再试");
           else throw window.WFNet.uncertainError("删除评论", err);
         } else throw err;
       }
@@ -1391,9 +1393,38 @@ window.WFStore = (function () {
     return readLocalMessages().filter(function (m) { return m.receiver_id === uid && !m.read_at; }).length;
   }
 
+  /* ---------- v2.3 实时订阅：footprints 表 INSERT / DELETE ----------
+     仅云端模式生效（supabase.channel('wf:ticker').on('postgres_changes')）；
+     本地演示模式 / 无实时能力：静默 no-op，通过 onStatus("DISABLED") 告知上层，不报错、不打扰。
+     返回取消订阅函数（内部 removeChannel）。 */
+  function subscribeFootprints(handlers) {
+    handlers = handlers || {};
+    var noop = function () {};
+    var onInsert = typeof handlers.onInsert === "function" ? handlers.onInsert : noop;
+    var onDelete = typeof handlers.onDelete === "function" ? handlers.onDelete : noop;
+    var onStatus = typeof handlers.onStatus === "function" ? handlers.onStatus : noop;
+    if (!isCloud() || !client) {
+      try { onStatus("DISABLED"); } catch (e) {}
+      return noop;
+    }
+    if (window.WFNet && typeof window.WFNet.subscribeTable === "function") {
+      return window.WFNet.subscribeTable({
+        channel: "wf:ticker",
+        schema: "public",
+        table: (cfg && cfg.table) || "footprints",
+        onInsert: onInsert,
+        onDelete: onDelete,
+        onStatus: onStatus
+      });
+    }
+    try { onStatus("DISABLED"); } catch (e) {}
+    return noop;
+  }
+
   return {
     init: init,
     list: list,
+    subscribeFootprints: subscribeFootprints,
     add: add,
     allComments: allComments,
     addComment: addComment,

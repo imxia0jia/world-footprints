@@ -152,6 +152,34 @@
           <div class="ticker-track" id="tickerTrack"></div>
         </div>
       </div>
+      <!-- 新留影无障碍播报（ticker.js 收到 Realtime 新条目时写入：「新留影 · 昵称 · 地标」） -->
+      <p class="sr-only" id="tickerLive" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <!-- ============ 今日一景 · 世界日历（v2.3，js/daily.js 渲染；默认 hidden，脚本跑起来才显示） ============ -->
+    <section class="daily-strip" id="daily" aria-labelledby="dailyTitle" hidden>
+      <div class="container">
+        <article class="daily-card" id="dailyCard" data-lm="">
+          <div class="daily-cover">
+            <img id="dailyCover" src="" alt="" loading="lazy" decoding="async" />
+            <span class="daily-date" id="dailyDate"></span>
+          </div>
+          <div class="daily-body">
+            <p class="daily-eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>WORLD CALENDAR · 今日一景</p>
+            <h2 class="daily-title" id="dailyTitle"><span id="dailyName">—</span><em id="dailyEn"></em></h2>
+            <p class="daily-meta" id="dailyMeta"></p>
+            <p class="daily-desc" id="dailyDesc"></p>
+            <div class="daily-foot">
+              <span class="daily-count" id="dailyCount"></span>
+              <button type="button" class="btn btn-primary btn-sm" id="dailyCta">去这里打卡 →</button>
+            </div>
+          </div>
+          <aside class="daily-hot" id="dailyHot" aria-labelledby="dailyHotTitle" hidden>
+            <h3 id="dailyHotTitle">本周最热地标 <span>TOP 3</span></h3>
+            <ol class="daily-hot-list" id="dailyHotList"></ol>
+          </aside>
+        </article>
+      </div>
     </section>
 
     <!-- ============ 地图探索 ============ -->
@@ -471,6 +499,7 @@
   <script src="js/stamp.js"></script>
   <script src="js/map.js"></script>
   <script src="js/ticker.js"></script>
+  <script src="js/daily.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

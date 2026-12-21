@@ -214,6 +214,8 @@
               <span>护照号 <b id="ppPassportNo">WF-000000</b></span>
               <span class="pp-title-badge" id="ppTitleBadge" hidden></span>
             </p>
+            <!-- v2.3 同路人：足迹重合度（仅登录后看别人护照且 >0 时显示） -->
+            <p class="pp-match" id="ppMatch" role="status" hidden></p>
           </div>
           <div class="pp-holder-actions" id="ppHolderAction">
             <a class="btn btn-ghost btn-sm" id="ppSwitchBtn" href="passport.html">换一个人看</a>
@@ -431,6 +433,7 @@
   <script src="js/net.js"></script>
   <script src="js/inbox.js"></script>
   <script src="js/site.js"></script>
+  <script src="js/match.js"></script>
   <script src="js/stamp.js"></script>
   <script src="js/poster.js"></script>
   <script src="js/passport.js"></script>

@@ -46,8 +46,10 @@
 
   /* 视频地址：同上，但额外放行本页自己创建的 blob:（本地演示视频从 IndexedDB 解出来就是 blob:） */
   function safeVideoSrc(src) {
+    /* v2.3：统一委托 WFNet.safeVideoUrl（放行本页 blob:，其余按 safeMediaUrl 白名单），回退保留本地逻辑 */
+    try { if (window.WFNet && typeof window.WFNet.safeVideoUrl === "function") return window.WFNet.safeVideoUrl(src); } catch (e) {}
     const s = String(src == null ? "" : src).trim();
-    if (/^blob:/i.test(s)) return s;
+    if (/^blob:/i.test(s) && !/[\u0000-\u001f\u007f]/.test(s)) return s;
     return safeSrc(s);
   }
 

@@ -342,13 +342,71 @@ window.WFNet = (function () {
     if (/[\u0000-\u001f\u007f]/.test(s)) return "";
     if (s.charAt(0) === "/" && s.charAt(1) === "/") return "";
     var m = /^([a-zA-Z][a-zA-Z0-9+.\-]*):/.exec(s);
-    if (!m) return s;
+    if (!m) {
+      /* QA P3-3：无 scheme 的相对路径里混入反斜杠（浏览器会把它当 / 甚至 // 外链）一律拒绝 */
+      if (s.indexOf("\\") !== -1) return "";
+      return s;
+    }
     var scheme = m[1].toLowerCase();
     if (scheme === "https") return s;
     if (scheme === "data") {
       return /^data:image\/(png|jpe?g|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)([;,]|$)/i.test(s) ? s : "";
     }
     return "";
+  }
+
+  /* v2.3 QA 复核：视频地址白名单 = 图片规则 + 放行本页自己用 URL.createObjectURL 生成的 blob:（IndexedDB 取出的本地演示视频）
+     其它协议（http/javascript/data:text/html/file/协议相对 //）仍全部拒绝 */
+  function safeVideoUrl(url) {
+    var s = String(url == null ? "" : url).trim();
+    if (/^blob:/i.test(s) && !/[\u0000-\u001f\u007f]/.test(s)) return s;
+    return safeMediaUrl(s);
+  }
+
+  /* ---------- v2.3 实时：把 supabase.channel(...).on('postgres_changes') 包一层（wss 由 supabase-js 管） ----------
+     opts: { channel, schema, table, onInsert(newRow, payload), onDelete(oldRow, payload), onStatus(status, err) }
+     返回取消订阅函数；没有实时能力（本地演示模式 / supabase.js 被拦截）时返回 no-op，并通过 onStatus("DISABLED") 告知上层静默降级 */
+  function isCloud() {
+    try { return !!(window.WFStore && typeof window.WFStore.isCloud === "function" && window.WFStore.isCloud()); } catch (e) { return false; }
+  }
+  function subscribeTable(opts) {
+    opts = opts || {};
+    var onStatus = typeof opts.onStatus === "function" ? opts.onStatus : function () {};
+    var safeCall = function (fn) { return function (payload) { try { fn(payload || {}); } catch (e) {} }; };
+    var client = window.WFSB;
+    var table = opts.table || "footprints";
+    var schema = opts.schema || "public";
+    var name = opts.channel || ("wf:" + table);
+    if (!client || typeof client.channel !== "function") {
+      try { onStatus("DISABLED"); } catch (e) {}
+      return function () {};
+    }
+    var channel = null;
+    var cancelled = false;
+    try {
+      channel = client.channel(name);
+      if (typeof opts.onInsert === "function" && channel && typeof channel.on === "function") {
+        channel = channel.on("postgres_changes", { event: "INSERT", schema: schema, table: table }, safeCall(function (p) { opts.onInsert(p["new"] || null, p); }));
+      }
+      if (typeof opts.onDelete === "function" && channel && typeof channel.on === "function") {
+        channel = channel.on("postgres_changes", { event: "DELETE", schema: schema, table: table }, safeCall(function (p) { opts.onDelete(p.old || null, p); }));
+      }
+      channel = channel.subscribe(function (status, err) {
+        if (cancelled) return;
+        try { onStatus(String(status || ""), err || null); } catch (e) {}
+      });
+    } catch (err) {
+      try { onStatus("CHANNEL_ERROR", err || null); } catch (e) {}
+      return function () { cancelled = true; };
+    }
+    return function unsubscribe() {
+      if (cancelled) return;
+      cancelled = true;
+      try {
+        if (typeof client.removeChannel === "function") client.removeChannel(channel);
+        else if (channel && typeof channel.unsubscribe === "function") channel.unsubscribe();
+      } catch (e) {}
+    };
   }
 
   return {
@@ -358,6 +416,9 @@ window.WFNet = (function () {
     tsOf: tsOf,
     cmpTime: cmpTime,
     safeMediaUrl: safeMediaUrl,
+    safeVideoUrl: safeVideoUrl,
+    isCloud: isCloud,
+    subscribeTable: subscribeTable,
     retry: retry,
     isNetworkError: isNetworkError,
     isAuthError: isAuthError,

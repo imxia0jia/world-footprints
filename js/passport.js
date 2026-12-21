@@ -259,6 +259,30 @@
       else { badge.hidden = true; }
     }
 
+    /* v2.3 同路人：足迹重合度（仅「已登录 + 看别人的护照 + 重合度 > 0」时显示一行）
+       口径见 js/match.js：按 landmark_id 去重后的 Jaccard 相似度；自己 / 未登录 / pct=0 一律隐藏 */
+    var matchEl = $("#ppMatch");
+    if (matchEl) {
+      if (state.me && !self && window.WFMatch) {
+        var meNick = String(state.me.nickname || "").trim();
+        var myRows = (state.rows || []).filter(function (r) { return String(r.nickname || "").trim() === meNick; });
+        var theirRows = (state.rows || []).filter(function (r) { return String(r.nickname || "").trim() === state.nick; });
+        var mm = window.WFMatch.match(myRows, theirRows);
+        if (mm.pct > 0) {
+          var nm = window.WFMatch.commonNames(mm.common, 3);
+          matchEl.innerHTML = "足迹重合度 <b>" + mm.pct + "%</b> · 你们都去过 " +
+            esc(nm.names.join("、")) + (nm.more > 0 ? " 等 " + nm.total + " 个" : "");
+          matchEl.hidden = false;
+        } else {
+          matchEl.hidden = true;
+          matchEl.textContent = "";
+        }
+      } else {
+        matchEl.hidden = true;
+        matchEl.textContent = "";
+      }
+    }
+
     /* 操作按钮 */
     var switchBtn = $("#ppSwitchBtn"), backMine = $("#ppBackMine"), msgBtn = $("#ppMsgBtn");
     if (switchBtn) {

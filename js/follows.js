@@ -220,6 +220,7 @@
       empty.hidden = true;
       login.hidden = false;
       renderFigs();
+      renderSoulmates();
       return;
     }
     login.hidden = true;
@@ -242,11 +243,79 @@
         title.textContent = "还没有互相关注";
         text.textContent = "你关注的人回关你之后，就会出现在这里。";
       }
+      renderSoulmates();
       return;
     }
 
     empty.hidden = true;
     list.innerHTML = users.map(itemHTML).join("");
+    renderSoulmates();
+  }
+
+  /* ================= v2.3 同路人 · 足迹重合度 =================
+     数据来源：与页面其它区块相同的全站公开 footprints（state.rows = WFStore.list()，本地/云端同一套读法）；
+     口径：WFMatch 的 Jaccard 相似度；排除自己、已关注的人、匿名旅人、无地标 / 自由地点者；按 pct 降序取 Top 3。 */
+  function soulCandidates() {
+    const me = myNick();
+    if (!me || !window.WFMatch) return [];
+    const meRows = state.rows.filter(function (r) { return String(r.nickname || "").trim() === me; });
+    const byNick = {};
+    state.rows.forEach(function (r) {
+      const n = String(r.nickname || "").trim();
+      if (!n || n === "匿名旅人" || n === me) return;
+      if (!r.landmark_id || r.landmark_id === "custom" || r.kind === "custom") return;
+      (byNick[n] = byNick[n] || []).push(r);
+    });
+    const fo = followingSet();
+    const out = [];
+    Object.keys(byNick).forEach(function (n) {
+      if (fo.has(n)) return;
+      const m = window.WFMatch.match(meRows, byNick[n]);
+      if (m.pct > 0) out.push({ nick: n, pct: m.pct, common: m.common });
+    });
+    out.sort(function (a, b) {
+      return b.pct - a.pct || b.common.length - a.common.length || (a.nick < b.nick ? -1 : a.nick > b.nick ? 1 : 0);
+    });
+    return out.slice(0, 3);
+  }
+
+  function soulCardHTML(u, i) {
+    const nm = window.WFMatch.commonNames(u.common, 3);
+    const chips = nm.names.map(function (name) {
+      return '<span class="soul-chip">' + esc(name) + "</span>";
+    }).join("") + (nm.more > 0 ? '<span class="soul-chip soul-chip--more">+' + nm.more + "</span>" : "");
+    return (
+      '<article class="soul-card" data-nick="' + esc(u.nick) + '" aria-labelledby="soulName' + i + '">' +
+        '<div class="soul-main">' +
+          '<a class="soul-name" id="soulName' + i + '" href="passport.html?nick=' + encodeURIComponent(u.nick) + '">' + esc(u.nick) + "</a>" +
+          '<span class="soul-pct" aria-label="足迹重合度 ' + u.pct + '%"><b>' + u.pct + "</b>% 重合</span>" +
+        "</div>" +
+        '<p class="soul-common">你们都去过：<span class="soul-chips">' + chips + "</span></p>" +
+        '<button type="button" class="soul-follow" data-soul-follow="' + esc(u.nick) + '" aria-label="关注 ' + esc(u.nick) + '">+ 关注</button>' +
+      "</article>"
+    );
+  }
+
+  function renderSoulmates() {
+    const box = $("#folSoulmates"), list = $("#soulList"), emptyEl = $("#soulEmpty");
+    if (!box || !list) return;
+    if (!meUser()) {
+      box.hidden = true;
+      list.innerHTML = "";
+      if (emptyEl) emptyEl.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const cands = soulCandidates();
+    if (!cands.length) {
+      list.innerHTML = "";
+      list.hidden = true;
+      if (emptyEl) emptyEl.hidden = false;
+      return;
+    }
+    list.hidden = false;
+    if (emptyEl) emptyEl.hidden = true;
+    list.innerHTML = cands.map(soulCardHTML).join("");
   }
 
   /* ================= 交互 ================= */
@@ -366,6 +435,16 @@
         location.href = "me.html?nick=" + encodeURIComponent(go.getAttribute("data-goto"));
       }
     });
+
+    /* 同路人卡片：点「+ 关注」复用同一套 onToggle（乐观禁用 → setFollow → 拉真实关系 → 重绘；失败 toast 回滚） */
+    const soulList = $("#soulList");
+    if (soulList) {
+      soulList.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-soul-follow]");
+        if (!btn) return;
+        onToggle(btn.getAttribute("data-soul-follow"), btn);
+      });
+    }
 
     const loginBtn = $("#folLoginBtn");
     if (loginBtn) {

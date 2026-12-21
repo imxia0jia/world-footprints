@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="世界护照：12 个地标、6 大洲、12 枚汉字印章，每打卡一次盖一枚，集满就是你的环球纪念页。" />
+  <meta name="theme-color" content="#070c14" />
+  <title>世界护照 · 世界留言簿 · 世界足迹</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c14' stroke='%23e3b56a' stroke-width='2'/%3E%3Cpath d='M32 18c-6 0-10 4.6-10 10.4 0 7.4 10 17.6 10 17.6s10-10.2 10-17.6C42 22.6 38 18 32 18z' fill='%23e3b56a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/shell.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/passport.css" />
+  <link rel="stylesheet" href="css/v2.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============ 左侧竖排导航（7 项：首页 / 地图 / 足迹墙 / 图鉴 / 护照 / 消息 / 我的） ============ -->
+  <aside class="rail" id="siteRail" aria-label="站点导航">
+    <a class="rail-logo" href="index.html" aria-label="世界足迹 首页"><span>足</span></a>
+
+    <nav class="rail-nav">
+      <a class="rail-item" href="index.html" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round"/></svg>
+        <span>首页</span>
+      </a>
+      <a class="rail-item" href="index.html#explore" data-nav="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z" stroke-linejoin="round"/></svg>
+        <span>地图</span>
+      </a>
+      <a class="rail-item" href="wall.html" data-nav="wall">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 14.6l4.2-3.6 3.4 2.9 3-2.5 6.4 5.1" stroke-linejoin="round"/><circle cx="8.6" cy="9.2" r="1.2"/></svg>
+        <span>足迹墙</span>
+      </a>
+      <a class="rail-item" href="landmarks.html" data-nav="atlas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4.8h9.2A2.6 2.6 0 0 1 16.8 7.4v12.2H7.6A2.6 2.6 0 0 1 5 17z" stroke-linejoin="round"/><path d="M5 17a2.6 2.6 0 0 1 2.6-2.6h9.2"/></svg>
+        <span>图鉴</span>
+      </a>
+      <a class="rail-item is-active" href="passport.html" data-nav="passport" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9.2 3.5v17"/><circle cx="14.2" cy="9" r="2.1"/><path d="M12.2 14.2h4" stroke-linecap="round"/></svg>
+        <span>护照</span>
+      </a>
+      <a class="rail-item" href="messages.html" data-nav="messages" aria-label="消息">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6.2A2.2 2.2 0 0 1 6.2 4h7.6A2.2 2.2 0 0 1 16 6.2v4.6A2.2 2.2 0 0 1 13.8 13H9.4l-3.6 2.8V13H6.2A2.2 2.2 0 0 1 4 10.8z" stroke-linejoin="round"/><path d="M16 9.4h1.8A2.2 2.2 0 0 1 20 11.6v4.2a2.2 2.2 0 0 1-2.2 2.2h-.8v2.2L13.6 18h-2.9a2.2 2.2 0 0 1-2.1-1.6" stroke-linejoin="round"/></svg>
+        <span>消息</span>
+        <span class="rail-badge" data-unread-badge hidden></span>
+      </a>
+      <a class="rail-item" href="me.html" data-nav="me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4" stroke-linecap="round"/></svg>
+        <span>我的</span>
+      </a>
+    </nav>
+
+    <a class="rail-publish" href="index.html#checkin" aria-label="发布足迹">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+    </a>
+
+    <div class="rail-foot">
+      <a class="rail-item" href="about.html" data-nav="about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.6" stroke-linecap="round"/><circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"/></svg>
+        <span>关于</span>
+      </a>
+      <button class="rail-me" type="button" id="railMe" aria-label="登录">
+        <span class="rail-avatar">登</span>
+        <span>登录</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="世界足迹 首页">
+        <span class="brand-stamp">足迹</span>
+        <span class="brand-text">
+          <strong>世界足迹</strong>
+          <small>WORLD FOOTPRINTS</small>
+        </span>
+      </a>
+
+      <form class="top-search" id="topSearch" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="m16.4 16.4 4 4" stroke-linecap="round"/></svg>
+        <input id="topSearchInput" type="search" placeholder="搜地点、昵称或那句话" aria-label="全站搜索" />
+        <kbd>Enter</kbd>
+      </form>
+
+      <div class="top-actions">
+        <a class="btn btn-primary btn-sm top-publish" href="index.html#checkin">发布足迹</a>
+        <div class="user-chip" id="userChip"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 网络横幅（net.js 控制 hidden） -->
+  <div class="net-banner" id="netBanner" role="status" aria-live="polite" hidden></div>
+
+  <main class="pp-main" id="ppMain">
+    <!-- 缓存条（有缓存且云端抖动时显示） -->
+    <div class="cache-bar" id="ppCacheBar" role="status" hidden>
+      <span id="ppCacheText">当前显示的是缓存数据</span>
+      <button class="cache-retry" type="button" id="ppCacheRetry">重试</button>
+    </div>
+
+    <!-- ============ 加载骨架（延迟 200ms 后再显示，避免闪烁） ============ -->
+    <div class="pp-loading container" id="ppLoading" aria-hidden="true" hidden>
+      <div class="pp-loading-hero">
+        <div class="pp-loading-text">
+          <div class="sk sk-line" style="width: 34%"></div>
+          <div class="sk sk-title" style="width: 58%; height: 34px"></div>
+          <div class="sk sk-line" style="width: 82%"></div>
+        </div>
+        <div class="sk pp-loading-cover"></div>
+      </div>
+      <div class="sk pp-loading-row"></div>
+      <div class="sk pp-loading-progress"></div>
+      <div class="sk pp-loading-paper"></div>
+    </div>
+
+    <!-- ============ 门页：还没有指定昵称（且未登录） ============ -->
+    <section class="pp-gate" id="ppGate" aria-labelledby="ppGateTitle">
+      <div class="pp-gate-glow" aria-hidden="true"></div>
+      <div class="container pp-gate-inner">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>PASSPORT · 世界护照</p>
+        <h1 id="ppGateTitle">翻开你的世界护照</h1>
+        <p class="pp-gate-desc">输入你打卡时用的昵称，看看世界已经给你盖了几枚章。</p>
+
+        <form class="pp-gate-form" id="ppGateForm" autocomplete="off" novalidate>
+          <label class="sr-only" for="ppGateInput">输入你打卡时用的昵称</label>
+          <input id="ppGateInput" name="nick" type="text" maxlength="16" placeholder="输入昵称，比如：阿柚" aria-describedby="ppGateAnon" />
+          <button class="btn btn-primary" type="submit" id="ppGateSubmit">翻开护照</button>
+        </form>
+
+        <button class="btn btn-ghost pp-gate-login" type="button" id="ppGateLogin">登录 / 注册，直接看我的护照</button>
+
+        <p class="pp-gate-anon" id="ppGateAnon" role="note" hidden>
+          「匿名旅人」是大家的共用署名，不单独成册。署上你的名字，再把这一处盖进你的护照。
+        </p>
+
+        <div class="pp-gate-quick" id="ppGateQuick" hidden>
+          <p class="pp-gate-quick-label" id="ppGateQuickLabel"></p>
+          <div class="pp-gate-quick-list" id="ppGateQuickList"></div>
+        </div>
+
+        <!-- 12 格未点亮预览（不可点，纯展示） -->
+        <div class="pp-gate-preview" aria-hidden="true">
+          <div class="pp-gate-preview-grid">
+            <span class="pp-seal pp-seal--sm"><b>墙</b></span>
+            <span class="pp-seal pp-seal--sm"><b>宫</b></span>
+            <span class="pp-seal pp-seal--sm"><b>俑</b></span>
+            <span class="pp-seal pp-seal--sm"><b>山</b></span>
+            <span class="pp-seal pp-seal--sm"><b>陵</b></span>
+            <span class="pp-seal pp-seal--sm"><b>塔</b></span>
+            <span class="pp-seal pp-seal--sm"><b>场</b></span>
+            <span class="pp-seal pp-seal--sm"><b>塔</b></span>
+            <span class="pp-seal pp-seal--sm"><b>海</b></span>
+            <span class="pp-seal pp-seal--sm"><b>炬</b></span>
+            <span class="pp-seal pp-seal--sm"><b>城</b></span>
+            <span class="pp-seal pp-seal--sm"><b>帆</b></span>
+          </div>
+        </div>
+        <p class="pp-gate-preview-cap">集满 12 枚，六大洲就都到过了。</p>
+      </div>
+    </section>
+
+    <!-- ============ 错误态：请求失败（重试同 refresh） ============ -->
+    <div class="container pp-error-wrap" id="ppErrorWrap" hidden>
+      <div class="state-box state-box--error" id="ppError" role="alert">
+        <span class="state-box-ico" aria-hidden="true">!</span>
+        <h3>护照暂时翻不开</h3>
+        <p>网络开小差了，稍后再试一次；你也可以先在下方输入昵称。</p>
+        <button class="btn btn-primary btn-sm" type="button" id="ppRetry">重试</button>
+      </div>
+    </div>
+
+    <!-- ============ 护照视图：已指定昵称 ============ -->
+    <section class="pp-view" id="ppView" hidden aria-labelledby="ppHeroTitle">
+      <div class="container">
+
+        <!-- 页头 + 封面 -->
+        <header class="pp-hero">
+          <div class="pp-hero-text">
+            <p class="eyebrow"><span class="eyebrow-dot"></span>PASSPORT · 世界护照</p>
+            <h1 id="ppHeroTitle">你的世界护照</h1>
+            <p class="pp-hero-desc">每到一个地标，就有一枚汉字印章落进这本册子。集满 12 枚，六大洲就都到过了。</p>
+          </div>
+
+          <div class="pp-cover" id="ppCover" aria-hidden="true">
+            <div class="pp-cover-inner">
+              <span class="pp-cover-badge"><i>足</i></span>
+              <span class="pp-cover-en">WORLD PASSPORT</span>
+              <strong class="pp-cover-cn">世界护照</strong>
+              <span class="pp-cover-rule"></span>
+              <span class="pp-cover-nick" id="ppCoverNick">世界旅人</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- 新章入册 ribbon（fixed 浮层，JS 控制 hidden / 文案） -->
+        <div class="pp-ribbon" id="ppRibbon" role="status" aria-live="polite" hidden>
+          <span class="pp-ribbon-dot" aria-hidden="true"></span>
+          <span id="ppRibbonText"></span>
+        </div>
+
+        <!-- 持照人条 -->
+        <div class="pp-holder" id="ppHolder">
+          <span class="profile-avatar pp-avatar" id="ppAvatar" aria-hidden="true">旅</span>
+          <div class="pp-holder-main">
+            <p class="pp-holder-kicker">持照人</p>
+            <h2 id="ppNickname">世界旅人</h2>
+            <p class="pp-holder-meta">
+              <span>启程 <b id="ppJourney">尚未启程</b></span>
+              <i aria-hidden="true">·</i>
+              <span>护照号 <b id="ppPassportNo">WF-000000</b></span>
+              <span class="pp-title-badge" id="ppTitleBadge" hidden></span>
+            </p>
+          </div>
+          <div class="pp-holder-actions" id="ppHolderAction">
+            <a class="btn btn-ghost btn-sm" id="ppSwitchBtn" href="passport.html">换一个人看</a>
+            <a class="btn btn-primary btn-sm" id="ppBackMine" href="passport.html" hidden>回到我的护照 →</a>
+            <a class="btn btn-ghost btn-sm" id="ppMsgBtn" href="messages.html" hidden>发消息 →</a>
+          </div>
+        </div>
+
+        <!-- 进度卡 -->
+        <div class="pp-progress" id="ppProgress">
+          <div class="pp-progress-head">
+            <p class="pp-progress-count">
+              <b id="ppCount">0</b><span class="pp-progress-total"> / 12 枚印章</span>
+            </p>
+            <span class="pp-percent" id="ppPercent">0%</span>
+          </div>
+
+          <div class="pp-bar" id="ppBar" role="progressbar" aria-label="集章进度" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
+            <i class="pp-bar-fill" id="ppBarFill"></i>
+          </div>
+
+          <div class="pp-progress-meta">
+            <span class="pp-remain" id="ppRemain">还差 12 枚集满</span>
+            <div class="pp-continents" id="ppContinents" aria-label="六大洲集章进度">
+              <span class="pp-cont" data-continent="亚洲">亚洲 <b>0/5</b></span>
+              <span class="pp-cont" data-continent="欧洲">欧洲 <b>0/3</b></span>
+              <span class="pp-cont" data-continent="非洲">非洲 <b>0/1</b></span>
+              <span class="pp-cont" data-continent="北美洲">北美洲 <b>0/1</b></span>
+              <span class="pp-cont" data-continent="南美洲">南美洲 <b>0/1</b></span>
+              <span class="pp-cont" data-continent="大洋洲">大洋洲 <b>0/1</b></span>
+            </div>
+          </div>
+
+          <div class="pp-progress-foot">
+            <div class="pp-next" id="ppNext">
+              <span class="pp-next-label">下一枚：<b id="ppNextName">长城「墙」</b></span>
+              <a class="btn btn-primary btn-sm" id="ppNextLink" href="index.html?lm=great-wall#checkin">去盖这枚章 →</a>
+            </div>
+            <div class="pp-complete-note" id="ppCompleteNote" hidden>
+              <span class="pp-complete-text">12 枚已全部集齐 · 环球集章完成</span>
+              <button class="pp-linkbtn" type="button" id="ppFinishOpen">查看完成纪念</button>
+            </div>
+          </div>
+
+          <div class="pp-progress-extra">
+            <button class="pp-linkbtn" type="button" id="ppPosterBtn" hidden>生成我的集章海报</button>
+            <span class="pp-poster-tip" id="ppPosterTip" hidden>先去盖第一枚章更有排面</span>
+          </div>
+        </div>
+
+        <!-- 0 章引导 / 空状态文案（JS 控制 hidden 与文案） -->
+        <p class="pp-guide" id="ppGuide" hidden></p>
+
+        <!-- 护照内页：米白纸面 + 12 枚印章网格 -->
+        <div class="pp-paper" id="ppPaper">
+          <div class="pp-paper-head">
+            <span>PASSPORT OF WORLD FOOTPRINTS</span>
+            <span>PAGE 01 · 12 STAMPS</span>
+          </div>
+
+          <!-- 12 格初始静态占位（未收集态），passport.js 会用 WFStamp.collect() 的结果重渲染 -->
+          <div class="pp-grid" id="ppGrid">
+            <button type="button" class="pp-stamp" data-stamp="great-wall" data-state="off" aria-label="长城，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.01</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>墙</b></span>
+              <span class="pp-stamp-name">长城</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="forbidden-city" data-state="off" aria-label="故宫，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.02</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>宫</b></span>
+              <span class="pp-stamp-name">故宫</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="terracotta" data-state="off" aria-label="兵马俑，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.03</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>俑</b></span>
+              <span class="pp-stamp-name">兵马俑</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="fuji" data-state="off" aria-label="富士山，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.04</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>山</b></span>
+              <span class="pp-stamp-name">富士山</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="taj-mahal" data-state="off" aria-label="泰姬陵，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.05</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>陵</b></span>
+              <span class="pp-stamp-name">泰姬陵</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="pyramids" data-state="off" aria-label="吉萨金字塔，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.06</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>塔</b></span>
+              <span class="pp-stamp-name">吉萨金字塔</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="colosseum" data-state="off" aria-label="罗马斗兽场，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.07</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>场</b></span>
+              <span class="pp-stamp-name">罗马斗兽场</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="eiffel" data-state="off" aria-label="埃菲尔铁塔，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.08</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>塔</b></span>
+              <span class="pp-stamp-name">埃菲尔铁塔</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="santorini" data-state="off" aria-label="圣托里尼，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.09</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>海</b></span>
+              <span class="pp-stamp-name">圣托里尼</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="liberty" data-state="off" aria-label="自由女神像，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.10</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>炬</b></span>
+              <span class="pp-stamp-name">自由女神像</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="machu-picchu" data-state="off" aria-label="马丘比丘，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.11</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>城</b></span>
+              <span class="pp-stamp-name">马丘比丘</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+            <button type="button" class="pp-stamp" data-stamp="sydney" data-state="off" aria-label="悉尼歌剧院，未收集，去盖章">
+              <span class="pp-stamp-top"><span class="pp-no">No.12</span><span class="pp-times" hidden></span></span>
+              <span class="pp-seal" aria-hidden="true"><i class="pp-seal-ring"></i><b>帆</b></span>
+              <span class="pp-stamp-name">悉尼歌剧院</span>
+              <span class="pp-stamp-meta">未盖章 · 去盖章 →</span>
+            </button>
+          </div>
+
+          <!-- 集满钢印（.pp-paper.is-complete 时由 CSS 显示） -->
+          <div class="pp-complete-stamp" aria-hidden="true">COMPLETE 12/12</div>
+        </div>
+
+        <!-- 自由地点脚注（customCount > 0 时显示） -->
+        <p class="pp-footnote" id="ppFootnote" hidden>
+          <span>另有 <b id="ppFootnoteCount">0</b> 张自由地点留影，不算印章，但都收在你的足迹地图里。</span>
+          <a class="pp-footnote-link" id="ppFootnoteLink" href="me.html">看我的足迹 →</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-stamp">足迹</span>
+        <div>
+          <strong>世界足迹 · World Footprints</strong>
+          <p>把走过的路，留在地图上。</p>
+            <p class="footer-tagline">一本会生长的世界留言簿 · The World Guestbook</p>
+          <nav class="footer-nav">
+            <a href="index.html">首页</a>
+            <a href="index.html#explore">地图探索</a>
+            <a href="landmarks.html">地标图鉴</a>
+            <a href="wall.html">足迹墙</a>
+            <a href="me.html">我的足迹</a>
+            <a href="passport.html">世界护照</a>
+            <a href="messages.html">旅人私信</a>
+            <a href="about.html">关于</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <p>技术栈：HTML5 · CSS3 · JavaScript · Leaflet · Supabase</p>
+        <p class="footer-mode">数据模式：<span id="modeBadge" class="mode-badge">检测中…</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ 印章详情弹层（内容由 passport.js 写入 #ppModalBody） ============ -->
+  <div class="modal pp-modal" id="ppModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-pp></div>
+    <div class="pp-modal-card" role="dialog" aria-modal="true" aria-labelledby="ppModalTitle">
+      <button class="modal-close" type="button" data-close-pp aria-label="关闭">×</button>
+      <div class="pp-modal-body" id="ppModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ 集满庆祝弹层 ============ -->
+  <div class="modal pp-finish-modal" id="ppFinish" aria-hidden="true">
+    <div class="modal-backdrop" data-close-finish></div>
+    <div class="pp-finish-card" role="dialog" aria-modal="true" aria-labelledby="ppFinishTitle">
+      <button class="modal-close" type="button" data-close-finish aria-label="关闭">×</button>
+      <p class="pp-finish-eyebrow">WORLD PASSPORT · CERTIFICATE</p>
+      <h2 id="ppFinishTitle">环球集章完成</h2>
+      <p class="pp-finish-sub">六大洲，十二处地标，你已全部盖下。</p>
+      <div class="pp-finish-stamps" id="ppFinishStamps" aria-hidden="true"></div>
+      <p class="pp-finish-holder">持照人 <b id="ppFinishNick">世界旅人</b><span class="pp-finish-date" id="ppFinishDate"></span></p>
+      <p class="pp-finish-bless" id="ppFinishBless">愿你的下一站，也有风景为你盖章。</p>
+      <div class="pp-finish-actions">
+        <button class="btn btn-primary" type="button" id="ppFinishClose">收下这份纪念</button>
+        <a class="btn btn-ghost" id="ppFinishMeLink" href="me.html">回到我的足迹</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 轻提示 ============ -->
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+  <!-- 脚本顺序（v2 §10.4；不引 Leaflet） -->
+  <script src="assets/vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/client.js"></script>
+  <script src="data/landmarks.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/inbox.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/stamp.js"></script>
+  <script src="js/poster.js"></script>
+  <script src="js/passport.js"></script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="翻到世界留言簿里属于你的那一页：你的留影、你的地图路线、你的大洲与印章。" />
+  <meta name="theme-color" content="#070c14" />
+  <title>我的足迹 · 世界留言簿 · 世界足迹</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c14' stroke='%23e3b56a' stroke-width='2'/%3E%3Cpath d='M32 18c-6 0-10 4.6-10 10.4 0 7.4 10 17.6 10 17.6s10-10.2 10-17.6C42 22.6 38 18 32 18z' fill='%23e3b56a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/vendor/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/me.css" />
+  <link rel="stylesheet" href="css/shell.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/v2.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+    <!-- ============ 左侧竖排导航 ============ -->
+  <aside class="rail" id="siteRail" aria-label="站点导航">
+    <a class="rail-logo" href="index.html" aria-label="世界足迹 首页"><span>足</span></a>
+
+    <nav class="rail-nav">
+      <a class="rail-item" href="index.html" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round"/></svg>
+        <span>首页</span>
+      </a>
+      <a class="rail-item" href="index.html#explore" data-nav="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z" stroke-linejoin="round"/></svg>
+        <span>地图</span>
+      </a>
+      <a class="rail-item" href="wall.html" data-nav="wall">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 14.6l4.2-3.6 3.4 2.9 3-2.5 6.4 5.1" stroke-linejoin="round"/><circle cx="8.6" cy="9.2" r="1.2"/></svg>
+        <span>足迹墙</span>
+      </a>
+      <a class="rail-item" href="landmarks.html" data-nav="atlas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4.8h9.2A2.6 2.6 0 0 1 16.8 7.4v12.2H7.6A2.6 2.6 0 0 1 5 17z" stroke-linejoin="round"/><path d="M5 17a2.6 2.6 0 0 1 2.6-2.6h9.2"/></svg>
+        <span>图鉴</span>
+      </a>
+      <a class="rail-item" href="passport.html" data-nav="passport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9.2 3.5v17"/><circle cx="14.2" cy="9" r="2.1"/><path d="M12.2 14.2h4" stroke-linecap="round"/></svg>
+        <span>护照</span>
+      </a>
+      <a class="rail-item" href="messages.html" data-nav="messages" aria-label="消息">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6.2A2.2 2.2 0 0 1 6.2 4h7.6A2.2 2.2 0 0 1 16 6.2v4.6A2.2 2.2 0 0 1 13.8 13H9.4l-3.6 2.8V13H6.2A2.2 2.2 0 0 1 4 10.8z" stroke-linejoin="round"/><path d="M16 9.4h1.8A2.2 2.2 0 0 1 20 11.6v4.2a2.2 2.2 0 0 1-2.2 2.2h-.8v2.2L13.6 18h-2.9a2.2 2.2 0 0 1-2.1-1.6" stroke-linejoin="round"/></svg>
+        <span>消息</span>
+        <span class="rail-badge" data-unread-badge hidden></span>
+      </a>
+      <a class="rail-item is-active" href="me.html" data-nav="me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4" stroke-linecap="round"/></svg>
+        <span>我的</span>
+      </a>
+    </nav>
+
+      <a class="rail-publish" href="index.html#checkin" aria-label="发布足迹">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+      </a>
+
+    <div class="rail-foot">
+      <a class="rail-item" href="about.html" data-nav="about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.6" stroke-linecap="round"/><circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"/></svg>
+        <span>关于</span>
+      </a>
+      <button class="rail-me" type="button" id="railMe" aria-label="登录">
+        <span class="rail-avatar">登</span>
+        <span>登录</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="世界足迹 首页">
+        <span class="brand-stamp">足迹</span>
+        <span class="brand-text">
+          <strong>世界足迹</strong>
+          <small>WORLD FOOTPRINTS</small>
+        </span>
+      </a>
+
+      <form class="top-search" id="topSearch" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="m16.4 16.4 4 4" stroke-linecap="round"/></svg>
+        <input id="topSearchInput" type="search" placeholder="搜地点、昵称或那句话" aria-label="全站搜索" />
+        <kbd>Enter</kbd>
+      </form>
+
+      <div class="top-actions">
+        <a class="btn btn-primary btn-sm top-publish" href="index.html#checkin">发布足迹</a>
+        <div class="user-chip" id="userChip"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ 首屏：查一个名字 ============ -->
+    <section class="me-hero">
+      <div class="me-hero-glow" aria-hidden="true"></div>
+      <div class="me-hero-deck" id="meHeroDeck" aria-hidden="true"></div>
+
+      <div class="container me-hero-inner">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>MY FOOTPRINTS · 个人足迹</p>
+        <h1>按一个名字，<br />看一个人的<span class="gold">旅行切片</span></h1>
+        <p class="me-hero-desc">
+          输入你在打卡时用的昵称，这里会把属于这个名字的所有留影按时间排成一条线，
+          并在地图上只点亮你去过的坐标。翻到世界留言簿里属于你的那一页：你的留影、你的路线、你的章。
+        </p>
+
+        <form class="nick-form" id="nickForm" autocomplete="off">
+          <input id="nickInput" type="text" maxlength="16" placeholder="输入昵称，比如：贾志宇" aria-label="输入昵称" />
+          <button class="btn btn-primary" type="submit">查看我的足迹</button>
+        </form>
+
+        <p class="nick-hint" id="nickHint">
+          没填昵称的留影会统一记在「匿名旅人」名下，也可以查这个名字。
+        </p>
+
+        <div class="nick-quick" id="nickQuick" hidden>
+          <p class="nick-quick-label" id="nickQuickLabel"></p>
+          <div class="nick-quick-list" id="nickQuickList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 结果 ============ -->
+    <section class="me-main is-idle" id="meMain">
+      <div class="container">
+        <!-- 空状态 -->
+        <div class="me-empty" id="meEmpty" hidden>
+          <span class="me-empty-ico" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="24" cy="24" r="17" />
+              <path d="M31 17 27 27 17 31 21 21z" stroke-linejoin="round" />
+              <path d="M24 7v3M24 38v3M7 24h3M38 24h3" stroke-linecap="round" />
+            </svg>
+          </span>
+          <h2>这个名字还没有留下足迹</h2>
+          <p id="meEmptyText">换一个昵称试试，或者现在就去留下第一张。</p>
+          <a class="btn btn-primary" href="index.html#checkin">去打卡</a>
+        </div>
+
+        <div id="meResult" hidden>
+          <!-- 个人条 -->
+          <div class="profile">
+            <span class="profile-avatar" id="profileAvatar">匿</span>
+            <div class="profile-main">
+              <h2 id="profileName">匿名旅人</h2>
+              <p class="profile-meta" id="profileMeta"></p>
+            </div>
+            <button class="btn btn-primary btn-sm profile-follow" type="button" id="profileFollow" hidden>+ 关注</button>
+            <a class="btn btn-ghost btn-sm profile-follows" id="profileFollows" href="follows.html" hidden>关注列表</a>
+            <a class="btn btn-ghost btn-sm profile-back" href="wall.html">回到足迹墙</a>
+          </div>
+
+          <!-- 统计 -->
+          <dl class="me-stats">
+            <div><dt id="stPhotos">0</dt><dd>张留影</dd></div>
+            <div><dt id="stPlaces">0</dt><dd>个地方</dd></div>
+            <div><dt id="stContinents">0</dt><dd>个大洲</dd></div>
+            <div><dt id="stComments">0</dt><dd>条收到评论</dd></div>
+            <div><dt id="stLikes">0</dt><dd>个赞</dd></div>
+          </dl>
+
+          <!-- 只属于这个人的地图 -->
+          <div class="me-map-wrap">
+            <div id="meMap" class="me-map" role="application" aria-label="这个人的足迹地图"></div>
+            <p class="me-map-note">金色是经典地标，青色是自由地点；点地图上的光点可以直接跳到那一条。</p>
+          </div>
+
+          <!-- 时间线 -->
+          <div class="tl-head">
+            <p class="section-index">TIMELINE</p>
+            <h2>按时间，把走过的路排成一条线</h2>
+          </div>
+          <div class="tl" id="meTimeline"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-stamp">足迹</span>
+        <div>
+          <strong>世界足迹 · World Footprints</strong>
+          <p>把走过的路，留在地图上。</p>
+            <p class="footer-tagline">一本会生长的世界留言簿 · The World Guestbook</p>
+          <nav class="footer-nav">
+            <a href="index.html">首页</a>
+            <a href="index.html#explore">地图探索</a>
+            <a href="landmarks.html">地标图鉴</a>
+            <a href="wall.html">足迹墙</a>
+            <a href="me.html">我的足迹</a>
+            <a href="passport.html">世界护照</a>
+            <a href="messages.html">旅人私信</a>
+            <a href="about.html">关于</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <p>技术栈：HTML5 · CSS3 · JavaScript · Leaflet · Supabase</p>
+        <p class="footer-mode">数据模式：<span id="modeBadge" class="mode-badge">检测中…</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ 大图 ============ -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lb-close" type="button" data-lb-close aria-label="关闭">×</button>
+    <button class="lb-nav lb-prev" type="button" data-lb-prev aria-label="上一张">‹</button>
+    <figure>
+      <img id="lbImg" alt="" />
+      <video id="lbVideo" class="lb-video" controls playsinline preload="metadata" hidden></video>
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" type="button" data-lb-next aria-label="下一张">›</button>
+  </div>
+
+    <script src="assets/vendor/leaflet.js"></script>
+  <script src="assets/vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/client.js"></script>
+  <script src="data/landmarks.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/inbox.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/stamp.js"></script>
+  <script src="js/me.js"></script>
+</body>
+</html>

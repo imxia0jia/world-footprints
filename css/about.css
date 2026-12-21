@@ -1,0 +1,623 @@
+/* ============================================================
+   关于页 · about.html 专属样式
+   依赖 css/style.css 中的设计变量与基础组件
+   ============================================================ */
+
+/* ---------- 导航当前页 ---------- */
+.nav-links > a.is-active {
+  color: var(--ink);
+}
+
+.nav-links > a.is-active::after {
+  width: 100%;
+}
+
+/* ---------- 首屏 ---------- */
+.about-hero {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 150px 0 76px;
+}
+
+.about-hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/img/about-dawn.jpg");
+  background-size: cover;
+  background-position: center 45%;
+  transform: scale(1.05);
+  animation: aboutZoom 26s var(--ease) forwards;
+}
+
+@keyframes aboutZoom {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1.14);
+  }
+}
+
+.about-hero-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 60% at 20% 60%, rgba(7, 12, 20, 0.7), transparent 70%),
+    linear-gradient(180deg, rgba(7, 12, 20, 0.8) 0%, rgba(7, 12, 20, 0.3) 40%, rgba(7, 12, 20, 0.97) 94%);
+}
+
+.about-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: min(var(--max), 92vw);
+  margin-inline: auto;
+}
+
+.about-hero h1 {
+  font-size: clamp(2.4rem, 5.4vw, 4.4rem);
+  line-height: 1.2;
+  margin: 18px 0 22px;
+  letter-spacing: 0.03em;
+}
+
+.about-hero h1 .gold {
+  color: var(--gold);
+}
+
+.about-hero-desc {
+  max-width: 620px;
+  font-size: 1.02rem;
+  line-height: 2.05;
+  color: var(--ink-soft);
+}
+
+.about-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin-top: 34px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.about-hero-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-hero-meta span::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.8;
+}
+
+/* ---------- 通用段落 ---------- */
+.about-section {
+  padding: 110px 0;
+}
+
+.about-section--tight {
+  padding: 84px 0;
+}
+
+.about-section--soft {
+  background:
+    radial-gradient(60% 50% at 85% 0%, rgba(227, 181, 106, 0.055), transparent 62%),
+    linear-gradient(180deg, rgba(11, 19, 32, 0.6), rgba(7, 12, 20, 0));
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.kicker::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(227, 181, 106, 0.4), transparent);
+}
+
+.prose {
+  max-width: 640px;
+}
+
+.prose p {
+  font-size: 0.99rem;
+  line-height: 2.15;
+  color: var(--ink-soft);
+  margin-bottom: 22px;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+.prose-lead {
+  font-family: var(--font-serif);
+  font-size: 1.32rem !important;
+  line-height: 1.95 !important;
+  color: var(--ink) !important;
+}
+
+.prose em {
+  font-style: normal;
+  color: var(--gold);
+  border-bottom: 1px solid rgba(227, 181, 106, 0.35);
+  padding-bottom: 1px;
+}
+
+/* ---------- 缘起 ---------- */
+.origin-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.85fr;
+  gap: 72px;
+  align-items: center;
+  margin-top: 46px;
+}
+
+.origin-heading {
+  font-size: clamp(1.9rem, 3.3vw, 2.9rem);
+  line-height: 1.4;
+  margin-bottom: 30px;
+}
+
+.origin-figure {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.origin-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 4 / 5;
+  transform: scale(1.02);
+  transition: transform 1.2s var(--ease);
+}
+
+.origin-figure:hover img {
+  transform: scale(1.07);
+}
+
+.origin-figure figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 34px 20px 16px;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: rgba(233, 239, 248, 0.82);
+  background: linear-gradient(180deg, transparent, rgba(5, 9, 15, 0.92));
+}
+
+/* ---------- 初心 · 三张卡 ---------- */
+.belief-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 46px;
+}
+
+.belief-card {
+  position: relative;
+  padding: 38px 30px 34px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(165deg, rgba(22, 35, 52, 0.55), rgba(8, 14, 23, 0.92));
+  transition: transform 0.5s var(--ease), border-color 0.5s, box-shadow 0.5s;
+  overflow: hidden;
+}
+
+.belief-card::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(227, 181, 106, 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.belief-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--line-strong);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.95);
+}
+
+.belief-card:hover::after {
+  opacity: 1;
+}
+
+.belief-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  color: var(--gold);
+  margin-bottom: 24px;
+  background: rgba(227, 181, 106, 0.07);
+}
+
+.belief-card h3 {
+  font-size: 1.22rem;
+  margin-bottom: 8px;
+}
+
+.belief-card .belief-en {
+  display: block;
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  margin-bottom: 18px;
+  text-transform: uppercase;
+}
+
+.belief-card p {
+  font-size: 0.88rem;
+  line-height: 2;
+  color: #a3b3c7;
+}
+
+/* ---------- 我们相信（引言带） ---------- */
+.belief-band {
+  padding: 96px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(50% 70% at 50% 0%, rgba(227, 181, 106, 0.08), transparent 65%),
+    #060a11;
+}
+
+.belief-band .kicker {
+  justify-content: center;
+}
+
+.belief-band .kicker::before,
+.belief-band .kicker::after {
+  max-width: 120px;
+}
+
+.belief-band .kicker::before {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(227, 181, 106, 0.4));
+}
+
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 56px;
+}
+
+.quote {
+  padding: 0 40px;
+  border-left: 1px solid var(--line);
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 2;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+}
+
+.quote:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.quote:last-child {
+  padding-right: 0;
+}
+
+.quote span {
+  display: block;
+  margin-top: 18px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+/* ---------- 邀你同行 ---------- */
+.invite {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  border: 1px solid rgba(227, 181, 106, 0.24);
+  background: #0a1220;
+}
+
+.invite-media {
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/img/about-share.jpg");
+  background-size: cover;
+  background-position: center 55%;
+  opacity: 0.82;
+}
+
+.invite-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgba(6, 11, 18, 0.95) 0%, rgba(6, 11, 18, 0.72) 48%, rgba(6, 11, 18, 0.12) 100%),
+    linear-gradient(180deg, rgba(6, 11, 18, 0.25), rgba(6, 11, 18, 0.45));
+}
+
+.invite-inner {
+  position: relative;
+  z-index: 2;
+  padding: 74px 64px;
+  max-width: 640px;
+}
+
+.invite h2 {
+  font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+  line-height: 1.42;
+  margin: 20px 0 20px;
+}
+
+.invite p {
+  font-size: 0.94rem;
+  line-height: 2.05;
+  color: var(--ink-soft);
+  margin-bottom: 34px;
+}
+
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.invite-note {
+  margin-top: 26px !important;
+  font-size: 0.74rem !important;
+  letter-spacing: 0.06em;
+  color: var(--muted) !important;
+  margin-bottom: 0 !important;
+}
+
+/* ---------- 关于这个站（技术/作者） ---------- */
+.colophon-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 40px;
+  margin-top: 44px;
+}
+
+.colophon-block h4 {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--gold);
+  margin: 0 0 16px;
+  text-transform: uppercase;
+}
+
+.colophon-block p {
+  font-size: 0.86rem;
+  line-height: 2.05;
+  color: var(--muted);
+}
+
+.colophon-block p + p {
+  margin-top: 10px;
+}
+
+.colophon-block strong {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.colophon-sign {
+  margin-top: 56px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 回到顶部 ---------- */
+.to-top {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 90;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 18, 32, 0.82);
+  backdrop-filter: blur(10px);
+  color: var(--gold);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.4s, transform 0.4s, background 0.3s;
+}
+
+.to-top.is-show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.to-top:hover {
+  background: rgba(227, 181, 106, 0.16);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1080px) {
+  .origin-grid {
+    gap: 48px;
+  }
+
+  .quote {
+    padding: 0 26px;
+    font-size: 1.02rem;
+  }
+
+  .invite-inner {
+    padding: 56px 44px;
+  }
+}
+
+@media (max-width: 900px) {
+  .about-hero {
+    min-height: 70vh;
+    padding: 130px 0 60px;
+  }
+
+  .about-section {
+    padding: 84px 0;
+  }
+
+  .origin-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .origin-figure img {
+    aspect-ratio: 16 / 11;
+  }
+
+  .belief-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quotes {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .quote {
+    border-left: 0;
+    padding: 0;
+  }
+
+  .quote + .quote {
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+
+  .colophon-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 640px) {
+  .about-hero h1 {
+    font-size: 2.3rem;
+  }
+
+  .about-hero-desc {
+    font-size: 0.94rem;
+  }
+
+  .about-hero-meta {
+    font-size: 0.72rem;
+    gap: 8px 18px;
+  }
+
+  .prose-lead {
+    font-size: 1.16rem !important;
+  }
+
+  .belief-band {
+    padding: 70px 0;
+  }
+
+  .invite-inner {
+    padding: 44px 26px;
+  }
+
+  .invite h2 {
+    font-size: 1.62rem;
+    line-height: 1.5;
+  }
+
+  .invite h2 br {
+    display: none;
+  }
+
+  .invite-actions .btn {
+    width: 100%;
+  }
+
+  .invite-media {
+    opacity: 0.42;
+  }
+
+  .to-top {
+    right: 16px;
+    bottom: 16px;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* ---------- v2 移动端与无障碍补丁（v2 §3.6） ---------- */
+@media (max-width: 640px) {
+  /* 回到顶部：触控区 ≥44px */
+  .to-top {
+    width: 46px;
+    height: 46px;
+    right: 14px;
+    bottom: 76px;
+  }
+
+  .invite-actions .btn {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .to-top {
+    transition: none;
+  }
+
+  .to-top.is-show {
+    transform: none;
+  }
+
+  .about-hero *,
+  .origin-figure img {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,14 @@
+# 本地 QA 产物（截图、E2E 脚本、探针，含测试账号口令，绝不入库）
+.qa/
+
+# 打包产物与备份
+*.zip
+
+# 依赖与部署缓存
+node_modules/
+.vercel/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini

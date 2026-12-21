@@ -1,0 +1,647 @@
+# 世界足迹 · World Footprints · 世界留言簿
+
+> **一本会生长的《世界留言簿》**：在地图上钉下你的足迹，把地标盖成 12 枚汉字印章，和互相关注的旅人聊下一站。
+
+一个「世界打卡」网站：在地图上点亮你去过的地标，也可以随手记录**属于自己的地方**——
+外婆家后面的稻田、学校后山的小亭子、某个只有你知道的街角。上传照片、写下此刻的心情，
+所有人都能看到、能评论。
+
+> 课程作业项目 / 原生 HTML + CSS + JavaScript 实现，无框架、无构建工具。
+> 现在是八页面结构：**首页（地图 + 精选）**、**足迹墙（像群聊一样的动态流）**、
+> **地标图鉴**、**我的足迹**、**关注列表**、**关于页（由来与初心）**、
+> **世界护照**、**旅人私信**；
+> 外壳参考抖音：左侧一条竖排导航 + 顶栏搜索，中间才是内容，窄屏自动变成底部标签栏。
+>
+> **v2「最强版」新增**（详见下文「v2 最强版」一节）：世界护照（12 枚汉字印章）、好友私信（互关才能聊）、
+> 此刻世界滚动条、个人足迹路线连线 + 六大洲点亮、旅人称号 + 集章海报，以及「世界留言簿」全站概念包装。
+
+---
+
+## v2 最强版 · 新功能与接入顺序
+
+### 新页面 / 新入口
+
+| 页面 | 作用 |
+| --- | --- |
+| `passport.html` | **世界护照**：12 格印章（米白纸页 + 朱砂圆环）、进度条、六大洲 chips、下一枚、集满证书、集章海报；`?nick=阿柚` 看别人的，`?nick=…&stamp=地标id` 一次性落章 |
+| `messages.html` | **旅人私信**：只有**互相关注**的好友能互发；双栏（最近对话 / 好友）→ 聊天气泡、乐观发送、失败重试、已读、**当前会话 3s 轮询（页签隐藏自动暂停，失败退避）**、列表/未读约 15s 刷新、发送 600ms 频繁保护、`?with=用户id` 深链、窄屏单栏 |
+
+左侧导航在原有「首页 / 地图 / 足迹墙 / 图鉴 / 我的」之间新增「**护照**」「**消息**」两项，消息带未读红点；
+顶栏头像菜单新增「我的护照 / 我的消息」。
+
+### v2 功能清单
+
+- **世界护照（纯派生，零新表）**：任何人都能翻任何人的护照；同一地标多次打卡只盖一枚章；「匿名旅人」不入册；
+  集满 12 枚有完成态与完成弹层；`?stamp=` 落章只播一次，播完 `replaceState` 去掉参数
+- **发布完成四分支提示条**：发布一条留影后，详情顶部根据结果给出——新章入册（带小印章 +「翻开护照看看 →」直达落章）/ 重复打卡 / 自由地点不入章 / 匿名不入章
+- **好友私信**：互相关注即好友；未互关只能看到引导；已读回执、未读红点（rail + 头像菜单）、刷新与跨页同步
+- **此刻世界（D2）**：首页首屏下方滚动条，显示最新 10 条留影（刚刚 / n 分钟前 / n 小时前），30s 自动刷新，hover 暂停，点击打开详情，`prefers-reduced-motion` 下静态展示，无数据自动隐藏
+- **个人足迹 D3**：`me.html` 地图按时间顺序用金色虚线把足迹连成**路线**（右上角「路线 · 开/关」）；统计条下方 6 个大洲徽标（已点亮金底、未点亮细框）
+- **旅人称号 + 集章海报（D4）**：0 初来乍到 / 1–2 刚刚启程 / 3–5 跨洲旅人 / 6–8 远行者 / 9–11 环球候补 / 12 环球集章家；护照页与个人页摘要卡显示称号；
+  护照页「生成我的集章海报」→ Canvas 750×1334 纯绘制（不加载外域图片，离线也能生成）→ 弹层预览 + 下载 PNG + 系统分享
+- **世界留言簿（D1）**：8 个页面的 `<title>`、meta、首屏 eyebrow、关于页新增「为什么叫世界留言簿」小节、全站页脚副标统一
+
+### Supabase 接入顺序（重要）
+
+1. **先**在 SQL Editor 跑 `supabase/schema.sql`（v1 基底：footprints / comments / likes / favorites / follows 五张业务表 + 存储桶）；
+2. **再**跑 `supabase/schema-v2.sql`（v2：`profiles` / `messages` 两张新表 + RLS + `owner_id` / `client_id` 列与旧表策略加固；整文件幂等，可重复执行）；
+3. **然后**跑 `supabase/schema-v2.1.sql`（v2.1 增量：Storage `photos_delete_own` 策略——登录用户可删自己上传的图片；以及旧数据 `owner_id` 回填参考 SQL，默认注释按需执行）；
+4. 用 `supabase/schema-v2.sql` 末尾「附录 B · 核对 SQL」与 `schema-v2.1.sql` 的核对查询检查表、索引、策略是否齐全；
+5. Dashboard → Authentication → URL Configuration：`Site URL` / `Redirect URLs` 配上你的站点地址（本地 file:// 调试可先用默认，部署后填线上地址）；
+6. Storage：确认 `footprints` 桶存在且允许图片/视频 MIME。
+
+> ✅ **当前状态**：`supabase/schema.sql`、`supabase/schema-v2.sql`、`supabase/schema-v2.1.sql` **均已在云端数据库执行**（Storage `photos_delete_own` 策略已生效、演示账号与演示数据已写入、私信可用）。
+> 新环境部署请按 `supabase/手动执行说明.md` 依次执行 `schema.sql` → `schema-v2.sql` → `schema-v2.1.sql`。本地演示模式不受影响，全部 v2 功能（护照 / 私信 / ticker / 路线 / 海报）都能离线体验。
+
+### 演示账号（云端已有，密码统一 `wfDemo#2026`）
+
+| 邮箱 | 昵称 | 演示数据 |
+| --- | --- | --- |
+| `footprint.ayou@gmail.com` | 阿柚 | 长城 + 埃菲尔铁塔两条带图足迹；与 Kevin 互关；3 条私信里留了 1 条未读（右上角消息红点） |
+| `footprint.kevin@gmail.com` | Kevin | 富士山带图足迹；与阿柚互关；给阿柚点赞、收藏、评论 |
+| `footprint.zhouzhou@gmail.com` | 周周 | 故宫带图足迹；单向关注阿柚（用来演示「还没互关不能私信」） |
+
+> 这 3 个是演示用的虚构邮箱，**不会真的收到邮件**。本项目已在 Supabase 关闭 *Confirm email* 并停用「忘记密码」发信（见下方「邮件说明」），
+> 所以注册 / 登录只需邮箱格式正确 + 密码 ≥ 6 位，注册完直接就是登录状态。答辩时建议用自己真实邮箱注册一个新账号现场演示。
+> 另有两个 QA 回归用的账号 `footprint.tester1@gmail.com` / `footprint.tester2@gmail.com`（小满 / 阿岩，密码 `wfTest#2026`），不建议在演示中展示。
+
+### 邮件说明（重要）
+
+- Supabase 默认邮件服务对无效收件地址退信率很敏感，退信过多会被限制发信；本项目因此**关闭了 Confirm email**（Authentication → Sign In / Providers → 「Confirm email」开关关闭），注册不再发确认邮件、直接返回会话并自动登录；
+- 前端「忘记密码」只显示说明、**不再调用 `resetPasswordForEmail`**（`auth.js` 的 `onForgot` 已移除），避免给虚构邮箱发信再次退信；
+- 如以后想恢复邮件确认 / 找回密码：到 Supabase 配自定义 SMTP（Authentication → Emails → SMTP Settings），再重新打开 Confirm email 开关，并按需恢复 `auth.js` 中的重置邮件代码（git 历史或 PRD v2 §3.1 有原流程）。
+
+本地演示模式（未配置 / 加载不到 Supabase SDK 时）：在登录弹窗切到「注册」直接建一个本地账号即可，
+账号存在浏览器 `localStorage`（`wf_users_v1`），私信存在 `wf_messages_v1`。
+
+### 清理 / 种子数据
+
+- **本地演示模式**：清空浏览器该站点的 local/sessionStorage 与 IndexedDB（`wf_media_v1`）即恢复初始 11 条示例足迹与评论（种子版本 `wf_seed_version = 4`）；
+- **云端核对**：`supabase/schema-v2.sql` 末尾的附录 B 含核对查询；测试产生的足迹可在页面内逐条删除（只能删自己的，v2.1 起删除会同步删 Storage 图片）；
+- **云端测试数据清理**：用 `supabase/cleanup-test-data.sql`（先跑顶部 SELECT 预览，确认后再取消注释 DELETE），覆盖 `footprints / comments / likes / favorites / follows / messages` 里的 `qa_%` / `[QA]` / `云端联调测试%` / `footprint.tester1` 测试数据；也可直接执行 `delete from public.messages where content like '[QA]%';` 清掉 QA 私信残留；
+- 不要再往 `schema.sql` 里塞新东西，v2 一律走 `schema-v2.sql`，v2 之后的增量走 `schema-v2.1.sql`。
+
+### v2 自测
+
+`.qa/e2e-v2-local.js`（Playwright + 本机 Edge headless + 本地 http 服务 + 拦截 supabase.js 强制本地模式）：
+
+```bash
+cd .qa
+node e2e-v2-local.js
+```
+
+覆盖：本地模式启动、导航与红点、注册 A → 发布新章 → 四分支提示条 → `?stamp=` 落章 + `replaceState` →
+12 格状态/下一枚/称号 → 护照详情弹层 → 集章海报生成 → 个人页大洲徽标/路线开关/护照摘要卡 →
+图鉴/墙/关注/关于页文案与 `#guestbook` 小节 → 注册 B + 互关 → 私信发送 → 未读红点 → 已读清除 → 移动端单栏 →
+关注页「发消息」入口 → 阿柚 2/12 护照。共 55 项全部通过，无控制台/pageerror。
+截图留档：`.qa/v2-index.png`、`.qa/v2-passport.png`、`.qa/v2-messages.png`、`.qa/v2-poster.png`。
+
+### 自动化工作流（一键脚本 · `scripts/`）
+
+`scripts/` 是开发期自动化脚本（不进提交包），在项目根目录用 `node` 直接跑：
+
+| 命令 | 做什么 | 耗时 |
+| --- | --- | --- |
+| `node scripts/verify.mjs` | **一键验收**：语法检查（js + data 共 19 个文件）→ 本地 E2E 55 项 → 结论。退出码 0=全过 / 1=有失败 | ≈35 秒 |
+| `node scripts/verify.mjs --cloud` | 再加云端 E2E 79 项（真实 Supabase，会写/删测试数据；跑完云端残留 `[QA]` 私信，清理 SQL：`delete from public.messages where content like '[QA]%';`） | 3–5 分钟 |
+| `node scripts/verify.mjs --syntax` | 只做语法检查 | <2 秒 |
+| `node scripts/pack.mjs` | **一键打包**：生成 `../世界足迹-期末作业.zip`（自动排除 `.qa` / `scripts` / `*.zip`），并检查无开发文件泄漏 | ≈5 秒 |
+| `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹` | ≈8 秒 |
+| `node scripts/healthcheck.mjs` | **云端巡检**：Supabase 可达、5 张公开表行数、4 条演示足迹齐全、演示照片 HTTP 200、messages/profiles 匿名不可读（RLS 生效）、Confirm email 已关闭（`mailer_autoconfirm=true`）；正常 exit 0 / 异常 exit 1。加 `--quiet` 只输出一行结论 | ≈10 秒 |
+
+> 定时巡检：可用豆包「定时任务」每天固定时间跑一条：`cd 项目目录 && node scripts/healthcheck.mjs --quiet`，失败时让它把异常项发出来。
+> 前置：本机有 Node 20+；`.qa/node_modules`（playwright-core）与 Edge 浏览器（仅 E2E 需要）；云端巡检需要能访问 supabase.co。
+> 发布自动化（工作流第 ③ 层）：把项目推到 GitHub 仓库并在 Vercel/Netlify 绑定该仓库后，`git push` 即自动部署上线（需账号授权一次，尚未配置）。
+
+---
+
+## 预览
+
+| 首页首屏（左栏 + 顶栏 + 内容） | 地图探索（金 = 地标 / 青 = 自由地点） |
+| --- | --- |
+| ![首屏](docs/01-hero.jpg) | ![地图](docs/02-map.jpg) |
+
+| 登录 / 注册弹窗 | 手机端：导航变成底部标签栏 |
+| --- | --- |
+| ![登录](docs/16-auth.jpg) | ![移动端](docs/17-mobile.jpg) |
+
+| 首页「精选」（被最多人回话的几张） | 足迹墙首屏（最新三条，点开看大图） |
+| --- | --- |
+| ![精选](docs/03-picks.jpg) | ![足迹墙首屏](docs/14-wall-hero.jpg) |
+
+| 足迹墙消息流（照片 + 那句话 + 就地评论） | 详情 + 评论区 |
+| --- | --- |
+| ![足迹墙消息流](docs/15-wall-feed.jpg) | ![详情](docs/04-detail.jpg) |
+
+| 足迹墙顶部：推荐 / 关注 / 最新 | 关注分区（只看你关注的人） |
+| --- | --- |
+| ![分区](docs/18-wall-tabs.jpg) | ![关注分区](docs/19-wall-follow.jpg) |
+
+| 视频留影（消息里直接播） | 手机端的视频留影 |
+| --- | --- |
+| ![视频留影](docs/22-wall-video.jpg) | ![手机视频](docs/23-wall-video-mobile.jpg) |
+
+| 关注列表（关注 / 粉丝 / 互相关注） | 粉丝名单（可回关，回关即互关） |
+| --- | --- |
+| ![关注列表](docs/20-follows.jpg) | ![粉丝名单](docs/21-follows-fans.jpg) |
+
+| 自由地点打卡 | 关于页首屏 |
+| --- | --- |
+| ![打卡](docs/05-checkin.jpg) | ![关于](docs/06-about-hero.jpg) |
+
+| 我的足迹（按昵称查一个人的路线） | 一个名字的时间线与地图 |
+| --- | --- |
+| ![我的足迹](docs/10-me.jpg) | ![个人结果](docs/11-me-result.jpg) |
+
+| 地标图鉴 | 地标详情（机位 / 时间 / 打卡入口） |
+| --- | --- |
+| ![图鉴](docs/12-atlas.jpg) | ![地标详情](docs/13-atlas-detail.jpg) |
+
+| 关于页 · 缘起 | 发布完成的反馈 |
+| --- | --- |
+| ![缘起](docs/07-about-origin.jpg) | ![发布完成](docs/09-published.jpg) |
+
+| 关于页 · 初心与理念 |
+| --- |
+| ![初心](docs/08-about-belief.jpg) |
+
+---
+
+## 站点结构（多页面）
+
+| 页面 | 作用 | 主要区块 |
+| --- | --- | --- |
+| `index.html` | 主站：地图上看足迹、上传自己的足迹 | 首屏 → 地图探索 → 精选 → 关于引导条 → 页脚 |
+| `wall.html` | 足迹墙：全站动态流，像群聊一样往下翻 | 首屏（最新三条）→ 吸顶筛选/搜索/排序 → 消息流（就地评论）→ 加载更多 |
+| `landmarks.html` | 地标图鉴：12 个地方的一页档案 | 首屏统计 → 大洲筛选 + 搜索 → 卡片网格 → 详情弹窗 |
+| `me.html` | 个人足迹：按昵称看一个人的路线 | 首屏查名字 → 个人条 + 五项统计 → 专属地图 → 时间线 |
+| `follows.html` | 关注列表：管理你的人际关系 | 关注 / 粉丝 / 互相关注三个名单 → 每人一行（资料 + 最近三张 + 关注按钮） |
+| `about.html` | 关于页：这个站为什么存在 | 首屏 → 01 缘起 → 02 初心（记录/共享/共鸣）→ 我们相信 → 03 邀你同行 → 04 关于这个站 |
+
+八个页面共用导航、页脚（8 个链接：首页 / 地图 / 足迹墙 / 图鉴 / 世界护照 / 旅人私信 / 我的足迹 / 关于）、设计语言与 `js/site.js`；「我要打卡」在任意页面都能跳到
+`index.html#checkin`，首页会识别这个 hash 自动打开打卡弹窗；地标图鉴的「在这里打卡」还会
+带上 `?lm=地标id`，打开就自动预选那处地标。
+
+**站点外壳**（`css/shell.css` + 八个页面里同一段结构）
+
+- 左边一条 86px 的竖排导航：首页 / 地图 / 足迹墙 / 图鉴 / 护照 / 消息 / 我的，底部是「关于」和头像（消息带未读红点）；当前页金色高亮 + 左侧竖线
+- 顶栏：品牌 → 全站搜索（回车跳足迹墙并带 `?q=`）→「发布足迹」→ 登录状态/头像下拉（含「我的护照 / 我的消息 / 我的关注 / 退出登录」）
+- 窄屏（≤1023px）：竖排导航变成底部标签栏，顶栏收成「标志 + 搜索 + 头像」
+
+---
+
+## 一、怎么运行
+
+**直接双击 `index.html` 就能打开**，不需要安装任何环境。
+
+首次打开会自动进入「本地演示模式」：内置 11 条示例足迹和若干评论，你上传的照片与评论
+保存在浏览器 localStorage 里，只在本机可见 —— 足够课堂演示。
+
+想做到「所有人上传后大家都能看到」，按下面三步接上云端。
+
+---
+
+## 二、三步接入云端（Supabase，免费）
+
+### 第 1 步：建项目
+
+1. 打开 <https://supabase.com>，用 GitHub 或邮箱注册（免费）。
+2. `New project` → 填项目名（如 `world-footprints`）、数据库密码 → 选一个离你近的区域 → 创建。
+
+### 第 2 步：建表与存储桶
+
+1. 左侧菜单进入 **SQL Editor** → `New query`；
+2. 把 `supabase/schema.sql` 的全部内容粘贴进去 → 点 **Run**；
+3. 看到 `Success. No rows returned` 就说明五张业务表（footprints / comments / likes / favorites / follows）、索引、权限策略、照片桶都建好了；
+4. 再依次跑 `supabase/schema-v2.sql`（新增 profiles / messages 两张表 + RLS 加固）与 `supabase/schema-v2.1.sql`（Storage 删除策略等增量）。
+
+> 如果你之前跑过 v1 版本的脚本，直接再跑一次即可：脚本里用的是
+> `create table if not exists` 与 `add column if not exists`，会自动补齐新字段与评论表。
+> v2 / v2.1 的脚本同样可重复执行。
+
+### 第 3 步：填两个值
+
+1. 左侧 **Project Settings → API**（或 `Settings → Data API`）；
+2. 复制 **Project URL** 和 **publishable / anon public key**；
+3. 打开 `js/config.js` 填进去（新版项目控制台给的是 `sb_publishable_…` 发布密钥，旧项目是 JWT 形式的 anon key，两者都填在 `supabaseAnonKey`）：
+
+```js
+window.APP_CONFIG = {
+  supabaseUrl: "https://xxxxxxxx.supabase.co",
+  supabaseAnonKey: "sb_publishable_xxxxxxxx",
+  ...
+};
+```
+
+刷新页面，页脚的数据模式会变成 **「云端共享 · 所有人可见」**，此时换电脑、换手机
+打开都是同一份数据。
+
+> 登录 / 注册会自动切到 **Supabase Auth**：确认 `Authentication → Providers` 里 Email 是开启的
+> （默认开启）。本项目关闭了 Confirm email：注册即登录，不发确认邮件；账号在任何设备上都通用。
+> 换新环境部署时若开着 Confirm email，前端也会自动落到「去邮箱点确认链接」的提示面板，不会报红字。
+
+> ⚠️ `anon key` / publishable key 是公开密钥，放在前端是正常做法；真正的安全边界由 RLS 策略控制：
+> 公开 `select`，仅登录用户可 `insert` 且 `owner_id = auth.uid()`，`delete` 仅限本人数据（`owner_id = auth.uid()`），
+> 不提供对他人数据的 `update` / `delete`；Storage 仅登录可上传、仅本人可删自己目录对象（v2.1）。
+
+> ✅ **本项目已经接好云端**：`js/config.js` 已填入 Supabase 项目地址与 publishable key，
+> 表结构、RLS 策略与 `footprints` 存储桶按 `supabase/schema.sql` + `supabase/schema-v2.sql` 建好了（`schema-v2.1.sql` 为后续增量，见「Supabase 接入顺序」）。
+> 用本地 http 服务或部署地址打开任意页面，页脚显示「云端共享 · 所有人可见」即为云端模式；发布的照片存在
+> Supabase Storage，换电脑 / 换浏览器打开看到的是同一份数据。
+> 演示用的已确认账号可在 Supabase 控制台 **Authentication → Users → Add user → Create new user**
+> （勾选 *Auto confirm user?*）里创建，不需要走邮箱确认。
+
+---
+
+## 三、目录结构
+
+```
+world-footprints/
+├── index.html              # 首页：首屏 / 地图 / 精选 / 关于引导条 / 两个弹窗 / 灯箱
+├── wall.html               # 足迹墙：首屏最新三条 / 筛选搜索排序 / 消息流 / 大图
+├── landmarks.html          # 地标图鉴：筛选、搜索、12 张卡片、详情弹窗
+├── me.html                 # 我的足迹：按昵称查询、统计、专属地图、时间线、灯箱
+├── follows.html            # 关注列表：关注 / 粉丝 / 互相关注、就地管理、跳个人页
+├── about.html              # 关于页：缘起 / 初心 / 为什么叫世界留言簿 / 我们相信 / 邀你同行 / 关于这个站
+├── passport.html           # 世界护照（v2）：12 枚汉字印章、六大洲、下一枚、集满证书、集章海报
+├── messages.html           # 旅人私信（v2）：互关好友聊天、最近对话、未读、移动端单栏
+├── css/
+│   ├── style.css           # 全站样式：设计变量、布局、地图、评论区、动画、响应式
+│   ├── shell.css           # 站点外壳：左侧竖排导航、顶栏、用户区、底部标签栏
+│   ├── auth.css            # 登录注册弹窗、错误提示、轻提示
+│   ├── wall.css            # 足迹墙专属：首屏、吸顶工具栏、消息气泡、评论串
+│   ├── atlas.css           # 图鉴页专属：首屏统计、吸顶筛选条、卡片网格、详情弹窗
+│   ├── me.css              # 个人页专属：查询表单、留影卡、统计、地图、时间线
+│   ├── follows.css         # 关注列表专属：数字标签、名单行、缩略图、空状态
+│   ├── about.css           # 关于页专属：首屏、缘起排版、理念卡、引言带、邀请区
+│   ├── passport.css        # 世界护照专属（含详情弹层新章提示条）
+│   ├── messages.css        # 旅人私信专属
+│   └── v2.css              # v2 增量：此刻世界 ticker / 大洲徽标 / 路线开关 / 海报弹层 / 页脚副标
+├── js/
+│   ├── config.js           # 云存储配置（唯一需要改的文件）
+│   ├── client.js           # Supabase 客户端单例（window.WFSB）
+│   ├── net.js              # 超时 / 重试 / 轮询 / 缓存（wf_cache_v1） / 断网横幅 / 友好报错
+│   ├── site.js             # 全站通用：导航滚动态、顶栏搜索、滚动入场、回到顶部 + WFUI 轻提示
+│   ├── auth.js             # 账号：注册/登录/退出/确认面板/忘记密码/会话/顶栏用户区/昵称锁定
+│   ├── store.js            # 数据层：云端/本地双模式、图片压缩、足迹/评论/赞/藏/关注/消息 API
+│   ├── map.js              # 地图模块：地标点、自由地点点、大洲筛选、选点小地图
+│   ├── app.js              # 首页交互：渲染、精选、打卡表单、详情评论、灯箱、深链打卡
+│   ├── wall.js             # 足迹墙：推荐/关注/最新、点赞收藏、就地评论、大图翻页
+│   ├── atlas.js            # 图鉴页：筛选搜索、卡片、详情弹窗、打卡深链
+│   ├── me.js               # 个人页：按昵称聚合、统计、专属地图、时间线、灯箱、路线/大洲徽标
+│   ├── follows.js          # 关注列表：三个名单、关注/取关、互相关注判定、发消息入口
+│   ├── stamp.js            # 世界护照派生：collect / sealHTML / 称号 titleFor（纯前端派生，零新表）
+│   ├── passport.js         # 世界护照页控制器：门页、12 格、落章、详情弹层、集满证书
+│   ├── inbox.js            # 未读红点：轮询 unreadCount、同步所有 [data-unread-badge]
+│   ├── messages.js         # 旅人私信页控制器：列表/气泡/乐观发送/轮询/已读/重试/移动单栏
+│   ├── ticker.js           # D2「此刻世界」首页实时足迹滚动条
+│   └── poster.js           # D4 旅人称号 + Canvas 集章海报生成/下载/分享
+├── data/
+│   └── landmarks.js        # 12 处世界地标数据（经纬度、介绍、机位、印章字）
+├── assets/
+│   ├── img/                # 17 张图片（12 地标 + 2 自由地点示例 + 3 张关于页配图）
+│   └── vendor/             # Leaflet、Supabase SDK（已本地化，离线可用）
+├── supabase/
+│   ├── schema.sql          # v1 基底：5 张业务表 + RLS 策略 + 存储桶（已被 schema-v2.sql 取代，新环境需先跑）
+│   ├── schema-v2.sql       # v2：profiles / messages + 旧表加固（幂等，已在云端执行）
+│   ├── schema-v2.1.sql     # v2.1 增量：Storage 删除策略 + 旧数据 owner_id 回填参考 SQL
+│   ├── cleanup-test-data.sql # 测试数据清理脚本（先 SELECT 预览，DELETE 默认注释）
+│   └── 手动执行说明.md      # v2 / v2.1 SQL 手动执行 / 核对 / Dashboard 配置 / 回滚步骤
+├── docs/                   # README 用的预览截图 + PRD / 视觉交付说明 / 文案包
+└── README.md
+```
+
+---
+
+## 四、功能清单
+
+**账号（登录 / 注册）**
+
+- 顶栏右上角「登录」打开弹窗，一个弹窗两用：登录 / 注册切换，不需要跳页
+- 注册要填昵称、邮箱、密码：昵称 2–16 个字符（按码点计，emoji 算 1 个）且不能重复，邮箱不能重复，密码 6–72 位（本地模式加盐存散列）
+- 登录后：顶栏变成「头像 + 昵称」，点开是「我的足迹 / 去足迹墙 / 退出登录」
+- 登录后打卡表单里的昵称自动填好并锁定（带「已登录」小标），发布不会再记成匿名
+- 已登录时直接打开「我的足迹」，会自动带上 `?nick=`，不用再手输名字
+- 两种后端同一套界面：**本地演示**（账号只存这台电脑的浏览器）与 **Supabase Auth**
+  （README 第二节配置好后自动切换，注册会走邮箱确认）
+
+**多页结构**
+
+- 首页负责「看地图」和「传照片」，足迹墙负责「所有人都说了什么」，关于页负责「为什么」，
+  图鉴页负责「有哪些地方」，个人页负责「我去过哪」，护照页负责「集了几枚章」，私信页负责「和互关好友聊天」
+- 八页共用同一套导航、页脚和设计语言；导航高亮当前页
+- 「我要打卡」在任意页面也能用：跳到 `index.html#checkin`，首页会自动弹出打卡窗口
+- 关于页有独立的阅读版式（大字引言、编号章节、回到顶部）
+
+**地标图鉴（landmarks.html）**
+
+- 首屏三个数字：收录地标 / 大洲数 / 全站留影数，随数据实时变化
+- 吸顶筛选条：大洲 tab + 地名/国家搜索（带防抖），筛选后无结果有兜底提示与「看全部」
+- 12 张 4:5 卡片：编号、印章、中文名 + 英文名、国家/大洲、这里已有几张留影
+- 点开卡片是左右分栏的详情：大图、介绍、推荐机位、最佳时间、坐标
+- 详情底部横跨一条「这里已有的留影」：到过这里的人拍的照片横向排开，点开看大图，
+  可以左右翻页；末尾的虚线格子「留下你的照片」直接带 `?lm=` 去为这个地标打卡
+- 还没有人留影时，同一位置显示「这里还没有人留下照片——你可以是第一个」
+- 详情里两个出口：「在这里打卡」带 `?lm=地标id` 直接预选该地标；「去足迹墙逛逛」看全站
+- 支持 `landmarks.html?lm=fuji` 直接打开某处地标，方向键可在 12 个地标间翻页、Esc 关闭
+
+**我的足迹（me.html）**
+
+- 输入昵称（也支持 `me.html?nick=阿柚`）即可查看这个昵称名下的所有留影，不需要登录
+- 首屏右侧三张倾斜的留影卡，是这个站最新的三个瞬间
+- 「站里已经有 N 位旅人留下 M 张留影」+ 六个可点的昵称捷径，不知道查谁时可以直接点
+- 个人条：头像首字、第一次 / 最近一次的日期；五项统计：留影 / 地方 / 大洲 / 收到评论 / 收到赞
+- 专属地图：只点亮这个人去过的坐标，金色 = 经典地标，青色 = 自由地点，点光点可跳到时间线那一条
+- 时间线：左侧日期竖轴 + 金/青双色圆点，卡片含缩略图、地点、感受、心情、评论数、看大图
+- 查不到时给出空状态与「去打卡」入口；中文昵称按不区分大小写精确匹配
+
+**关于页（about.html）**
+
+- 首屏：黎明海边的剪影 + 「有些瞬间，值得被世界记住」
+- 01 缘起：从外婆家稻田的一次「来不及」讲起，解释为什么要把照片钉在地图上
+- 02 初心：记录 / 共享 / 共鸣 三张理念卡，说明这个站想守住的东西
+- 我们相信：三句大字引言——关于时间、关于记录、关于共享
+- 03 邀你同行：邀请任何人上传自己的瞬间，附隐私说明
+- 04 关于这个站：想法、技术、作者，交代清楚这是个什么项目
+
+**首屏**
+
+- 右侧一整面「大家的相册」：四条照片带反向缓慢流动，斜切进入画面，左侧渐隐
+- 标题、正文压在最深的底色上，保证任何分辨率下都清楚
+- 「此刻地图上有 14 个坐标亮着」带跳动的小圆点，数字随实际地点数变化
+- 桌面端照片只占右半屏，手机端自动铺满整屏并降到 26% 透明度，当纹理用
+
+**地图探索**
+
+- Leaflet 深色世界地图，金色坐标 = 12 处世界地标，青色坐标 = 所有人自己记录的地方
+- 自由地点的照片按「地点名 + 坐标」自动聚合，同一个地方多次打卡只占一个点
+- 按大洲筛选（地标与自由地点一起筛），自动缩放到该洲视野
+- 点击地标 → 飞行定位 + 右侧面板（封面、介绍、经纬度、机位、最佳时间、留影数、最近 3 张）
+- 面板顶部的封面点一下就能放大看，旁边还有「看大图」提示；面板比窗口高时只在面板内部滚动，不会被顶栏切掉
+- 点击青色光点 → 直接打开该地点的最新一条足迹详情
+
+**打卡（两种模式）**
+
+- 「经典地标」：从 12 个地标里选
+- 「我的地点」：自己起名（如“外婆家后面的稻田”）、选大洲、**在弹窗里的小地图上点一下就能标坐标**
+- 照片支持点击 / 拖拽上传，前端 Canvas 压缩（最长边 1440、质量 0.82；超过 1.2MB 自动以 0.7 再压一次并取更小者——实测压缩比视原图而定，未写死结果）
+- **也能传视频**：同一个上传框直接选 MP4 / WebM（≤40MB、时长 ≤60 秒），提交时自动取视频前段一帧当封面（0.2s 下限 / 时长 20%，上限 1.5s），
+  卡片、时间线、图鉴留影带照常用这张封面走原有排版，只有足迹墙消息、详情弹窗、个人页灯箱会换成真正的播放器
+- 上传前会读文件头做**魔数校验**（JPG / PNG / GIF / WebP / MP4 / WebM；改后缀的假文件会被拒并中文提示），不是只看 `file.type`
+- 本地演示模式的视频存进浏览器 IndexedDB（localStorage 只有 5MB，装不下视频），
+  `video_url` 写成 `idb:<key>`，页面加载时一次性换成 blob 地址；删掉这条足迹会连视频文件一起清掉（objectURL 同步 revoke）
+- 云端模式视频走 Supabase Storage（`<地标>/<时间戳>.<扩展名>`），封面单独存一张 `-poster.jpg`；删足迹时前端同步 `storage.remove()` 清掉图片/视频/封面对象（需已执行 `schema-v2.1.sql` 的 Storage 删除策略）
+- 6 个心情标签：开心 / 震撼 / 平静 / 想念 / 疲惫 / 自由
+- 80 字「此刻的感受」、昵称、抵达日期；昵称留空自动记为「匿名旅人」
+- 上传中按钮锁定、遮罩 / Esc / 关闭键均被拦住并提示「正在上传」；成功 Toast、失败中文提示（原始英文错误映射为中文）且按钮变「重新上传」可重试
+- **发布完成后**：表单立即关闭 → 页面滚到首页「精选」、刚发布的那张带金色高亮 →
+  自动弹出详情，顶部有青色的「发布完成」提示条，照片、心情、那句话一并可见
+- 提交按钮放在表单自然末尾（不做吸底悬浮），不会被输入框压住
+
+**足迹详情 + 评论**
+
+- 点击任意卡片打开详情：大图（可再看大图）、地点、日期、作者、心情、感受
+- **独立评论区**：任何一条足迹下都能评论，显示条数与相对时间（刚刚 / 3 分钟前 / 日期）
+- **评论需登录**：未登录提交评论不会发请求，而是弹出登录框（登录后即可继续评）；评论上限 **120 字**（首页详情与墙页就地评论一致，按码点计数，emoji 不截断），前端与 `schema-v2.sql` 的 CHECK 双重限制
+- 评论归属 `owner_id`（= 登录用户 uid），只能删自己的评论
+- 卡片上直接显示评论数（💬 2），不进详情也能看出热度
+
+**足迹墙（wall.html）**
+
+- 独立成一页，做成「类群聊」的动态流：一条一条往下翻，发的是照片和那句话
+- 首屏三个数字（留影 / 旅人 / 评论）+ 右侧「刚刚有人发」的三条最新，点开直接看大图
+- **抖音式顶部三个分区**：推荐 / 关注 / 最新
+  - 推荐：按「赞 × 3 + 评论 × 2 + 时间新鲜度」算一个热度分排序，顺序只在进入分区时算一次，点了赞卡片不会当场跳走
+  - 关注：只看你关注的人发的内容，标签上带关注人数小圆点；一个都没关注时，空状态会挑 4 个「也许你会想看的人」（按留影数、收到的赞、被关注数排），点一下就关注
+  - 最新：按发布时间倒序，仍然保留最新 / 最热的手动排序
+- 吸顶工具栏：全部 / 只看照片 / 有评论 / 自由地点 / 收藏 / 我的，地名昵称搜索（防抖）
+- 每条消息下面一排动作：**❤ 赞 / ☆ 收藏 / 💬 评论 / 删除（只有自己那条才出现）**
+  - 未登录点任何一个（含评论）→ 直接弹登录框，不发起写请求，登录后原地继续
+  - 点赞、收藏立刻生效、刷新还在；**请求进行中按钮禁用（`disabled` + `aria-busy`）防重复提交**，失败自动回滚图标与计数并提示可重试；删除会二次确认，连同它的评论、赞、收藏一起清掉（云端同步删 Storage 图片）
+- 名字旁边有「+ 关注」，点一下变成「已关注」，再点取消；自己的名字旁不出现；关注请求进行中同样防重，失败按钮/状态回滚
+- 同一个人十分钟内连着发的几条会自动合并头像，像真的群聊那样；日期用横线分隔（推荐分区不插日期线）
+- **就地评论**：点「💬 2 条评论」在消息下方展开评论串，直接输入就发出去，不用进详情页；自己的评论右侧有「删」
+- 分页：先给 8 条，「再往下翻一页」继续；到底时显示「已经到底了 · 全站共 N 条」
+- 大图灯箱在「当前筛选结果」里翻页，方向键切换、Esc 关闭
+- 关注分区右上角有「管理关注 →」，跳到关注列表页
+
+**关注列表（follows.html）**
+
+- 三个名单：**关注 / 粉丝 / 互相关注**，首屏三个数字本身就是切换标签（支持 `?tab=fans` 深链）
+- 每人一行：头像首字、昵称（互相关注带青色小标）、留影数 / 收到的赞 / 粉丝数、最近三张缩略图、关注按钮
+- 「已关注」再点一下取关，条目当场从名单里消失；粉丝列表里可以回关，回关后自动变「互相关注」
+- 点名字直接跳到 `me.html?nick=…` 看他的路线
+- 未登录时给登录引导；三个名单各配了不同的空状态文案
+- 入口有三个：顶栏头像下拉「我的关注」、足迹墙关注分区「管理关注」、看自己个人页时的「关注列表」按钮
+
+**互动（登录后才有完整权限）**
+
+- 点赞 / 收藏 / 关注 / 评论 / 删除都跟着登录状态走：没登录只会看到登录框，不会写出半条脏数据
+- 足迹记录里带 `owner_id`（登录用户的 id），删除时先比 id、老数据再按昵称兜底，所以「只能删自己的」；v2 起点赞 / 收藏 / 关注 / 评论写入时也**显式带 `owner_id`**（= 当前登录 uid）；v1 时期 `owner_id` 为空的旧互动行受 RLS 保护，前端只读（取消时会提示「旧版互动数据，暂时无法在线撤回」），项目经理可按 `schema-v2.1.sql` 的回填 SQL 处理
+- 详情弹窗（首页点任意卡片）同样有 ❤ / ☆ / 删除这条，和足迹墙共用同一份数据
+- 个人页多了「个赞」统计（收到的赞）和时间线上每条 ♥ 数；看别人的页时可以直接「+ 关注」
+
+**首页「精选」（原足迹墙位置）**
+
+- 只放热度最高的 8 张：赞 × 3 + 评论 × 2，再按日期兜底
+- 底部一句「全站共 N 张留影 · M 位旅人」+ 按钮跳到足迹墙看全部
+- 发布完新足迹后，这一块也会跟着刷新并把刚发的那张高亮出来
+
+**卡片网格（详情 / 灯箱）**
+
+- 精选区的卡片沿用 4:5 网格：地点胶囊、日期、那句话、昵称、♥ 赞数与 💬 评论数
+- 点击卡片打开足迹详情（大图 + 评论区）；卡片入场错峰动画、hover 上浮、图片缓推
+- 详情里可再看大图：灯箱支持方向键切换、Esc 关闭
+
+**其他**
+
+- 首屏数字滚动（收录地点随自由地点增加）、滚动入场动画（IntersectionObserver）
+- 导航栏滚动玻璃态、移动端汉堡菜单
+- 全站响应式（1240 / 1080 / 960 / 820 / 560 五档断点）
+- 所有用户输入（昵称、地点名、感受、评论）统一 `escapeHTML`，避免 XSS
+- `prefers-reduced-motion` 下自动关闭动效
+
+---
+
+## 五、数据模型
+
+**footprints（足迹）**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | uuid | 主键 |
+| landmark_id | text | 地标 id；自由地点固定为 `custom` |
+| kind | text | `landmark` / `custom` |
+| place_name | text | 自由地点名称 |
+| continent | text | 大洲（筛选、地图归类用） |
+| lat / lng | double | 自由地点坐标（可空，空则只进足迹墙） |
+| mood | text | 心情标签 |
+| nickname | text | 昵称 |
+| message | text | 此刻的感受（≤ 80 字） |
+| photo_url | text | 照片地址；视频时这里存**封面**（云存储公开链接 / 本地 dataURL） |
+| media_type | text | `photo` / `video`（默认 photo） |
+| video_url | text | 视频地址：云端为 Storage 公开链接，本地为 `idb:<key>` |
+| visit_date | date | 抵达日期（空值统一写 NULL） |
+| owner_id | uuid | 发布者账号 id（`default auth.uid()`；云端登录后写入；历史数据为空时删除按昵称兜底） |
+| client_id | text | 客户端幂等键（≤64，唯一索引 `footprints_owner_client_idx`；超时重试先按它回核，不重复写） |
+| created_at | timestamptz | 创建时间 |
+
+**comments（评论）**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | uuid | 主键 |
+| footprint_id | text | 关联的足迹 id |
+| nickname | text | 评论者昵称（≤16 字） |
+| content | text | 评论内容（1–120 字，CHECK 约束） |
+| owner_id | uuid | 评论者账号 id（`default auth.uid()`，写入时显式带当前 uid；删除策略 `owner_id = auth.uid()`） |
+| client_id | text | 客户端幂等键（≤64，唯一索引 `comments_owner_client_idx`） |
+| created_at | timestamptz | 创建时间 |
+
+**likes / favorites（点赞 / 收藏）**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | uuid | 主键 |
+| footprint_id | text | 关联的足迹 id |
+| nickname | text | 谁点的（同一条 + 同一昵称唯一；`setLike / setFavorite` 幂等 upsert） |
+| owner_id | uuid | 谁点的账号 id（`default auth.uid()`，写入时显式带；仅本人可删；历史为空的行只读） |
+| created_at | timestamptz | 创建时间 |
+
+**follows（关注）**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | uuid | 主键 |
+| follower | text | 关注者昵称 |
+| followee | text | 被关注者昵称（`follower + followee` 唯一；互关 = 双向都有行） |
+| owner_id | uuid | 关注者账号 id（`default auth.uid()`，写入时显式带；仅本人可删） |
+| created_at | timestamptz | 创建时间 |
+
+**profiles（旅人资料，v2 新增）**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | uuid | 主键 = `auth.users.id` |
+| nickname | text | 昵称（2–16 字；`lower(nickname)` 唯一索引 `profiles_nickname_lower_idx`） |
+| created_at | timestamptz | 创建时间 |
+| updated_at | timestamptz | 最近更新（重名检测、资料同步） |
+
+> RLS：仅登录用户可读（`profiles_select_auth`），本人可 insert / update 自己的行；用于昵称 ↔ uid 解析（互关判定、`?with=` 深链）。
+
+**messages（旅人私信，v2 新增）**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | uuid | 主键 |
+| client_id | text | 客户端幂等键（≤64，`messages_client_unique` 唯一索引：同发送者 + client_id 不重复） |
+| sender_id | uuid | 发送者 uid |
+| receiver_id | uuid | 接收者 uid（不能等于 sender_id） |
+| sender_nickname | text | 发送者昵称快照（≤16 字） |
+| receiver_nickname | text | 接收者昵称快照（≤16 字） |
+| content | text | 消息内容（1–500 字） |
+| created_at | timestamptz | 发送时间 |
+| read_at | timestamptz | 已读时间（仅接收者可 update 这一列；NULL = 未读） |
+
+> 索引：`messages_client_unique (sender_id, client_id)`、`messages_sender_idx (sender_id, created_at desc)`、`messages_receiver_idx (receiver_id, created_at desc)`、`messages_unread_idx (receiver_id) where read_at is null`。
+> RLS：仅收发双方可读；登录用户只能以自己为 `sender_id` 插入；接收者只能更新 `read_at`（列级 grant）。轮询：当前会话约 3s（`messages.js POLL_MS = 3000`，页签隐藏暂停），未读红点 `inbox.js` 15s，首页 ticker 30s。
+
+**Storage（`footprints` 桶）**
+
+- 路径约定：地标/`custom` 目录下 `<时间戳>-<随机>.<ext>`；视频封面为 `<同前缀>-poster.jpg`。
+- v2.1 起新增 `photos_delete_own`（for delete to authenticated，`bucket_id='footprints' and owner = auth.uid()`）；前端删足迹时 `storage.remove([path])` 同步清图片/视频/封面，失败自动重试一次并提示。
+
+**本地模式（localStorage / IndexedDB）key 清单**
+
+| key | 用途 |
+| --- | --- |
+| `wf_footprints_v2` | 本地足迹列表 |
+| `wf_comments_v2` | 本地评论（按足迹 id 分组） |
+| `wf_likes_v2` / `wf_favorites_v2` / `wf_follows_v2` | 本地点赞 / 收藏 / 关注 |
+| `wf_users_v1` | 本地注册账号（昵称 / 盐 / 散列） |
+| `wf_messages_v1` | 本地私信（最多保留最近 500 条） |
+| `wf_session_v1` | 本地登录会话 |
+| `wf_nickname` | 最近一次使用的昵称（兼容旧键；v2 以登录态为准） |
+| `wf_seed_version` / `wf_seed_version_c` | 示例足迹 / 评论种子版本（当前 4） |
+| `wf_cache_v1` | 云端读失败时的缓存兜底（`net.js`）；退出登录时清空 |
+| `wf_unread_v1` | 未读红点缓存（`inbox.js`）；退出登录时清空 |
+| `wf_reset_pending` / `wf_auth_tick` / `wf_confirm_cd:<email>` | 重置密码流程 / 登录态同步 / 确认邮件冷却时间（`auth.js`） |
+| `wf_media_v1`（IndexedDB，store `videos`） | 本地视频 Blob（`video_url = idb:<key>`） |
+
+> 排查问题时如需「恢复初始演示数据」：清空上述 `localStorage` key 与 IndexedDB `wf_media_v1` 即可。
+> 云端退出登录会删掉 `sb-<project-ref>-auth-token` 并清 `wf_cache_v1` / `wf_unread_v1`，刷新后保持未登录、红点消失、轮询停止。
+> `*_corrupt`（`wf_footprints_v2_corrupt` / `wf_comments_v2_corrupt` 等）是本地 JSON 解析失败时自动备份的坏数据，可手动删除。
+
+---
+
+## 六、技术要点（答辩可讲）
+
+1. **一套 API 两种存储**：`store.js` 对上暴露统一接口——v1 的 `init / list / add / allComments / addComment / stats / statsFromRows / prepareImage / hydrateVideos / removeFootprint / removeComment / mode / isCloud / staleInfo`，v2 新增 `allLikes / allFavorites / allFollows / setLike / setFavorite / setFollow`（幂等写，`toggleLike / toggleFavorite / toggleFollow` 兼容保留）、`ensureProfile / listProfiles`、`allMessages / conversationMessages / sendMessage / markConversationRead / unreadCount`（完整导出清单见 `store.js` 末尾 `return {...}`），
+   内部根据是否配置 Supabase 决定走云端还是 localStorage，业务代码完全无感。
+2. **图片前置压缩**：`canvas.toBlob` 在浏览器端把照片最长边压到 1440、质量 0.82（>1.2MB 自动以 0.7 再压并取更小者），省流量也避开存储配额。
+3. **自由地点的聚合**：以「地点名 + 坐标取两位小数」为 key 聚合，避免同一定位被重复打点；
+   地图模块只接收聚合后的数据，渲染与业务解耦。
+4. **地图选点复用 Leaflet 实例**：弹窗内嵌小地图，`invalidateSize()` 处理隐藏容器尺寸问题，
+   点击取经纬度回填表单，无需手填数字。
+5. **RLS 而非“假装安全”**：数据库开启行级安全，公开 `select`，仅登录用户可 `insert`（且 `owner_id = auth.uid()`），`delete` 只允许本人（`owner_id = auth.uid()`）；前端即使被改也删不掉别人的照片和评论，也改不了他人数据。
+6. **渐进增强**：没网、没配云端、浏览器不支持 IntersectionObserver 时都有降级路径。
+7. **多页而不重复代码**：全站通用逻辑抽成 `site.js`，页面只保留自己的功能脚本；
+   「我要打卡」用 URL hash 做深链，关于页无需引入打卡逻辑也能唤起首页的弹窗；
+   图鉴页再加一个 `?lm=地标id` 参数，就能把「看某个地标」和「为它打卡」接成一条路径。
+8. **状态放进 URL**：「我的足迹」把昵称写进 `?nick=`，「图鉴」把地标写进 `?lm=`，
+   用 `history.replaceState` 更新而不刷新页面 —— 复制一个链接给同学，打开就是同一屏。
+9. **群聊式时间流的两个细节**：一是「同一个人十分钟内连发」判定为同一组，隐藏重复头像与昵称，
+   视觉上连成一段对话；二是评论就地渲染，发完只重绘消息列表并保留滚动位置，不跳页也不丢输入。
+10. **账号也做成「一套接口两种后端」**：`auth.js` 对外只有 `init / user / open / signOut`，
+    本地模式用 `localStorage + crypto.subtle` 存「盐 + 密码散列」，云端模式换成 Supabase Auth，
+    页面代码一行不用改。登录态同步写进原来的 `wf_nickname`，所以足迹墙的「我的」筛选、
+    发布表单、个人页都不需要改造就认得出「我」。
+11. **社交数据独立成三张小表**：点赞、收藏、关注各一张 `(footprint_id 或 follower+followee, nickname)` 唯一索引的表，
+    v2 起改成**幂等写** `setLike(footprintId, nick, on) / setFavorite(...) / setFollow(follower, followee, on)`（`upsert ... ignoreDuplicates` 或 `delete`，显式带 `owner_id`），`toggle` 只是「先读后调 set」的兼容包装；前端请求进行中禁用按钮防重，失败回滚。
+12. **推荐排序但不打断阅读**：热度分 = 赞 × 3 + 评论 × 2 + 时间衰减，进入「推荐」时算一次名次并缓存，
+    点赞后只更新数字和红心，不重新排序 —— 避免用户刚点完赞、这条就从眼前跳走。
+13. **删除的安全边界**：新数据带 `owner_id`（账号 id），删除时优先比 id，老数据按昵称兜底；
+    云端靠 RLS 的 `delete` 策略把「只能删自己的」落到数据库层，而不是只靠前端隐藏按钮；删足迹时前端还会 `storage.remove()` 同步清理 Storage 图片/视频（v2.1 `photos_delete_own` 策略），失败自动重试并提示。
+14. **视频不硬塞进 localStorage**：照片能压到 200KB 级别，视频不能。所以本地模式的视频 Blob 存 IndexedDB，
+    列表里只留一个 `idb:<key>` 的引用，`list()` 返回前统一换成 `URL.createObjectURL` 生成的临时地址，
+    渲染代码拿到的仍然是一个可以直接塞进 `<video src>` 的字符串 —— 上层不需要知道底下是 IndexedDB 还是 Storage。
+15. **封面走「截帧」而不是「再拍一张」**：上传视频时用隐藏的 `<video>` 加载本地文件、跳到视频前段一帧（0.2s 下限 / 时长 20%，上限 1.5s）、
+    用 `canvas.drawImage` 抓一帧并缩到 720 宽存成 JPEG。抓完还会抽样几十个像素点检查亮度差，
+    全黑或纯色就判定为「首帧没解码好」并放弃，让卡片回退到地标封面，避免出现一整块黑图。
+16. **上传前校验**：读文件前 12 字节做魔数嗅探（JPG `FFD8FF` / PNG `89504E47` / GIF `GIF8` / WebP `RIFF..WEBP` / MP4 `....ftyp` / WebM `1A45DFA3`），与 `file.type` 不符直接中文拒绝；视频再读 `<video>` 元数据校验时长 ≤ 60 秒（上限 60s 容差 0.5s）；提交中用 `state.submitting` 锁住 Esc / 遮罩 / 关闭键。
+
+---
+
+## 七、可以继续扩展的方向
+
+- 足迹墙接上 Supabase Realtime：别人发新照片时页面不用刷新就能看到新消息
+- 「我的旅行轨迹」：把同一昵称的足迹按时间连成路线、算出总里程
+- 自由地点按距离聚类（缩放时自动合并相近点）
+- 推荐算法加「已看过的降权」和「同城 / 同洲加权」，让推荐更像真的信息流
+- 关注列表支持搜索和批量取关，粉丝列表按「最近关注我的」排序
+
+---
+
+## 八、常见问题
+
+**Q：上传提示「本地存储空间已满」？**
+A：本地模式受浏览器 5MB 限制，清理浏览器数据，或按第二节接入云端。视频不走 localStorage
+（存 IndexedDB），但照片多了同样会满。
+
+**Q：地图是灰色的 / 没有底图？**
+A：底图用的是 Esri 的公开深色瓦片，需要联网。断网时坐标点仍在，只是没有底图。
+
+**Q：换电脑后看不到我传的照片和评论？**
+A：说明当前是本地演示模式，配置 Supabase 后即可跨设备共享。
+
+**Q：能不能直接发给老师？**
+A：本地演示模式下打包整个文件夹发过去即可双击运行；云端模式下把网址部署到
+Vercel / Netlify（拖拽文件夹即可）就能在线访问。
+
+**Q：注册的账号换台电脑就登不上了？**
+A：这是本地演示模式的设计——账号只存在当前浏览器的 localStorage 里。想真正「一个账号到处登」，
+按第二节接上 Supabase，`auth.js` 会自动切到 Supabase Auth。
+
+**Q：忘记密码怎么办？**
+A：演示站为了不让邮件退信影响 Supabase 项目，已停用邮件发送：点「忘记密码？」只会看到说明，
+不会发邮件。忘了密码就换一个邮箱重新注册一个账号；如果还是用演示账号，密码统一是 `wfDemo#2026`（见「演示账号」一节）。

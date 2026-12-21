@@ -1,0 +1,817 @@
+/* ============================================================
+   个人足迹页 · me.html
+   依赖 css/style.css 的设计变量与通用组件
+   ============================================================ */
+
+/* ---------- 顶部 ---------- */
+.me-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 158px 0 74px;
+  border-bottom: 1px solid var(--line);
+}
+
+.me-hero-glow {
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 130%;
+  background:
+    radial-gradient(46% 60% at 22% 18%, rgba(227, 181, 106, 0.14), transparent 70%),
+    radial-gradient(38% 52% at 82% 6%, rgba(90, 210, 196, 0.1), transparent 72%);
+  pointer-events: none;
+}
+
+.me-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* 右侧三张倾斜的留影卡，暗示「一个人的旅行切片」 */
+.me-hero-deck {
+  position: absolute;
+  right: max(2vw, 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 520px;
+  height: 430px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.deck-card {
+  position: absolute;
+  width: 208px;
+  padding: 9px 9px 34px;
+  border-radius: 6px;
+  background: linear-gradient(165deg, #f4efe6, #ded6c8);
+  box-shadow: 0 32px 60px -26px rgba(0, 0, 0, 0.95), 0 2px 0 rgba(255, 255, 255, 0.4) inset;
+  opacity: 0;
+  animation: deckIn 1.1s var(--ease) forwards;
+}
+
+.deck-card img {
+  display: block;
+  width: 190px;
+  height: 236px;
+  object-fit: cover;
+  border-radius: 2px;
+  filter: saturate(0.92) contrast(1.02);
+}
+
+.deck-card span {
+  position: absolute;
+  left: 12px;
+  bottom: 9px;
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: #4a4438;
+}
+
+.deck-card:nth-child(1) {
+  left: 0;
+  top: 68px;
+  transform: rotate(-9deg);
+  animation-delay: 0.1s;
+}
+
+.deck-card:nth-child(2) {
+  left: 158px;
+  top: 26px;
+  transform: rotate(4deg);
+  animation-delay: 0.22s;
+  z-index: 2;
+}
+
+.deck-card:nth-child(3) {
+  left: 306px;
+  top: 96px;
+  transform: rotate(-3deg);
+  animation-delay: 0.34s;
+}
+
+@keyframes deckIn {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+  to {
+    opacity: 0.92;
+    translate: 0 0;
+  }
+}
+
+.me-hero h1 {
+  font-size: clamp(2.1rem, 4.6vw, 3.7rem);
+  line-height: 1.28;
+  margin: 18px 0 22px;
+}
+
+.me-hero h1 .gold {
+  color: var(--gold);
+}
+
+.me-hero-desc {
+  max-width: 560px;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 2;
+}
+
+.nick-form {
+  display: flex;
+  gap: 12px;
+  max-width: 560px;
+  margin-top: 34px;
+}
+
+.nick-form input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.94rem;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.nick-form input::placeholder {
+  color: var(--muted);
+}
+
+.nick-form input:focus {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nick-form .btn {
+  height: 52px;
+  flex: 0 0 auto;
+}
+
+.nick-hint {
+  margin-top: 16px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 推荐名字 ---------- */
+.nick-quick {
+  margin-top: 30px;
+  padding-top: 26px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.09);
+  max-width: 620px;
+}
+
+.nick-quick-label {
+  font-size: 0.76rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.nick-quick-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.nick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s, color 0.3s, transform 0.3s;
+}
+
+.nick-chip b {
+  font-weight: 400;
+}
+
+.nick-chip i {
+  font-style: normal;
+  font-size: 0.68rem;
+  color: var(--gold);
+  opacity: 0.9;
+}
+
+.nick-chip:hover {
+  color: var(--ink);
+  border-color: rgba(227, 181, 106, 0.5);
+  background: rgba(227, 181, 106, 0.08);
+  transform: translateY(-2px);
+}
+
+/* ---------- 结果区 ---------- */
+.me-main {
+  padding: 54px 0 110px;
+}
+
+.me-main.is-idle {
+  padding: 0;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(22, 35, 52, 0.6), rgba(8, 14, 23, 0.92));
+}
+
+.profile-avatar {
+  width: 62px;
+  height: 62px;
+  flex: 0 0 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.3), rgba(227, 181, 106, 0.05) 70%);
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+}
+
+.profile-main h2 {
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+}
+
+.profile-meta {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.profile-back {
+  margin-left: auto;
+}
+
+.me-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin: 22px 0 0;
+}
+
+.me-stats > div {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.me-stats dt {
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.me-stats dd {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* ---------- 只属于这个人的地图 ---------- */
+.me-map-wrap {
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #060a11;
+}
+
+.me-map {
+  height: 340px;
+  background: #060a11;
+}
+
+/* 让个人地图和首页保持一致的低亮度质感 */
+.me-map .leaflet-tile {
+  filter: saturate(0.6) brightness(0.72) contrast(1.04);
+}
+
+/* 地名标签再压暗一点，别抢走光点 */
+.me-map .leaflet-shadow-pane {
+  opacity: 0.5;
+}
+
+.me-map .leaflet-control-zoom a {
+  background: rgba(10, 18, 32, 0.9);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.me-map-note {
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 0.74rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 时间线 ---------- */
+.tl-head {
+  margin: 66px 0 30px;
+}
+
+.tl-head h2 {
+  margin-top: 12px;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+}
+
+.tl {
+  position: relative;
+  padding-left: 104px;
+}
+
+.tl::before {
+  content: "";
+  position: absolute;
+  left: 70px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(227, 181, 106, 0.36) 12%, rgba(227, 181, 106, 0.36) 88%, transparent);
+}
+
+.tl-item {
+  position: relative;
+  margin-bottom: 22px;
+}
+
+.tl-date {
+  position: absolute;
+  left: -104px;
+  top: 20px;
+  width: 76px;
+  padding-right: 14px;
+  text-align: right;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.tl-date b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.tl-dot {
+  position: absolute;
+  left: -38px;
+  top: 26px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(227, 181, 106, 0.14);
+}
+
+.tl-item--custom .tl-dot {
+  background: var(--teal);
+  box-shadow: 0 0 0 4px rgba(90, 210, 196, 0.14);
+}
+
+/* 从地图点进来时，对应的那一条闪一下 */
+.tl-item.is-flash .tl-card {
+  border-color: rgba(227, 181, 106, 0.75);
+  box-shadow: 0 0 0 2px rgba(227, 181, 106, 0.45);
+}
+
+.tl-card {
+  display: flex;
+  gap: 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(20, 32, 48, 0.5), rgba(9, 15, 24, 0.86));
+  cursor: zoom-in;
+  transition: transform 0.4s var(--ease), border-color 0.4s, box-shadow 0.4s;
+}
+
+.tl-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  box-shadow: 0 22px 44px -28px rgba(0, 0, 0, 0.95);
+}
+
+.tl-card img {
+  width: 196px;
+  flex: 0 0 196px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.tl-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 6px 4px 0;
+}
+
+.tl-place {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.tl-title {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  letter-spacing: 0.02em;
+}
+
+.tl-msg {
+  font-size: 0.85rem;
+  line-height: 1.9;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* 右侧信息列：把卡片右边的空地方用起来 */
+.tl-meta {
+  margin-left: auto;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  min-width: 136px;
+  padding: 4px 12px 4px 24px;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: right;
+}
+
+.tl-kind {
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.tl-item--custom .tl-kind {
+  color: rgba(90, 210, 196, 0.78);
+}
+
+.tl-comments {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.tl-zoom {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  opacity: 0;
+  transform: translateX(-5px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.tl-card:hover .tl-zoom {
+  opacity: 1;
+  transform: none;
+}
+
+.tl-chip {
+  display: none;
+}
+
+/* ---------- 空状态 ---------- */
+.me-empty {
+  text-align: center;
+  padding: 90px 0 40px;
+}
+
+.me-empty-ico {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--gold);
+  opacity: 0.9;
+}
+
+.me-empty-ico svg {
+  width: 34px;
+  height: 34px;
+}
+
+.me-empty h2 {
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+}
+
+.me-empty p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 26px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1280px) {
+  .me-hero-deck {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .me-hero {
+    padding: 128px 0 56px;
+  }
+
+  .me-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .profile {
+    flex-wrap: wrap;
+  }
+
+  .profile-back {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .tl {
+    padding-left: 0;
+  }
+
+  .tl::before,
+  .tl-date,
+  .tl-dot {
+    display: none;
+  }
+
+  .tl-card {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tl-card img {
+    width: 100%;
+    flex: none;
+    aspect-ratio: 16 / 10;
+  }
+
+  .tl-chip {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .tl-meta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    width: 100%;
+    margin-left: 0;
+    padding: 11px 4px 2px;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: left;
+  }
+
+  .tl-zoom {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .nick-form {
+    flex-direction: column;
+  }
+
+  .nick-form .btn {
+    width: 100%;
+  }
+
+  .me-map {
+    height: 260px;
+  }
+
+  .me-stats dt {
+    font-size: 1.6rem;
+  }
+}
+
+/* ============ 灯箱里的视频 ============ */
+.lb-video {
+  display: block;
+  max-width: min(92vw, 1100px);
+  max-height: 78vh;
+  border-radius: 12px;
+  background: #000;
+}
+
+.lb-video:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ============ 世界护照摘要卡（me.js renderPassportCard 插入 .me-stats 之后） ============
+   <a class="me-passport-card" href="passport.html?nick=…">
+     <span class="me-passport-seals">…3~5 枚 .pp-seal.pp-seal--mini.is-on / 3 个空圈…</span>
+     <span class="me-passport-main">
+       <b class="me-passport-title">世界护照 · 已集 2 / 12 枚</b>
+       <span class="me-passport-track"><i class="me-passport-fill" style="width:17%"></i></span>
+     </span>
+     <span class="me-passport-cta">翻开护照 →</span>
+   </a> */
+.me-passport-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 18px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(80% 120% at 92% 0%, rgba(227, 181, 106, 0.1), transparent 60%),
+    linear-gradient(160deg, rgba(22, 35, 52, 0.7), rgba(8, 14, 23, 0.94));
+  transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+}
+
+.me-passport-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(227, 181, 106, 0.55);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.9);
+}
+
+.me-passport-seals {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+/* 摘要卡里的印章：me.html 不加载 passport.css，这里自带完整基础样式
+   （未收集 = 金色虚线空圈；已收集 = 加 .is-on 的朱砂小章） */
+.me-passport-seals .pp-seal {
+  --pp-seal-size: 34px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(227, 181, 106, 0.42);
+  background: transparent;
+  color: rgba(227, 181, 106, 0.55);
+  font-family: var(--font-serif);
+  line-height: 1;
+}
+
+.me-passport-seals .pp-seal b {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(227, 181, 106, 0.6);
+}
+
+.me-passport-seals .pp-seal.is-on {
+  border: 1.5px solid #b23a2f;
+  background: #b23a2f;
+  color: #fbf3e6;
+}
+
+.me-passport-seals .pp-seal.is-on b {
+  color: #fbf3e6;
+  -webkit-text-stroke: 0;
+}
+
+.me-passport-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.me-passport-title {
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.me-passport-track {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.me-passport-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c98f3e, var(--gold) 60%, #f3d79e);
+  transition: width 0.6s var(--ease);
+}
+
+.me-passport-cta {
+  flex: 0 0 auto;
+  color: var(--gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(227, 181, 106, 0.4);
+  padding-bottom: 1px;
+}
+
+/* ---------- v2 移动端与无障碍补丁（v2 §3.6） ---------- */
+@media (max-width: 640px) {
+  .nick-form input {
+    font-size: 16px;
+  }
+
+  .nick-chip,
+  .profile-follow,
+  .profile-follows,
+  .profile-back,
+  .tl-zoom {
+    min-height: 40px;
+  }
+
+  .me-passport-card {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .me-passport-main {
+    flex-basis: calc(100% - 130px);
+  }
+
+  .me-passport-cta {
+    width: 100%;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card {
+    animation: none;
+    opacity: 0.92;
+  }
+
+  .me-passport-card,
+  .me-passport-fill,
+  .tl-card {
+    transition: none;
+  }
+
+  .me-passport-card:hover {
+    transform: none;
+  }
+}

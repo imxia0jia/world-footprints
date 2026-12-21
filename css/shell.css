@@ -1,0 +1,647 @@
+/* ============================================================
+   站点外壳 · shell.css
+   ------------------------------------------------------------
+   参考抖音的桌面结构：左边一条竖排导航，上面一条顶栏，
+   中间才是内容。窄屏时竖排 → 底部标签栏。
+   这个文件只负责「框」，页面内容样式仍在各自 css 里。
+   ============================================================ */
+
+:root {
+  --rail-w: 86px;
+  --hd-h: 68px;
+}
+
+/* ---------- 左侧竖排导航 ---------- */
+.rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 110;
+  width: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0 16px;
+  border-right: 1px solid var(--line);
+  background: rgba(6, 10, 17, 0.94);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
+.rail-logo {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.24), transparent 72%);
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  transition: transform 0.5s var(--ease), border-color 0.4s;
+}
+
+.rail-logo:hover {
+  transform: rotate(-8deg) scale(1.04);
+  border-color: rgba(227, 181, 106, 0.6);
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 4px;
+  width: 100%;
+  margin-top: 26px;
+}
+
+.rail-item {
+  position: relative;
+  width: 66px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 0 8px;
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  transition: color 0.3s, background 0.3s;
+}
+
+.rail-item svg {
+  width: 21px;
+  height: 21px;
+}
+
+.rail-item:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.rail-item.is-active,
+.rail-item[aria-current="page"] {
+  color: var(--gold);
+  background: rgba(227, 181, 106, 0.1);
+}
+
+.rail-item.is-active::before,
+.rail-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  border-radius: 0 2px 2px 0;
+  background: var(--gold);
+}
+
+/* 未读红点：挂在 rail「消息」项（以及用户菜单「我的消息」）上
+   0 条由 JS 加 hidden；>99 显示 99+ */
+.rail-badge {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #c8323a;
+  color: #fff;
+  border: 2px solid #060a11;
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.user-menu .um-badge {
+  margin-left: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #c8323a;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* 矮屏（如 1366×768 去掉浏览器栏后 <700px）：rail 允许纵向滚动并收紧间距 */
+@media (max-height: 720px) and (min-width: 1024px) {
+  .rail {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-nav {
+    margin-top: 14px;
+    gap: 2px;
+  }
+
+  .rail-item {
+    padding: 6px 0 5px;
+  }
+
+  .rail-foot {
+    gap: 6px;
+  }
+}
+
+.rail-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 发布按钮：桌面交给顶栏，手机端浮在右下角 */
+.rail-publish {
+  display: none;
+}
+
+/* 头像 / 登录 */
+.rail-me {
+  width: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0 2px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.3s, background 0.3s;
+}
+
+.rail-me:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.rail-avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+}
+
+.rail-me.is-in .rail-avatar {
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.34), rgba(227, 181, 106, 0.06));
+  color: var(--gold);
+  border-color: rgba(227, 181, 106, 0.5);
+}
+
+/* 移动端「我的」入口由 rail-me 承担：在 me.html 时高亮 */
+.rail-me.is-active {
+  color: var(--gold);
+}
+
+.rail-me.is-active .rail-avatar {
+  border-color: rgba(227, 181, 106, 0.6);
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.34), rgba(227, 181, 106, 0.06));
+  color: var(--gold);
+}
+
+/* ---------- 顶栏 ---------- */
+.site-header {
+  left: var(--rail-w);
+}
+
+.nav-inner {
+  height: var(--hd-h);
+}
+
+.top-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  max-width: 430px;
+  height: 40px;
+  margin-inline: auto;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  transition: border-color 0.35s, background 0.35s;
+}
+
+.top-search:focus-within {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.top-search svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.top-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+
+.top-search input::placeholder {
+  color: var(--muted);
+}
+
+/* 圆角搜索框里，焦点描边贴着胶囊内侧走，不截断在输入框外形之外 */
+.top-search input:focus-visible {
+  outline-offset: -4px;
+  border-radius: 999px;
+}
+
+.top-search kbd {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+/* 顶栏用户区 */
+.user-chip {
+  position: relative;
+}
+
+.user-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 0.3s, color 0.3s, background 0.3s;
+}
+
+.user-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.user-btn .ub-avatar {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+}
+
+.user-chip.is-in .ub-avatar {
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.4), rgba(227, 181, 106, 0.08));
+  color: var(--gold);
+  border: 1px solid rgba(227, 181, 106, 0.45);
+}
+
+.user-btn .ub-caret {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.3s;
+}
+
+.user-chip.is-open .ub-caret {
+  transform: rotate(180deg);
+}
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 196px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(10, 16, 25, 0.98);
+  box-shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(16px);
+  z-index: 30;
+}
+
+.user-menu[hidden] {
+  display: none;
+}
+
+.user-menu .um-head {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+
+.user-menu .um-head b {
+  display: block;
+  font-weight: 500;
+  font-size: 0.86rem;
+}
+
+.user-menu .um-head span {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.user-menu a,
+.user-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+
+.user-menu a:hover,
+.user-menu button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+}
+
+.user-menu svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+
+/* ---------- 桌面：内容让出左侧栏 ---------- */
+@media (min-width: 1024px) {
+  body {
+    padding-left: var(--rail-w);
+  }
+
+  .rail-nav {
+    margin-top: 26px;
+  }
+}
+
+/* ---------- 窄屏：竖排 → 底部标签栏 ---------- */
+@media (max-width: 1023px) {
+  :root {
+    --hd-h: 58px;
+  }
+
+  body {
+    padding-left: 0;
+    padding-bottom: 64px;
+  }
+
+  .site-header {
+    left: 0;
+  }
+
+  .rail {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 64px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    background: rgba(6, 10, 17, 0.97);
+    overflow: visible;
+  }
+
+  .rail-logo {
+    display: none;
+  }
+
+  .rail-nav {
+    flex: 1;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    margin: 0;
+    gap: 0;
+    min-width: 0;
+  }
+
+  .rail-item {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 7px 2px 6px;
+    border-radius: 12px;
+    font-size: 0.6rem;
+    gap: 4px;
+  }
+
+  .rail-item svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .rail-item.is-active::before,
+  .rail-item[aria-current="page"]::before {
+    display: none;
+  }
+
+  .rail-badge {
+    top: 3px;
+    left: calc(50% + 4px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-width: 1.5px;
+    font-size: 0.54rem;
+  }
+
+  /* 底栏只留 6 格：首页 / 足迹墙 / 图鉴 / 护照 / 消息 + 右侧头像。
+     「我的」交给右侧头像，「地图」本来就在首页 #explore 里。 */
+  .rail-nav .rail-item[data-nav="me"],
+  .rail-nav .rail-item[data-nav="map"] {
+    display: none;
+  }
+
+  .rail-foot {
+    margin: 0;
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .rail-publish {
+    position: fixed;
+    right: 16px;
+    bottom: 78px;
+    z-index: 118;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #e9c27f, #d8a457);
+    color: #1a1206;
+    box-shadow: 0 14px 34px -12px rgba(227, 181, 106, 0.7);
+  }
+
+  .rail-publish svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .rail-foot .rail-item[data-nav="about"] {
+    display: none;
+  }
+
+  .rail-me {
+    flex: 0 0 50px;
+    width: 50px;
+    padding: 6px 2px 4px;
+    font-size: 0.58rem;
+    gap: 4px;
+  }
+
+  .rail-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .brand-text {
+    display: none;
+  }
+
+  .nav-inner {
+    gap: 12px;
+  }
+
+  .top-search {
+    height: 38px;
+    padding: 0 13px;
+  }
+
+  .top-search kbd {
+    display: none;
+  }
+
+  .top-actions .top-publish {
+    display: none;
+  }
+}
+
+@media (max-width: 460px) {
+  .user-btn {
+    padding: 0 10px 0 5px;
+    font-size: 0.76rem;
+  }
+
+  .user-btn .ub-name {
+    display: none;
+  }
+}
+
+/* 320px 极窄屏：底栏 6 格字号与图标降一档，保证 2 字标签不换行 */
+@media (max-width: 360px) {
+  .rail-item {
+    font-size: 0.56rem;
+    letter-spacing: 0.02em;
+  }
+
+  .rail-item svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .rail-me {
+    font-size: 0.54rem;
+  }
+}
+
+/* 移动端输入框统一 16px，避免 iOS 聚焦自动放大（顶栏搜索） */
+@media (max-width: 1023px) {
+  .top-search input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-logo,
+  .rail-item,
+  .rail-me {
+    transition: none;
+  }
+
+  .rail-logo:hover {
+    transform: none;
+  }
+}

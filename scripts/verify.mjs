@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+/* ============================================================
+   世界足迹 · 一键验收（工作流第 ① 层）
+   用法：
+     node scripts/verify.mjs              语法检查 + 本地 E2E（55 项）
+     node scripts/verify.mjs --cloud      再加 云端 E2E（79 项）
+     node scripts/verify.mjs --syntax     只做语法检查（最快，<2 秒）
+     node scripts/verify.mjs --json       额外输出机器可读摘要
+   退出码：0 = 全部通过；1 = 有失败
+   说明：
+     · 本地 E2E 用「拦截 supabase.js」强制本地演示模式，不碰云端数据；
+     · 云端 E2E 会用 footprint.tester1 / tester2 两个 QA 账号写/删测试数据，
+       跑完云端会残留 [QA] 私信（messages 表没有 DELETE 策略，属预期），
+       清理 SQL 见 docs/回归报告-找茬.md；
+     · 需要 .qa/node_modules（playwright-core）与本机 Edge 浏览器。
+   ============================================================ */
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+
+const argv = process.argv.slice(2);
+const withCloud = argv.includes("--cloud");
+const onlySyntax = argv.includes("--syntax");
+const asJson = argv.includes("--json");
+
+const C = { reset: "\x1b[0m", red: "\x1b[31m", green: "\x1b[32m", yellow: "\x1b[33m", cyan: "\x1b[36m", dim: "\x1b[2m" };
+const paint = (c, s) => (process.stdout.isTTY ? c + s + C.reset : s);
+const stamp = () => new Date().toLocaleString("zh-CN", { hour12: false });
+
+const steps = [];
+
+/* ---------- 1. 语法检查：js/ + data/ 下所有 .js ---------- */
+function syntaxCheck() {
+  const dirs = ["js", "data"];
+  const files = [];
+  for (const d of dirs) {
+    const abs = path.join(ROOT, d);
+    if (!fs.existsSync(abs)) continue;
+    for (const f of fs.readdirSync(abs)) {
+      if (f.endsWith(".js")) files.push(path.join(abs, f));
+    }
+  }
+  const bad = [];
+  for (const f of files) {
+    const r = spawnSync(process.execPath, ["--check", f], { encoding: "utf8" });
+    if (r.status !== 0) bad.push(path.relative(ROOT, f) + " :: " + String(r.stderr || "").split("\n").slice(0, 3).join(" ").trim());
+  }
+  return { name: "语法检查（js + data）", total: files.length, ok: files.length - bad.length, bad };
+}
+
+/* ---------- 2. 本地 E2E（55 项） ---------- */
+function runLocal() {
+  const script = path.join(ROOT, ".qa", "e2e-v2-local.js");
+  if (!fs.existsSync(script)) return { name: "本地 E2E", available: false, why: "缺少 .qa/e2e-v2-local.js" };
+  const r = spawnSync(process.execPath, [script], { cwd: path.join(ROOT, ".qa"), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const out = String(r.stdout || "") + "\n" + String(r.stderr || "");
+  const pass = Number((out.match(/"pass":\s*(\d+)/) || [])[1] || -1);
+  const total = Number((out.match(/"total":\s*(\d+)/) || [])[1] || -1);
+  const errBlock = (out.match(/"errors":\s*\[([\s\S]*?)\n\s*\]/) || [])[1] || "";
+  const errorCount = errBlock.trim() ? (errBlock.match(/"/g) || []).length / 2 : 0;
+  const ok = r.status === 0 && total > 0 && pass === total && errorCount === 0;
+  const failedIds = [];
+  const re = /"([^"]+)":\s*\{\s*"ok":\s*false/g;
+  let m;
+  while ((m = re.exec(out))) failedIds.push(m[1]);
+  return { name: "本地 E2E（.qa/e2e-v2-local.js）", available: true, ok, pass, total, errorCount, failedIds, exit: r.status };
+}
+
+/* ---------- 3. 云端 E2E（79 项，可选） ---------- */
+function runCloud() {
+  const script = path.join(ROOT, ".qa", "e2e-v2-cloud.js");
+  if (!fs.existsSync(script)) return { name: "云端 E2E", available: false, why: "缺少 .qa/e2e-v2-cloud.js" };
+  const r = spawnSync(process.execPath, [script], { cwd: path.join(ROOT, ".qa"), encoding: "utf8", maxBuffer: 128 * 1024 * 1024 });
+  const out = String(r.stdout || "") + "\n" + String(r.stderr || "");
+  const m = out.match(/SUMMARY:\s*PASS\s+(\d+)\s*\/\s*FAIL\s+(\d+)\s*\/\s*SKIP\s+(\d+)\s*\/\s*TOTAL\s+(\d+)/);
+  const pass = m ? Number(m[1]) : -1, fail = m ? Number(m[2]) : -1, skip = m ? Number(m[3]) : -1, total = m ? Number(m[4]) : -1;
+  const failedIds = [];
+  for (const line of out.split("\n")) {
+    if (line.startsWith("FAIL ")) failedIds.push(line.slice(0, 160));
+  }
+  const ok = r.status === 0 && fail === 0 && pass > 0;
+  return { name: "云端 E2E（.qa/e2e-v2-cloud.js）", available: true, ok, pass, fail, skip, total, failedIds, exit: r.status };
+}
+
+/* ---------- 执行 ---------- */
+console.log(paint(C.cyan, "\n==== 世界足迹 · 一键验收  " + stamp() + " ====\n"));
+
+const s1 = syntaxCheck();
+steps.push({ key: "syntax", ...s1 });
+console.log((s1.bad.length === 0 ? paint(C.green, "✔") : paint(C.red, "✘")) + " 语法检查：" + s1.ok + "/" + s1.total + (s1.bad.length ? "\n    " + s1.bad.join("\n    ") : ""));
+
+if (!onlySyntax) {
+  process.stdout.write(paint(C.dim, "… 正在跑本地 E2E（约 1 分钟）\n"));
+  const s2 = runLocal();
+  steps.push({ key: "local", ...s2 });
+  if (!s2.available) console.log(paint(C.yellow, "–") + " " + s2.name + "：" + s2.why);
+  else {
+    console.log((s2.ok ? paint(C.green, "✔") : paint(C.red, "✘")) + " 本地 E2E：" + s2.pass + "/" + s2.total + "，控制台错误 " + s2.errorCount + (s2.failedIds.length ? "\n    失败：" + s2.failedIds.join(" | ") : ""));
+  }
+
+  if (withCloud) {
+    process.stdout.write(paint(C.dim, "… 正在跑云端 E2E（约 3–5 分钟，会写/删测试数据）\n"));
+    const s3 = runCloud();
+    steps.push({ key: "cloud", ...s3 });
+    if (!s3.available) console.log(paint(C.yellow, "–") + " " + s3.name + "：" + s3.why);
+    else {
+      console.log((s3.ok ? paint(C.green, "✔") : paint(C.red, "✘")) + " 云端 E2E：PASS " + s3.pass + " / FAIL " + s3.fail + " / SKIP " + s3.skip + " / TOTAL " + s3.total + (s3.failedIds.length ? "\n    " + s3.failedIds.join("\n    ") : ""));
+      console.log(paint(C.yellow, "  提醒：云端 E2E 会留下 [QA] 私信，跑完请在 Supabase SQL Editor 执行： delete from public.messages where content like '[QA]%';"));
+    }
+  }
+}
+
+const ran = steps.filter((s) => s.available !== false);
+const allOk = ran.every((s) => s.ok);
+const failCount = ran.filter((s) => !s.ok).length;
+
+console.log("\n" + (allOk ? paint(C.green, "==== 验收结论：全部通过 ✔ ====") : paint(C.red, "==== 验收结论：" + failCount + " 项未通过 ✘ ====")) + "   " + stamp() + "\n");
+
+if (asJson) {
+  console.log(JSON.stringify({ at: new Date().toISOString(), allOk, steps }, null, 2));
+}
+process.exit(allOk ? 0 : 1);

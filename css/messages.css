@@ -1,0 +1,1039 @@
+/* ============================================================
+   旅人私信 · messages.css
+   ------------------------------------------------------------
+   桌面双栏（左 300px 会话/好友 + 右聊天窗），≤768px 单栏切换。
+   依赖 css/style.css / shell.css / auth.css 的设计变量与外壳。
+   所有选择器统一 msg- 前缀。
+   ============================================================ */
+
+.msg-main {
+  min-height: 60vh;
+}
+
+/* ============================================================
+   一、页头
+   ============================================================ */
+.msg-hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--hd-h) + 46px) 0 26px;
+}
+
+.msg-hero-glow {
+  position: absolute;
+  inset: -30% -10% auto;
+  height: 160%;
+  background:
+    radial-gradient(42% 58% at 18% 12%, rgba(227, 181, 106, 0.13), transparent 70%),
+    radial-gradient(40% 54% at 80% 0%, rgba(90, 210, 196, 0.09), transparent 72%);
+  pointer-events: none;
+}
+
+.msg-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.msg-hero .eyebrow {
+  margin-bottom: 18px;
+}
+
+.msg-hero h1 {
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+
+.msg-hero h1 .gold {
+  color: var(--gold);
+}
+
+.msg-hero-desc {
+  max-width: 520px;
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.9;
+}
+
+/* ============================================================
+   二、未登录门页 #msgGate
+   ============================================================ */
+.msg-gate {
+  padding: 14px 0 100px;
+}
+
+.msg-gate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 42px 30px 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(110% 80% at 80% -10%, rgba(227, 181, 106, 0.12), transparent 62%),
+    linear-gradient(165deg, rgba(20, 32, 48, 0.8), rgba(8, 13, 21, 0.95));
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.msg-gate-ico {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(227, 181, 106, 0.08);
+  color: var(--gold);
+}
+
+.msg-gate-ico svg {
+  width: 34px;
+  height: 34px;
+}
+
+.msg-gate-card h2 {
+  font-size: 1.42rem;
+  letter-spacing: 0.06em;
+}
+
+.msg-gate-card p {
+  font-size: 0.84rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.msg-gate-card .btn {
+  margin-top: 10px;
+}
+
+/* ============================================================
+   三、加载骨架 / 错误态
+   ============================================================ */
+.msg-loading {
+  padding-top: 16px;
+  padding-bottom: 90px;
+}
+
+.msg-loading-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  height: clamp(440px, calc(100vh - var(--hd-h) - 280px), 700px);
+  min-height: 440px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: rgba(10, 16, 26, 0.5);
+}
+
+.msg-loading-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 14px;
+  border-right: 1px solid var(--line);
+}
+
+.msg-loading-search {
+  height: 40px;
+  border-radius: 999px;
+}
+
+.msg-sk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.msg-sk-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.msg-loading-pane {
+  height: 100%;
+  border-radius: 0;
+}
+
+.msg-error-wrap {
+  padding-top: 14px;
+  padding-bottom: 90px;
+}
+
+/* ============================================================
+   四、双栏工作区 .msg-app
+   ============================================================ */
+.msg-workspace {
+  padding-bottom: 90px;
+}
+
+.msg-app {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  /* v2 视觉走查修订：min-height 520 → 440。1024×768 时 520 会把输入区顶出首屏（底边 800 > 768） */
+  height: clamp(440px, calc(100vh - var(--hd-h) - 280px), 760px);
+  min-height: 440px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 92% 0%, rgba(227, 181, 106, 0.05), transparent 60%),
+    linear-gradient(160deg, rgba(16, 27, 42, 0.72), rgba(7, 12, 20, 0.94));
+  box-shadow: var(--shadow);
+}
+
+/* ---------- 左栏 ---------- */
+.msg-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: rgba(8, 13, 21, 0.5);
+}
+
+.msg-side-head {
+  flex: 0 0 auto;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.msg-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.msg-search:focus-within {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.msg-search svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+
+.msg-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.msg-search input::placeholder {
+  color: var(--muted);
+}
+
+.msg-search input:focus-visible {
+  outline-offset: -4px;
+  border-radius: 999px;
+}
+
+.msg-search-clear {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.msg-search-clear:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.msg-side-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 8px 16px;
+  scrollbar-width: thin;
+}
+
+.msg-sec {
+  margin-top: 8px;
+}
+
+.msg-sec-title {
+  padding: 8px 10px 6px;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.msg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 会话 / 好友条目（messages.js 渲染） */
+.msg-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.msg-item:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.msg-item.is-active {
+  background: rgba(227, 181, 106, 0.1);
+  border-color: rgba(227, 181, 106, 0.28);
+}
+
+.msg-item.is-disabled,
+.msg-item:disabled {
+  cursor: default;
+  opacity: 0.56;
+}
+
+.msg-item.is-disabled:hover,
+.msg-item:disabled:hover {
+  background: transparent;
+}
+
+.msg-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.28), rgba(227, 181, 106, 0.05) 70%);
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.msg-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.msg-item-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.msg-nick {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-time {
+  flex: 0 0 auto;
+  font-size: 0.64rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-preview {
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 未读：数字 + 加粗，颜色不是唯一信号 */
+.msg-item.is-unread .msg-nick {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.msg-item.is-unread .msg-preview {
+  color: var(--ink-soft);
+}
+
+.msg-unread {
+  flex: 0 0 auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #c8323a;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-item-tag {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.msg-empty-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 14px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.msg-empty-note b {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.msg-empty-link {
+  align-self: flex-start;
+  color: var(--gold);
+  font-size: 0.76rem;
+  border-bottom: 1px solid rgba(227, 181, 106, 0.4);
+  padding-bottom: 1px;
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.msg-empty-link:hover {
+  color: #f6deb0;
+  border-color: var(--gold);
+}
+
+/* ---------- 右栏 ---------- */
+.msg-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: radial-gradient(80% 60% at 80% 0%, rgba(227, 181, 106, 0.045), transparent 60%);
+}
+
+.msg-pane-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.8;
+}
+
+.msg-pane-empty-ico {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+}
+
+.msg-pane-empty-ico svg {
+  width: 34px;
+  height: 34px;
+}
+
+.msg-pane-empty .btn {
+  margin-top: 2px;
+}
+
+/* 正常会话 */
+.msg-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.msg-pane-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.msg-pane-head .msg-avatar {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  font-size: 1rem;
+}
+
+.msg-peer {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.msg-peer-name {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-peer-status {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.msg-profile-link {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* 移动端返回按钮：桌面隐藏 */
+.msg-back {
+  display: none;
+}
+
+/* 消息滚动区 */
+.msg-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px 12px;
+  scrollbar-width: thin;
+}
+
+.msg-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.msg-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.msg-more {
+  display: block;
+  margin: 0 auto 14px;
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.msg-more:hover {
+  color: var(--gold);
+  border-color: var(--line-strong);
+}
+
+/* 日期分隔 */
+.msg-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 2px;
+}
+
+.msg-day span {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+}
+
+/* 消息气泡（messages.js 渲染）
+   <div class="msg-row is-them|is-me [is-sending|is-failed]" data-id="" data-client-id="">
+     <span class="msg-avatar">K</span>（可选）
+     <div class="msg-bubble-wrap">
+       <div class="msg-bubble">内容</div>
+       <div class="msg-meta"><time>14:02</time><span class="msg-state">发送中…</span></div>
+     </div>
+   </div> */
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.msg-row.is-me {
+  flex-direction: row-reverse;
+}
+
+.msg-row .msg-avatar {
+  width: 30px;
+  height: 30px;
+  flex-basis: 30px;
+  font-size: 0.74rem;
+}
+
+.msg-bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: min(78%, 460px);
+}
+
+.msg-row.is-me .msg-bubble-wrap {
+  align-items: flex-end;
+}
+
+.msg-bubble {
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: opacity 0.25s, box-shadow 0.25s;
+}
+
+.msg-row.is-me .msg-bubble {
+  border-radius: 16px 16px 4px 16px;
+  border-color: transparent;
+  background: linear-gradient(135deg, #f0cd8f, var(--gold) 55%, #d8a457);
+  color: #1a1206;
+  box-shadow: 0 8px 22px -12px rgba(227, 181, 106, 0.55);
+}
+
+.msg-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.msg-meta time {
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-state {
+  color: var(--muted);
+}
+
+/* 发送中 / 失败重试 */
+.msg-row.is-sending .msg-bubble {
+  opacity: 0.62;
+}
+
+.msg-row.is-failed .msg-bubble {
+  border: 1px solid #ff8e7a;
+  box-shadow: 0 0 0 3px rgba(255, 142, 122, 0.14);
+  cursor: pointer;
+}
+
+.msg-row.is-failed .msg-meta,
+.msg-row.is-failed .msg-state {
+  color: #ff8e7a;
+}
+
+/* 空会话 */
+.msg-chat-empty {
+  margin: auto;
+  padding: 28px 0;
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+}
+
+/* 新消息浮钮 */
+.msg-new-tip {
+  position: sticky;
+  bottom: 4px;
+  z-index: 2;
+  display: flex;
+  width: fit-content;
+  margin: 8px auto 0;
+  padding: 6px 14px;
+  border: 1px solid rgba(227, 181, 106, 0.45);
+  border-radius: 999px;
+  background: rgba(14, 24, 38, 0.96);
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.9);
+}
+
+.msg-new-tip:hover {
+  border-color: var(--gold);
+}
+
+/* 只读提示（取关后） */
+.msg-readonly {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 12px 18px;
+  border-top: 1px solid rgba(255, 142, 122, 0.25);
+  background: rgba(255, 142, 122, 0.08);
+  color: #ffd3c9;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 输入区 */
+.msg-composer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: rgba(8, 13, 21, 0.92);
+}
+
+.msg-composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  max-height: 128px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  resize: none;
+  overflow-y: auto;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.msg-composer textarea::placeholder {
+  color: var(--muted);
+}
+
+.msg-composer textarea:focus {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.msg-composer textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.msg-offline-note {
+  font-size: 0.68rem;
+  color: #ffd3c9;
+  line-height: 1.5;
+}
+
+.msg-composer-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.msg-hint {
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.msg-count {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-count.is-over {
+  color: #ff8e7a;
+}
+
+.msg-send {
+  margin-left: auto;
+  min-height: 36px;
+}
+
+.msg-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   五、移动端（≤768px）：单栏切换 列表 ↔ 聊天
+   ============================================================ */
+@media (max-width: 1023px) {
+  /* 消息页右下角的发布 FAB 会和输入区发送键打架，本页隐藏（顶栏仍有「发布足迹」） */
+  body.msg-page .rail-publish {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .msg-hero {
+    padding: calc(var(--hd-h) + 30px) 0 16px;
+  }
+
+  .msg-hero .eyebrow {
+    margin-bottom: 12px;
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+  }
+
+  .msg-hero h1 {
+    font-size: clamp(1.7rem, 7.2vw, 2.3rem);
+  }
+
+  .msg-hero-desc {
+    font-size: 0.86rem;
+    margin-top: 10px;
+  }
+
+  .msg-gate {
+    padding: 10px 0 80px;
+  }
+
+  .msg-gate-card {
+    padding: 32px 20px 28px;
+  }
+
+  .msg-workspace {
+    padding-bottom: 0;
+  }
+
+  .msg-loading {
+    padding-top: 12px;
+    padding-bottom: 76px;
+  }
+
+  .msg-loading-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .msg-loading-side {
+    border-right: 0;
+  }
+
+  .msg-loading-pane {
+    display: none;
+  }
+
+  .msg-app {
+    grid-template-columns: 1fr;
+    height: calc(100dvh - var(--hd-h) - 64px - 12px);
+    min-height: 430px;
+    border-radius: 16px;
+  }
+
+  .msg-side {
+    border-right: 0;
+  }
+
+  /* 单栏状态切换：默认列表；点开会话/好友后 JS 加 .is-chat */
+  .msg-app:not(.is-chat) .msg-pane {
+    display: none;
+  }
+
+  .msg-app.is-chat .msg-side {
+    display: none;
+  }
+
+  .msg-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 44px;
+    margin-left: -6px;
+    padding: 0 8px 0 4px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .msg-pane-head {
+    padding: 8px 10px;
+    gap: 8px;
+    min-height: 58px;
+  }
+
+  .msg-profile-link {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  .msg-scroll {
+    padding: 12px 12px 10px;
+  }
+
+  .msg-bubble-wrap {
+    max-width: 84%;
+  }
+
+  .msg-bubble {
+    font-size: 0.9rem;
+  }
+
+  .msg-item {
+    min-height: 58px;
+    padding: 10px 8px;
+  }
+
+  .msg-search input,
+  .msg-composer textarea {
+    font-size: 16px;
+  }
+
+  .msg-composer {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  /* 进入会话后：折叠页头、让工作区贴住顶栏，输入区固定在底栏之上 */
+  body.msg-page:has(.msg-app.is-chat) .msg-hero {
+    display: none;
+  }
+
+  body.msg-page:has(.msg-app.is-chat) .msg-workspace {
+    padding-top: calc(var(--hd-h) + 10px);
+  }
+
+  .msg-app.is-chat .msg-composer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+    z-index: 60;
+    border-top: 1px solid var(--line-strong);
+    border-radius: 16px 16px 0 0;
+    background: rgba(8, 13, 21, 0.98);
+    box-shadow: 0 -18px 40px -22px rgba(0, 0, 0, 0.95);
+  }
+
+  .msg-app.is-chat .msg-scroll {
+    padding-bottom: 148px;
+  }
+
+  .msg-send {
+    min-height: 44px;
+    min-width: 72px;
+    padding: 10px 20px;
+  }
+
+  .msg-search-clear,
+  .msg-more {
+    min-height: 40px;
+  }
+
+  .msg-hint {
+    font-size: 0.62rem;
+  }
+}
+
+/* ============================================================
+   六、减少动态效果
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .msg-item,
+  .msg-bubble,
+  .msg-search,
+  .msg-composer textarea {
+    transition: none;
+  }
+}

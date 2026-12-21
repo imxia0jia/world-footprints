@@ -1,0 +1,474 @@
+/* ============================================================
+   v2 增量样式（不改青墨原文件，只做追加）
+   D1 页脚副标 / D2 此刻世界 ticker / D3 大洲徽标 + 路线开关 / D4 海报弹层
+   ============================================================ */
+
+/* ---------- D1 · 页脚副标 ---------- */
+.site-footer .footer-tagline {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+}
+
+/* ---------- D2 · 「此刻世界」实时足迹滚动条 ---------- */
+.now-strip {
+  position: relative;
+  border-top: 1px solid rgba(227, 181, 106, 0.18);
+  border-bottom: 1px solid rgba(227, 181, 106, 0.18);
+  background: linear-gradient(180deg, #0e1a22 0%, #0a141b 100%);
+  color: #e9e2d0;
+}
+.now-strip[hidden] {
+  display: none;
+}
+.now-strip-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 52px;
+  padding: 0 1.2rem;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.now-label {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 18px;
+  border-right: 1px solid rgba(227, 181, 106, 0.22);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #e3b56a;
+  white-space: nowrap;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+}
+.now-label .live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e3b56a;
+  box-shadow: 0 0 0 0 rgba(227, 181, 106, 0.55);
+  animation: nowPulse 2.2s ease-out infinite;
+}
+@keyframes nowPulse {
+  0% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(227, 181, 106, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0); }
+}
+.now-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%);
+}
+.ticker-track {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.ticker-move {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: nowScroll var(--ticker-dur, 36s) linear infinite;
+}
+.now-viewport:hover .ticker-move,
+.now-viewport:focus-within .ticker-move {
+  animation-play-state: paused;
+}
+@keyframes nowScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-group {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.now-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px 8px 0;
+  margin-right: 20px;
+  border: 0;
+  border-right: 1px dashed rgba(227, 181, 106, 0.2);
+  background: transparent;
+  color: #d8d2c2;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  text-align: left;
+}
+.now-item:last-child {
+  border-right: 0;
+}
+.now-item:hover .now-text,
+.now-item:focus-visible .now-text {
+  color: #fff;
+}
+.now-item:focus-visible {
+  outline: 2px solid #e3b56a;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.now-time {
+  color: rgba(227, 181, 106, 0.85);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.now-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(181, 52, 42, 0.9);
+  color: #e88378;
+  font-size: 12px;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  flex: 0 0 auto;
+}
+.now-text b {
+  color: #f4ead2;
+  font-weight: 600;
+}
+/* 移动端：只留文字，去掉标签竖线，略矮 */
+@media (max-width: 720px) {
+  .now-strip-inner {
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 0.9rem;
+  }
+  .now-label {
+    padding-right: 10px;
+    letter-spacing: 0.08em;
+  }
+  .now-item {
+    font-size: 12.5px;
+  }
+}
+/* reduced-motion：静态单行、可横向滚动查看（不滚动也不截断内容）
+   v2 视觉走查修订：原先改成换行，但 .ticker-group 是 flex:0 0 auto 的 max-content 宽度，
+   换行并不生效，内容被裁成一行长条；改为「不动画 + 可横滑」的静态列表。 */
+@media (prefers-reduced-motion: reduce) {
+  .now-label .live-dot {
+    animation: none;
+  }
+  .now-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(227, 181, 106, 0.45) transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+  .now-viewport::-webkit-scrollbar {
+    height: 4px;
+  }
+  .now-viewport::-webkit-scrollbar-thumb {
+    background: rgba(227, 181, 106, 0.45);
+    border-radius: 999px;
+  }
+  .ticker-move {
+    animation: none;
+    width: max-content;
+    flex-wrap: nowrap;
+    will-change: auto;
+  }
+  .ticker-group[aria-hidden="true"] {
+    display: none;
+  }
+  .ticker-group {
+    flex-wrap: nowrap;
+  }
+}
+
+/* ---------- D3 · 六大洲点亮徽标 ---------- */
+.me-continents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 14px 0 4px;
+}
+.me-cont-label {
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: rgba(233, 226, 208, 0.72);
+  margin-right: 4px;
+}
+.me-cont-label b {
+  color: #e3b56a;
+  font-size: 15px;
+  font-weight: 700;
+}
+.me-cont-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(227, 181, 106, 0.32);
+  /* v2 视觉走查修订：未点亮态文字 0.55 → 0.74，深底上 12px 字才够读 */
+  color: rgba(233, 226, 208, 0.74);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  background: transparent;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.me-cont-badge.is-on {
+  background: linear-gradient(180deg, #ecc47e, #d9a85a);
+  border-color: #e3b56a;
+  color: #1a1510;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(227, 181, 106, 0.28);
+}
+
+/* ---------- D3 · 地图右上「路线 · 开/关」小开关 ---------- */
+.me-route-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* v2 视觉走查修订：30px → 34px（触控），小屏再抬到 40px */
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(227, 181, 106, 0.45);
+  background: rgba(12, 22, 30, 0.82);
+  color: #e3b56a;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.me-route-toggle[aria-pressed="false"] {
+  color: rgba(233, 226, 208, 0.78);
+  border-color: rgba(227, 181, 106, 0.34);
+}
+.me-route-toggle:focus-visible {
+  outline: 2px solid #e3b56a;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .me-route-toggle {
+    top: 10px;
+    right: 10px;
+    height: 40px;
+    padding: 0 16px;
+  }
+}
+
+/* 护照摘要卡里的称号小徽章
+   v2 视觉走查修订：#mePassportCard 的 .me-passport-main 是 flex column，
+   <em> 默认 stretch 会拉成通栏红条；这里让标题 + 称号并排成一行、进度条换到下一行。 */
+.me-passport-card .me-passport-main {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+.me-passport-card .me-passport-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.me-passport-card .me-passport-title-tag {
+  flex: 0 0 auto;
+  align-self: center;
+}
+.me-passport-card .me-passport-track {
+  flex: 1 1 100%;
+  order: 5;
+}
+@media (max-width: 640px) {
+  .me-passport-card .me-passport-main {
+    flex: 1 1 100%;
+  }
+}
+.me-passport-title-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  margin-left: 0;
+  border-radius: 999px;
+  background: rgba(181, 52, 42, 0.9);
+  color: #fbf4e4;
+  font-size: 11.5px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* 关注列表里互关好友的「发消息」按钮（与 fol-btn 一致风格） */
+.fol-msg-btn {
+  border-color: rgba(227, 181, 106, 0.55);
+  color: #e3b56a;
+}
+.fol-msg-btn:hover {
+  background: rgba(227, 181, 106, 0.14);
+}
+
+/* ---------- D4 · 集章海报弹层 ---------- */
+.poster-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(6, 10, 14, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.poster-modal[hidden] {
+  display: none;
+}
+.poster-dialog {
+  width: min(440px, 100%);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: #101c24;
+  border: 1px solid rgba(227, 181, 106, 0.28);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.poster-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(227, 181, 106, 0.16);
+  color: #f4ead2;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  letter-spacing: 0.04em;
+}
+.poster-close {
+  /* v2 视觉走查修订：触控区 32 → 40 */
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(227, 181, 106, 0.28);
+  background: transparent;
+  color: #e3b56a;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.poster-close:hover {
+  background: rgba(227, 181, 106, 0.12);
+}
+.poster-body {
+  padding: 16px 18px 6px;
+  overflow: auto;
+}
+.poster-preview {
+  display: flex;
+  justify-content: center;
+}
+.poster-preview img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(227, 181, 106, 0.25);
+}
+.poster-tip {
+  margin: 10px 18px 0;
+  text-align: center;
+  font-size: 12px;
+  /* v2 视觉走查修订：0.55 → 0.74，深底小字对比度 */
+  color: rgba(233, 226, 208, 0.74);
+}
+.poster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  padding: 12px 18px 18px;
+}
+.poster-actions .btn {
+  min-width: 128px;
+  justify-content: center;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .poster-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  /* 主按钮独占一行（「保存海报 PNG」不再被折成两行），分享 / 新窗口并排 */
+  .poster-actions .btn-primary {
+    flex: 1 1 100%;
+  }
+}
+
+/* v2 视觉走查修订：≤640 与站内其它弹窗一致改为底部抽屉（贴底 + 安全区） */
+@media (max-width: 640px) {
+  .poster-modal {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .poster-dialog {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .poster-head {
+    padding: 10px 14px 10px 18px;
+  }
+
+  .poster-body {
+    padding: 14px 16px 4px;
+  }
+
+  .poster-tip {
+    margin: 10px 6px 0;
+  }
+
+  .poster-actions {
+    padding: 12px 16px 16px;
+  }
+
+  .poster-actions .btn {
+    min-height: 44px;
+  }
+}
+
+/* 首页详情弹层「新章入册」提示条：index 引入 passport.css 后即生效；
+   这里补一条保险样式，保证 #detailFresh 四分支里的链接换行不难看 */
+#detailFresh .detail-fresh-link {
+  white-space: nowrap;
+}

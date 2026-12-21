@@ -35,7 +35,9 @@
   集满 12 枚有完成态与完成弹层；`?stamp=` 落章只播一次，播完 `replaceState` 去掉参数
 - **发布完成四分支提示条**：发布一条留影后，详情顶部根据结果给出——新章入册（带小印章 +「翻开护照看看 →」直达落章）/ 重复打卡 / 自由地点不入章 / 匿名不入章
 - **好友私信**：互相关注即好友；未互关只能看到引导；已读回执、未读红点（rail + 头像菜单）、刷新与跨页同步
-- **此刻世界（D2）**：首页首屏下方滚动条，显示最新 10 条留影（刚刚 / n 分钟前 / n 小时前），30s 自动刷新，hover 暂停，点击打开详情，`prefers-reduced-motion` 下静态展示，无数据自动隐藏
+- **此刻世界（D2）**：首页首屏下方滚动条，显示最新 10 条留影（刚刚 / n 分钟前 / n 小时前），hover 暂停，点击打开详情，`prefers-reduced-motion` 下静态展示，无数据自动隐藏。**v2.3**：云端模式在 30s 轮询之上接入 Supabase Realtime（`public.footprints` 的 INSERT / DELETE，需执行 `schema-v2.3-realtime.sql`），新留影秒级置顶并带「新」高亮，`#tickerLive` 无障碍播报；断线 / 超时 / 本地演示静默降级回 30s 轮询
+- **今日一景 · 世界日历（v2.3）**：首页每天按本地日期确定性选一座地标（同一天全站一致、跨日轮换），展示封面与简介、「已有 N 位旅人在这里留影」、「去这里打卡 →」直达打卡，并附本周最热地标 TOP3（`js/daily.js`，零新表）
+- **同路人 · 足迹重合度（v2.3）**：护照页 / 关注页按 Jaccard 相似度展示两人的足迹重合度与共同地标（`js/match.js` 纯函数，仅计有 `landmark_id` 的足迹，零新表）
 - **个人足迹 D3**：`me.html` 地图按时间顺序用金色虚线把足迹连成**路线**（右上角「路线 · 开/关」）；统计条下方 6 个大洲徽标（已点亮金底、未点亮细框）
 - **旅人称号 + 集章海报（D4）**：0 初来乍到 / 1–2 刚刚启程 / 3–5 跨洲旅人 / 6–8 远行者 / 9–11 环球候补 / 12 环球集章家；护照页与个人页摘要卡显示称号；
   护照页「生成我的集章海报」→ Canvas 750×1334 纯绘制（不加载外域图片，离线也能生成）→ 弹层预览 + 下载 PNG + 系统分享
@@ -46,12 +48,13 @@
 1. **先**在 SQL Editor 跑 `supabase/schema.sql`（v1 基底：footprints / comments / likes / favorites / follows 五张业务表 + 存储桶）；
 2. **再**跑 `supabase/schema-v2.sql`（v2：`profiles` / `messages` 两张新表 + RLS + `owner_id` / `client_id` 列与旧表策略加固；整文件幂等，可重复执行）；
 3. **然后**跑 `supabase/schema-v2.1.sql`（v2.1 增量：Storage `photos_delete_own` 策略——登录用户可删自己上传的图片；以及旧数据 `owner_id` 回填参考 SQL，默认注释按需执行）；
-4. 用 `supabase/schema-v2.sql` 末尾「附录 B · 核对 SQL」与 `schema-v2.1.sql` 的核对查询检查表、索引、策略是否齐全；
-5. Dashboard → Authentication → URL Configuration：`Site URL` / `Redirect URLs` 配上你的站点地址（本地 file:// 调试可先用默认，部署后填线上地址）；
-6. Storage：确认 `footprints` 桶存在且允许图片/视频 MIME。
+4. **再**跑 `supabase/schema-v2.3-realtime.sql`（v2.3 增量：把 `public.footprints` 加入 `supabase_realtime` 发布，供首页「此刻世界」实时刷新；幂等，可重复执行；不跑也不报错，只是退回 30s 轮询）；
+5. 用 `supabase/schema-v2.sql` 末尾「附录 B · 核对 SQL」与 `schema-v2.1.sql` 的核对查询检查表、索引、策略是否齐全；
+6. Dashboard → Authentication → URL Configuration：`Site URL` / `Redirect URLs` 配上你的站点地址（本地 file:// 调试可先用默认，部署后填线上地址）；
+7. Storage：确认 `footprints` 桶存在且允许图片/视频 MIME。
 
-> ✅ **当前状态**：`supabase/schema.sql`、`supabase/schema-v2.sql`、`supabase/schema-v2.1.sql` **均已在云端数据库执行**（Storage `photos_delete_own` 策略已生效、演示账号与演示数据已写入、私信可用）。
-> 新环境部署请按 `supabase/手动执行说明.md` 依次执行 `schema.sql` → `schema-v2.sql` → `schema-v2.1.sql`。本地演示模式不受影响，全部 v2 功能（护照 / 私信 / ticker / 路线 / 海报）都能离线体验。
+> ✅ **当前状态**：`supabase/schema.sql`、`supabase/schema-v2.sql`、`supabase/schema-v2.1.sql`、`supabase/schema-v2.3-realtime.sql` **均已在云端数据库执行**（Storage `photos_delete_own` 策略已生效、`public.footprints` 已加入 Realtime 发布、演示账号与演示数据已写入、私信可用）。
+> 新环境部署请按 `supabase/手动执行说明.md` 依次执行 `schema.sql` → `schema-v2.sql` → `schema-v2.1.sql` → `schema-v2.3-realtime.sql`。本地演示模式不受影响，全部 v2 / v2.3 功能（护照 / 私信 / ticker / 路线 / 海报 / 今日一景 / 同路人）都能离线体验。
 
 ### 演示账号（云端已有，密码统一 `wfDemo#2026`）
 
@@ -79,7 +82,7 @@
 - **本地演示模式**：清空浏览器该站点的 local/sessionStorage 与 IndexedDB（`wf_media_v1`）即恢复初始 11 条示例足迹与评论（种子版本 `wf_seed_version = 4`）；
 - **云端核对**：`supabase/schema-v2.sql` 末尾的附录 B 含核对查询；测试产生的足迹可在页面内逐条删除（只能删自己的，v2.1 起删除会同步删 Storage 图片）；
 - **云端测试数据清理**：用 `supabase/cleanup-test-data.sql`（先跑顶部 SELECT 预览，确认后再取消注释 DELETE），覆盖 `footprints / comments / likes / favorites / follows / messages` 里的 `qa_%` / `[QA]` / `云端联调测试%` / `footprint.tester1` 测试数据；也可直接执行 `delete from public.messages where content like '[QA]%';` 清掉 QA 私信残留；
-- 不要再往 `schema.sql` 里塞新东西，v2 一律走 `schema-v2.sql`，v2 之后的增量走 `schema-v2.1.sql`。
+- 不要再往 `schema.sql` 里塞新东西，v2 一律走 `schema-v2.sql`，v2 之后的增量走 `schema-v2.1.sql` 与 `schema-v2.3-realtime.sql`。
 
 ### v2 自测
 
@@ -93,7 +96,7 @@ node e2e-v2-local.js
 覆盖：本地模式启动、导航与红点、注册 A → 发布新章 → 四分支提示条 → `?stamp=` 落章 + `replaceState` →
 12 格状态/下一枚/称号 → 护照详情弹层 → 集章海报生成 → 个人页大洲徽标/路线开关/护照摘要卡 →
 图鉴/墙/关注/关于页文案与 `#guestbook` 小节 → 注册 B + 互关 → 私信发送 → 未读红点 → 已读清除 → 移动端单栏 →
-关注页「发消息」入口 → 阿柚 2/12 护照。共 55 项全部通过，无控制台/pageerror。
+关注页「发消息」入口 → 阿柚 2/12 护照。共 87 项全部通过（语法检查 21/21 另计），无控制台/pageerror。
 截图留档：`.qa/v2-index.png`、`.qa/v2-passport.png`、`.qa/v2-messages.png`、`.qa/v2-poster.png`。
 
 ### 自动化工作流（一键脚本 · `scripts/`）
@@ -102,8 +105,8 @@ node e2e-v2-local.js
 
 | 命令 | 做什么 | 耗时 |
 | --- | --- | --- |
-| `node scripts/verify.mjs` | **一键验收**：语法检查（js + data 共 19 个文件）→ 本地 E2E 55 项 → 结论。退出码 0=全过 / 1=有失败 | ≈35 秒 |
-| `node scripts/verify.mjs --cloud` | 再加云端 E2E 79 项（真实 Supabase，会写/删测试数据；跑完云端残留 `[QA]` 私信，清理 SQL：`delete from public.messages where content like '[QA]%';`） | 3–5 分钟 |
+| `node scripts/verify.mjs` | **一键验收**：语法检查（js + data 共 21 个文件）→ 本地 E2E 87 项 → 结论。退出码 0=全过 / 1=有失败 | ≈1–2 分钟 |
+| `node scripts/verify.mjs --cloud` | 再加云端 E2E 79 项（真实 Supabase，会写/删测试数据；最近一次 v2 阶段结果 77 PASS / 0 FAIL / 2 SKIP，v2.3 未重跑；跑完云端残留 `[QA]` 私信，清理 SQL：`delete from public.messages where content like '[QA]%';`） | 3–5 分钟 |
 | `node scripts/verify.mjs --syntax` | 只做语法检查 | <2 秒 |
 | `node scripts/pack.mjs` | **一键打包**：生成 `../世界足迹-期末作业.zip`（自动排除 `.qa` / `scripts` / `*.zip`），并检查无开发文件泄漏 | ≈5 秒 |
 | `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹` | ≈8 秒 |

@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 所属工程 | 世界足迹 World Footprints（纯原生 HTML / CSS / JS + Leaflet + Supabase，**不引入 npm 构建**） |
-| 文档版本 | v2.2 · 2026-12-21 文档同步（在 v2.0 最强版总方案上精准回改；v2.0 方案原文保留，现状以文首「变更记录（2026-12-21 更新）」与各处「2026-12-21 现状」注记为准） |
+| 文档版本 | v2.3 · 2026-12-21 文档同步（v2.3「世界在发生 · 实时与连接」上线后对齐；在 v2.0 最强版总方案上精准回改，v2.0 方案原文保留，现状以文首「变更记录（2026-12-21 更新）」「变更记录（v2.3 · 世界在发生）」与各处「现状」注记为准） |
 | 作者 | 产品亮点官「拾光」 |
 | 前序文档 | `docs/世界护照-PRD.md`（v1，保留不动；v2 沿用其中「世界护照」全部规则） |
 | 交付对象 | 青墨（视觉）、阿码（前端）、找茬（QA）、言姐（答辩），由拾光做需求守门与验收 |
@@ -14,7 +14,7 @@
 
 ## 变更记录（2026-12-21 更新）
 
-> 本节记录 2026-12-21 下午起与 v2.0 初稿不同的真实口径。阅读 v2.0 正文时，凡涉及「邮件确认 / 忘记密码重置 / 演示账号」的段落，以本节与正文就地注记（`> 2026-12-21 现状`）为准。
+> 本节记录 2026-12-21 下午起与 v2.0 初稿不同的真实口径。阅读 v2.0 正文时，凡涉及「邮件确认 / 忘记密码重置 / 演示账号」的段落，以本节与正文就地注记（`> 2026-12-21 现状`）为准。**2026-12-21 晚 v2.3 上线的「此刻世界 Realtime / 今日一景 / 同路人重合度」及最新验收数字见下方「变更记录（v2.3 · 世界在发生）」。**
 
 ### 1. 邮件策略调整（重要）
 
@@ -42,7 +42,7 @@
 
 ### 3. 自动化工作流上线（`scripts/`，MainAgent 维护，不进提交包）
 
-- `node scripts/verify.mjs`：**一键验收**（语法检查 + 本地 E2E 55 项）；`--cloud` 加云端 E2E 79 项；`--syntax` 只查语法；`--json` 输出机器可读摘要。
+- `node scripts/verify.mjs`：**一键验收**（语法检查 21 个文件 + 本地 E2E 87 项）；`--cloud` 加云端 E2E 79 项（v2 阶段数据）；`--syntax` 只查语法；`--json` 输出机器可读摘要。
 - `node scripts/pack.mjs --sync-desktop`：**一键打包** `../世界足迹-期末作业.zip` + 同步桌面干净副本 `C:\Users\lenovo\Desktop\世界足迹`（排除 `.qa` / `scripts` / `.git` / `node_modules` / `*.zip`）。
 - `node scripts/healthcheck.mjs`：**云端只读巡检** 7 项（REST 可达 / 5 张公开表 / RLS（messages、profiles 匿名不可读）/ 演示数据 / 4 条演示足迹 / 演示照片 HTTP 200 / Confirm email 已关闭 `mailer_autoconfirm=true`）；`--quiet` 只输出一行结论。
 - **定时任务**：「世界足迹·云端巡检」每天 **20:17（Asia/Shanghai）** 云端只读巡检；正常只回 1–2 行简报，异常才列问题。
@@ -51,10 +51,46 @@
 
 ### 4. 校验与交付结果（2026-12-21）
 
-- v2 代码：云端 E2E **77 PASS / 0 FAIL / 2 SKIP**（共 79 项），补充 23/23；本地 E2E **55/55**；语法检查通过。
-- 打包：`世界足迹-期末作业.zip` 已重打（约 4.9MB、95 个文件，不含 `.qa/`、`scripts/`）；桌面副本已同步到 `C:\Users\lenovo\Desktop\世界足迹`。
-- 阿码正在做 v2.2 打磨轮（老秦 P2 剩余清单），完成后可能有小改，具体项不写入本记录。
+- 验收（2026-12-21 v2.3 口径）：语法检查 **21/21**；本地 E2E **87/87**；控制台错误 **0**；打包 **100 文件**。云端 E2E 为 v2 阶段旧数据（**77 PASS / 0 FAIL / 2 SKIP**，共 79 项；补充 23/23），v2.3 未重跑；v2.3 Realtime 另做实测（INSERT 261ms / DELETE 772ms 到达页面，console 0 错误）。
+- 打包：`世界足迹-期末作业.zip` 已重打（约 4.96MB、100 个文件，不含 `.qa/`、`scripts/`）；桌面副本 `C:\Users\lenovo\Desktop\世界足迹` 同步为 100 个文件。
+- 阿码的 v2.2 打磨轮已完成，QA P3 三项修正（超时回核文案 / 本地上传三段编号 / `safeMediaUrl` 拒绝反斜杠）+ 统一 `safeVideoUrl` 见下方 v2.3 变更记录第 3 条。
 - 详见 `docs/回归报告-找茬.md`、`docs/代码审查报告-老秦.md`。
+
+---
+
+## 变更记录（v2.3 · 世界在发生）
+
+> 2026-12-21 晚，v2.3「世界在发生 · 实时与连接」已上线并验收通过。本节记录 v2.3 的新增能力、云端 SQL 与最新验收数字；此前文档中的旧数字（19/19、70/70、55/55、95/96 文件）一律以本节 **21/21、87/87、100 文件** 为准。云端 E2E 的 79 项 / 77 PASS / 2 SKIP 保留，但注明为 **v2 阶段** 旧数据。
+
+### 1. 新功能三件（全部零新表；新增 `js/daily.js`、`js/match.js`，升级 `js/ticker.js`）
+
+| 功能 | 落点 | 口径 |
+| --- | --- | --- |
+| ① 「此刻世界」接入 Supabase Realtime | `js/ticker.js` + `js/store.js`（`WFStore.subscribeFootprints`）+ `js/net.js` | 云端模式在 30s 轮询兜底之上叠加 `postgres_changes` 订阅（`public.footprints` 的 INSERT / DELETE）：新留影秒级出现在最前面并带「新」高亮（约 5s），`#tickerLive`（`aria-live="polite"`）无障碍播报，点击条目打开详情；**断线 / 超时 / 本地演示一律静默降级**为 30s 轮询（`WFNet.poll`），不弹窗不打扰；Realtime payload 字段一律 `esc()` 后才进 DOM。 |
+| ② 「今日一景 · 世界日历」 | `js/daily.js`（`WFDaily`），`index.html` 加载 | 每天按本地日期确定性选一座地标：`idx = (y * 372 + (m + 1) * 31 + d) % LANDMARKS.length`（同一天全站一致、跨日轮换）；展示封面（`safeMediaUrl`）、中英文名、国家 · 大洲、简介、「已有 N 位旅人在这里留影」；CTA「去这里打卡 →」复用首页 `focusLandmark + openCheckin`；附「本周最热地标 TOP3」（近 7 天 footprints 按地标计数，无数据隐藏）。本地 / 云端同一套，复用同一份 `WFStore.list()` 结果；拿不到 rows 时只隐藏人数与 TOP3、不报错。 |
+| ③ 「同路人 · 足迹重合度」 | `js/match.js`（`WFMatch` 纯函数），`passport.html` / `follows.html` 加载 | **Jaccard 相似度**：两组 footprints 中有 `landmark_id` 的记录按 `landmark_id` 去重成集合（匿名 / 自由地点 / 无 `landmark_id` 的记录不计），`pct = round(\|A ∩ B\| / \|A ∪ B\| × 100)`；任一方没有地标足迹返回 `{ pct: 0, common: [] }`。护照页 / 关注页展示重合度与共同地标。不读写 DOM、不发请求。 |
+
+### 2. 云端 SQL：`supabase/schema-v2.3-realtime.sql`
+
+- 作用：把 `public.footprints` 加入 `supabase_realtime` publication（`alter publication supabase_realtime add table public.footprints`），供前端 `postgres_changes` 订阅；整文件幂等（已在发布中会 Notice 跳过，可重复执行）。
+- 执行顺序：`schema.sql` → `schema-v2.sql` → `schema-v2.1.sql` → **`schema-v2.3-realtime.sql`**；**已在云端执行**（项目 `qathrxgzmlgcwnhyyqfx`）。
+- 实测（云端，console 0 错误）：INSERT **261ms** 到达「此刻世界」页面，DELETE **772ms** 到达页面。
+- 未执行本脚本也不会报错：频道订阅静默失败 / 退回 30s 轮询兜底，「此刻世界」仍可用，只是不是秒级。
+
+### 3. QA P3 修正与统一视频校验
+
+- **P3-1**：超时回核「已确认未生效」时给出明确文案（不再笼统一句失败）。
+- **P3-2**：本地上传进度三段编号补齐（与云端压缩 / 上传 / 写入三段编号对齐）。
+- **P3-3**：`safeMediaUrl` 拒绝含反斜杠的串（`\` 一律判不安全）。
+- **统一 `safeVideoUrl`**：视频地址校验统一走 `safeVideoUrl`，放行本页 `blob:`（本地上传视频预览不被误杀；三处视频播放点均走 `safeVideo` / `safeVideoSrc`）。
+- 抽查结论见 `docs/回归报告-找茬.md`「v2.2/v2.3 抽查结论（找茬）」。
+
+### 4. 最新验收与交付结果（2026-12-21 晚 · v2.3）
+
+- 语法检查 **21/21**（`js/` + `data/` 共 21 个 `.js`）；本地 E2E **87/87**；控制台错误 **0**。
+- 云端 E2E 保留 v2 阶段旧数据（v2.3 未重跑）：主脚本 **77 PASS / 0 FAIL / 2 SKIP**（共 79 项）+ 补充 **23/23**；v2.3 的 Realtime 另做实测：INSERT 261ms / DELETE 772ms，console 0 错误。
+- 打包：`node scripts/pack.mjs --sync-desktop` → `世界足迹-期末作业.zip` 约 **4.96MB、100 个文件**（不含 `.qa/`、`scripts/`）；桌面副本 `C:\Users\lenovo\Desktop\世界足迹` 同步为 **100 个文件**。
+- 变更记录：`v2.3 · 2026-12-21 · 拾光 · 文档对齐：新增本变更记录；D2 升级 Realtime + 降级口径；新增 D2+ 今日一景 / 同路人；补 schema-v2.3-realtime.sql；数字统一 21/21、87/87、100 文件`。
 
 ---
 
@@ -830,6 +866,7 @@ v1 文档 `docs/世界护照-PRD.md` 是护照模块的唯一详细规格，以�
 - 特性：整文件幂等（`if not exists` / `drop policy if exists` 再 `create` / `do $$ ... exception when duplicate_object`），可重复执行；按「profiles → messages → 权限 → 现有表加固 → Realtime（可选）→ 回滚参考（注释）」分段；**全文见附录 A**。
 - 执行方式：Supabase Dashboard → SQL Editor → New query → 粘贴全文 Run；执行后用附录 B 的检查查询确认表、索引、策略齐全。
 - 提醒：先跑 `SELECT` 备份/导出再执行加固段；`schema-v2.sql` 中「现有表加固」段与 `schema.sql` 的旧策略同名覆盖，不会报错；若曾手工建过同名策略，也会被 `drop policy if exists` 覆盖。
+- **2026-12-21 v2.3 追加**：实时（Realtime）增量 SQL 为 `supabase/schema-v2.3-realtime.sql`——把 `public.footprints` 加入 `supabase_realtime` publication（幂等、可重复执行；已在云端执行）；完整执行顺序为 `schema.sql` → `schema-v2.sql` → `schema-v2.1.sql` → `schema-v2.3-realtime.sql`。
 
 ---
 
@@ -849,13 +886,24 @@ v1 文档 `docs/世界护照-PRD.md` 是护照模块的唯一详细规格，以�
 
 ### D2 「此刻世界」实时足迹滚动条（P1 · 1.5h · 建议做）
 
+> **2026-12-21 v2.3 现状（已上线）**：在 30s 轮询底座之上接入 **Supabase Realtime**（`WFStore.subscribeFootprints`，`postgres_changes` INSERT / DELETE）：新留影秒级置顶并带「新」高亮（约 5s），`#tickerLive`（`aria-live="polite"`）无障碍播报，点击条目打开详情；**断线 / 超时 / 本地演示静默降级回 30s 轮询**，不弹窗不打扰；需云端执行 `supabase/schema-v2.3-realtime.sql`（`public.footprints` 加入 `supabase_realtime` 发布）；实测 INSERT 261ms、DELETE 772ms 到达页面，console 0 错误。以下 v2.0 原文保留。
+
 | 项 | 内容 |
 | --- | --- |
 | 做法 | 首页 hero 下方（或精选区上方）新增横向 ticker `.now-strip`：`刚刚 · 阿柚 在长城盖下「墙」`、`2 分钟前 · Kevin 在富士山钉下一张留影`。数据取现有 rows 按 `created_at` 倒序前 8–10 条（地标名/自由地点名 + 印章字）；每 30s 用 `WFNet.poll` 刷新（复用 A2，不新增接口）；CSS `transform: translateX` 无限滚动，hover/focus 暂停；`prefers-reduced-motion` 下变静态两行；点击条目打开对应留影详情（复用 `openDetail`）。无数据整条隐藏；时间显示「刚刚 / n 分钟前 / n 小时前 / MM.DD」。 |
 | 成本 | 阿码 1h（JS + 复用轮询）+ 青墨 0.5h（样式/静动） |
 | 收益 | 首屏「活起来」，一眼看出是多人共享的留言簿；截图/录屏有动态感 |
 | 风险 | 动画分心或性能（仅 CSS transform，条目 ≤10 个）；隐私（仅展示本就公开的昵称与地标）；网络差时用缓存 rows 渲染，无数据隐藏即可 |
-| 验收 | 新发布一条足迹 30s 内（或点击刷新后）出现在 ticker；hover 暂停；reduced-motion 静态显示；无数据时无空白占位 |
+| 验收 | 新发布一条足迹 30s 内（或点击刷新后）出现在 ticker；hover 暂停；reduced-motion 静态显示；无数据时无空白占位。**v2.3 追加**：云端新发 / 删一条足迹秒级到达页面（实测 INSERT 261ms / DELETE 772ms），新条目带「新」高亮并由 `#tickerLive` 播报；断网 / 超时 / 本地演示静默降级为 30s 轮询且不报错。 |
+
+### D2+（v2.3 追加上线）「今日一景 · 世界日历」与「同路人 · 足迹重合度」
+
+> 2026-12-21 v2.3 新增的两件纯派生彩蛋，均**零新表、零新接口**，本地 / 云端走同一套逻辑；两项不在 v2.0 原方案清单内，以下为落地口径。
+
+| 项 | 今日一景 · 世界日历（`js/daily.js`） | 同路人 · 足迹重合度（`js/match.js`） |
+| --- | --- | --- |
+| 做法 | 每天按本地日期确定性选一座地标：`idx = (y * 372 + (m + 1) * 31 + d) % LANDMARKS.length`（同一天全站一致、跨日轮换）；展示封面（`safeMediaUrl`）、中英文名、国家 · 大洲、简介、「已有 N 位旅人在这里留影」；CTA「去这里打卡 →」复用首页 `focusLandmark + openCheckin`；附「本周最热地标 TOP3」（近 7 天 footprints 按地标计数，无数据隐藏）。 | 纯函数 `WFMatch`：两组 footprints 中有 `landmark_id` 的记录按 `landmark_id` 去重成集合（匿名 / 自由地点 / 无 `landmark_id` 不计），`pct = round(\|A ∩ B\| / \|A ∪ B\| × 100)`（Jaccard 相似度）；任一方没有地标足迹返回 `{ pct: 0, common: [] }`；护照页 / 关注页展示重合度与共同地标。不读写 DOM、不发请求。 |
+| 验收 | 同一天刷新地标不变、跨日切换；人数与 TOP3 复用同一份 `WFStore.list()` 结果，拿不到 rows 时只隐藏数字与 TOP3、不报错；点击 CTA 打开对应地标的打卡弹窗；已打卡状态与护照口径一致。 | 按集合公式计算重合度；任一方为空或无交集时显示 0% 且不报错；自由地点 / 匿名记录不参与集合；护照页与关注页展示口径一致。 |
 
 ### D3 个人足迹地图连线 + 六大洲点亮（P1 · 1.5h · 建议做）
 
@@ -1220,6 +1268,7 @@ passport.html/css（青墨）与 passport.js（阿码）按 v1 类名对齐并�
 | 文件 | 作用 | 负责 | 优先级 |
 | --- | --- | --- | --- |
 | `supabase/schema-v2.sql` | profiles / messages / 权限 / RLS 加固（幂等，见附录 A） | 阿码 | P0 |
+| `supabase/schema-v2.3-realtime.sql` | v2.3：把 `public.footprints` 加入 `supabase_realtime` publication（幂等，已在云端执行） | 阿码 | P1 |
 | `supabase/cleanup-test-data.sql` | 清理 QA/测试数据（先预览后删） | 找茬 | P0 |
 | `js/client.js` | 唯一 Supabase client（`window.WFSB`） | 阿码 | P0 |
 | `js/net.js` | `WFNet`：超时、重试、退避、单飞、轮询、错误映射、横幅、缓存时序 | 阿码 | P0 |
@@ -1229,7 +1278,9 @@ passport.html/css（青墨）与 passport.js（阿码）按 v1 类名对齐并�
 | `js/inbox.js` | `ensureProfile`、好友解析、未读计数与红点、`online` 刷新 | 阿码 | P0 |
 | `js/messages.js` | 消息页全部逻辑 | 阿码 | P0 |
 | `messages.html` / `css/messages.css` | 消息页结构与视觉 | 阿码 / 青墨 | P0 |
-| `js/ticker.js`（可选） | D2「此刻世界」滚动条 | 阿码 | P1 |
+| `js/ticker.js` | D2「此刻世界」滚动条（v2.3：Supabase Realtime + 30s 轮询兜底、「新」高亮、`#tickerLive` 播报） | 阿码 | P1 |
+| `js/daily.js` | v2.3：「今日一景 · 世界日历」（每日一景确定性、去这里打卡、本周最热 TOP3） | 阿码 | P1 |
+| `js/match.js` | v2.3：「同路人 · 足迹重合度」纯函数（Jaccard 相似度，护照页 / 关注页复用） | 阿码 | P1 |
 | `js/poster.js`（可选） | D4 集章海报 Canvas | 阿码 | P1/P2 |
 | `docs/世界护照-PRD-v2.md` | 本文件 | 拾光 | — |
 
@@ -1263,7 +1314,7 @@ passport.html/css（青墨）与 passport.js（阿码）按 v1 类名对齐并�
 ### 10.4 页面脚本加载顺序（全站统一）
 
 - 通用规则：在现有顺序上，**`config.js` 之后插入 `client.js`**；**`auth.js` 之后插入 `net.js`，再插 `inbox.js`**；其余保持现状。
-- `index.html`：leaflet.css → style/shell → …；脚本：`supabase.js → config.js → client.js → data/landmarks.js → store.js → map.js → auth.js → net.js → inbox.js → site.js → app.js`（若 `ticker.js` 做 D2，放 `app.js` 后或前均可，需在 `site.js` 后）。
+- `index.html`：leaflet.css → style/shell → …；脚本：`supabase.js → config.js → client.js → data/landmarks.js → store.js → map.js → auth.js → net.js → inbox.js → site.js → app.js`（若 `ticker.js` 做 D2，放 `app.js` 后或前均可，需在 `site.js` 后）。**v2.3 现状**：`index.html` 已加载 `js/daily.js`（今日一景）与 `js/ticker.js`（此刻世界）；`passport.html`、`follows.html` 已加载 `js/match.js`（同路人重合度）。
 - `wall.html`：`supabase.js → config.js → client.js → data/landmarks.js → store.js → auth.js → net.js → inbox.js → site.js → wall.js`
 - `landmarks.html`：`supabase.js → config.js → client.js → data/landmarks.js → store.js → auth.js → net.js → inbox.js → site.js → atlas.js`
 - `me.html`：`leaflet.js → supabase.js → config.js → client.js → data/landmarks.js → store.js → auth.js → net.js → inbox.js → site.js → me.js`
@@ -1593,9 +1644,11 @@ where nickname ilike 'qa\_%' or nickname = 'footprint.tester1' or message like '
 - 数据表：沿用 `footprints / comments / likes / favorites / follows`，新增 `profiles / messages`，`follows` 结构不变。
 - 新增 localStorage key（仅这 3 个，其他沿用）：`wf_cache_v1`（云读缓存）、`wf_messages_v1`（本地模式消息）、`wf_unread_v1`（未读计数缓存）；`wf_confirm_cooldown`（确认邮件冷却时间戳，现仅在重开邮件确认后生效）。
 - **邮件与账号现状（2026-12-21）**：Supabase 已关闭 Confirm email → **注册即登录、不发确认信**；「忘记密码？」只显示说明、**不调用发信接口**（「换邮箱重新注册，演示账号密码见 README」）；演示账号 `footprint.ayou / footprint.kevin / footprint.zhouzhou @gmail.com`，密码统一 `wfDemo#2026`；自动化工作流见 `docs/自动化工作流说明.md`。
+- **v2.3 现状（2026-12-21 晚）**：① 首页「此刻世界」接 Supabase Realtime（`public.footprints` 已在 `supabase_realtime` 发布；INSERT 261ms / DELETE 772ms 到达页面，console 0 错误），断线 / 超时 / 本地演示静默降级为 30s 轮询，新条目带「新」高亮 + `#tickerLive` 播报 + 点击开详情；② 「今日一景 · 世界日历」`js/daily.js`（每日一景确定性、去这里打卡、本周最热 TOP3）；③ 「同路人 · 足迹重合度」`js/match.js`（Jaccard 相似度，护照页 / 关注页展示重合度与共同地标）；④ QA P3-1/2/3 已修 + 统一 `safeVideoUrl`（放行本页 `blob:`）；⑤ 验收口径：语法 **21/21**、本地 E2E **87/87**、控制台错误 0、打包 **100 文件**（约 4.96MB）；云端 E2E 仍为 v2 阶段数据（79 项 / 77 PASS / 0 FAIL / 2 SKIP + 补充 23/23）。
 - 不做清单（写进未来规划）：AI 接入、群聊、图片/语音消息、消息撤回、拉黑举报、唯一昵称、好友申请、Realtime 之外的推送通知、自定义 SMTP 邮件确认与找回密码。
 - 变更记录：
   - `v2.0 · 2026-12-19 · 拾光 · 首版：定位升级、A 基础加固（现状→改法→验收）、B 护照衔接、C 好友私信 + SQL、D 创意 5 项 + AI 不建议、总排期、总验收、答辩脚本、schema-v2.sql 全文`。
-  - `v2.2 · 2026-12-21 · 拾光 · 文档同步：邮件策略调整（Confirm email 关闭、忘记密码停发信、删除 wfqa*）；演示账号与数据落库（wfDemo#2026）；自动化工作流上线；校验结果 云端 77 PASS/0 FAIL/2 SKIP + 补充 23/23、本地 55/55、zip 约 4.9MB/95 文件 + 桌面副本`。
+  - `v2.2 · 2026-12-21 · 拾光 · 文档同步：邮件策略调整（Confirm email 关闭、忘记密码停发信、删除 wfqa*）；演示账号与数据落库（wfDemo#2026）；自动化工作流上线；校验结果 云端 77 PASS/0 FAIL/2 SKIP（v2 阶段）+ 补充 23/23、本地 87/87、语法 21/21、zip 约 4.96MB/100 文件 + 桌面副本`。
+  - `v2.3 · 2026-12-21 · 拾光 · 文档对齐：新增「变更记录（v2.3 · 世界在发生）」；D2 此刻世界 Realtime + 降级口径；新增 D2+ 今日一景 / 同路人；补 schema-v2.3-realtime.sql；数字统一 21/21、87/87、100 文件`。
 
 — 文档结束 —

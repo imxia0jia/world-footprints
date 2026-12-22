@@ -55,7 +55,7 @@
 - **v2.3**：世界在发生——此刻世界接 Supabase Realtime（`schema-v2.3-realtime.sql`）、今日一景、同路人足迹重合度、P3 修正
 - **v2.4**：私信秒达——`subscribeMessages` 接 Realtime（实测 354ms 上屏），3s 轮询保留兜底
 - **v2.5**：实时收官——`subscribeTable` / `subscribeMessages` 增 `onUpdate`、新增 `subscribePresence`（channel `wf:online`）；**已读秒回**（对方已读→发送方气泡「送达」秒变「已读」，约 1s）；首页 `#nowOnline`「**N 位旅人在线**」（真机 2 人、关页 3 秒内回落；本地/断线 hidden）
-- **v2.6**：**地标扩容 12→24**（`data/landmarks.js` 追加 12 条、12 张新封面 1400×1050 来源 `docs/图片来源-v2.6.md`、全站硬编码 12→动态 `LANDMARKS.length`/静态回退 24；图鉴 24 卡、地图 24 点、护照 24 枚章 6×4、`passport.html`「PAGE 01 · 24 STAMPS」「COMPLETE 24/24」、海报 6×4）；**世界攻略 + 行程拼盘**（`guides.html` / `css/guides.css` / `js/guides.js`（`window.WFGuides`）/ `data/guides.js` 24 key；24 卡 + 大洲 chips + 搜索 + 详情弹层 + 2/3/5/7 天确定性装箱 + 空态 + 首屏提示；全站 rail 加「攻略」，index 今日一景旁/图鉴/app.js 详情弹窗均有入口）；称号档位按 24 枚体系重标定（0 初来乍到 / 1–3 刚刚启程 / 4–8 跨洲旅人 / 9–14 远行者 / 15–20 环球候补 / 21–24 环球集章家）；收尾已修 guides 窄屏筛选条溢出、海报大洲行 fitText + 底部两行上移、`guides.html` `<noscript>`、集满 COMPLETE 钢印不压格、to-top 避让发布 FAB、搜索框 focus-visible 金色描边、6 张弹层封面取景上移、360 顶栏微调；验收 语法 23/23、本地 E2E 119/119（§11 v2.5、§12 v2.6；新增 390 视口横向溢出 + 12.6b 称号档位断言）、console error 0；`pack.mjs` → zip 8.14MB / 120 文件，桌面副本 120 文件；`docs/回归报告-v2.6-找茬.md`（通过，P1/P2 已关闭）、`docs/视觉走查-v2.6-青墨.md`（首轮走查；360 顶栏补记一行）已生成
+- **v2.6**：**地标扩容 12→24**（`data/landmarks.js` 追加 12 条、12 张新封面 1400×1050 来源 `docs/图片来源-v2.6.md`、全站硬编码 12→动态 `LANDMARKS.length`/静态回退 24；图鉴 24 卡、地图 24 点、护照 24 枚章 6×4、`passport.html`「PAGE 01 · 24 STAMPS」「COMPLETE 24/24」、海报 6×4）；**世界攻略 + 行程拼盘**（`guides.html` / `css/guides.css` / `js/guides.js`（`window.WFGuides`）/ `data/guides.js` 24 key；24 卡 + 大洲 chips + 搜索 + 详情弹层 + 2/3/5/7 天确定性装箱 + 空态 + 首屏提示；全站 rail 加「攻略」，index 今日一景旁/图鉴/app.js 详情弹窗均有入口）；称号档位按 24 枚体系重标定（0 初来乍到 / 1–3 刚刚启程 / 4–8 跨洲旅人 / 9–14 远行者 / 15–20 环球候补 / 21–24 环球集章家）；收尾已修 guides 窄屏筛选条溢出、海报大洲行 fitText + 底部两行上移、`guides.html` `<noscript>`、集满 COMPLETE 钢印不压格、to-top 避让发布 FAB、搜索框 focus-visible 金色描边、6 张弹层封面取景上移、360 顶栏微调；验收 语法 23/23、本地 E2E 119/119（§11 v2.5、§12 v2.6；新增 390 视口横向溢出 + 12.6b 称号档位断言）、console error 0；`pack.mjs` → zip 8.14MB / 120 文件，桌面副本 120 文件；`docs/回归报告-v2.6-找茬.md`（通过，P1/P2 已关闭）、`docs/视觉走查-v2.6-青墨.md`（含 360 顶栏补修记录）已生成
 
 ### Supabase 接入顺序（重要）
 
@@ -126,7 +126,7 @@ node e2e-v2-local.js
 | `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹`（当前 zip **8.14MB / 120 文件**，桌面副本 120 文件） | ≈8 秒 |
 | `node scripts/healthcheck.mjs` | **云端巡检**：Supabase 可达、5 张公开表行数、4 条演示足迹齐全、演示照片 HTTP 200、messages/profiles 匿名不可读（RLS 生效）、Confirm email 已关闭（`mailer_autoconfirm=true`）；正常 exit 0 / 异常 exit 1。加 `--quiet` 只输出一行结论 | ≈10 秒 |
 
-> 当前实测：`verify` 语法 **23/23**、本地 E2E **119/119**（新增 390 视口横向溢出 + 12.6b 称号档位断言）、console error 0；`pack --sync-desktop` → zip **8.14MB / 120 文件**、桌面副本 120 文件；`docs/回归报告-v2.6-找茬.md`（结论：通过，P1/P2 已关闭）、`docs/视觉走查-v2.6-青墨.md`（首轮走查记录；360 顶栏补记一行）已生成，`docs/图片来源-v2.6.md` 已纳入 docs。
+> 当前实测：`verify` 语法 **23/23**、本地 E2E **119/119**（新增 390 视口横向溢出 + 12.6b 称号档位断言）、console error 0；`pack --sync-desktop` → zip **8.14MB / 120 文件**、桌面副本 120 文件；`docs/回归报告-v2.6-找茬.md`（结论：通过，P1/P2 已关闭）、`docs/视觉走查-v2.6-青墨.md`（含 360 顶栏补修记录）已生成，`docs/图片来源-v2.6.md` 已纳入 docs。
 > 定时巡检：可用豆包「定时任务」每天固定时间跑一条：`cd 项目目录 && node scripts/healthcheck.mjs --quiet`，失败时让它把异常项发出来。
 > 前置：本机有 Node 20+；`.qa/node_modules`（playwright-core）与 Edge 浏览器（仅 E2E 需要）；云端巡检需要能访问 supabase.co。
 > 发布自动化（工作流第 ③ 层）：把项目推到 GitHub 仓库并在 Vercel/Netlify 绑定该仓库后，`git push` 即自动部署上线（需账号授权一次，尚未配置）。

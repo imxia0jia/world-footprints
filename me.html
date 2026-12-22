@@ -120,6 +120,11 @@
           没填昵称的留影会统一记在「匿名旅人」名下，也可以查这个名字。
         </p>
 
+        <!-- v2.7 年鉴入口（护照入口旁）：个人足迹页首屏直达 2026 旅人年鉴 -->
+        <p class="nick-hint" id="meReportHint">
+          <a class="btn btn-ghost btn-sm" href="report.html" id="meReportLink">翻开我的 2026 年鉴 →</a>
+        </p>
+
         <div class="nick-quick" id="nickQuick" hidden>
           <p class="nick-quick-label" id="nickQuickLabel"></p>
           <div class="nick-quick-list" id="nickQuickList"></div>
@@ -154,6 +159,8 @@
             </div>
             <button class="btn btn-primary btn-sm profile-follow" type="button" id="profileFollow" hidden>+ 关注</button>
             <a class="btn btn-ghost btn-sm profile-follows" id="profileFollows" href="follows.html" hidden>关注列表</a>
+            <!-- v2.7 年鉴入口（v2.6 护照摘要卡下方紧邻）：自己 → report.html；看别人 → report.html?nick= -->
+            <a class="btn btn-ghost btn-sm" id="meReportProfileLink" href="report.html">翻开 2026 年鉴 →</a>
             <a class="btn btn-ghost btn-sm profile-back" href="wall.html">回到足迹墙</a>
           </div>
 

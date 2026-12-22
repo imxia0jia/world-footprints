@@ -293,6 +293,13 @@
       backMine.hidden = !(state.me && !self);
       backMine.href = state.me ? "passport.html?nick=" + encodeURIComponent(state.me.nickname) : "passport.html";
     }
+    /* v2.7 年鉴入口：自己的护照 → report.html；看别人 → report.html?nick=<昵称> */
+    var reportBtn = $("#ppReportBtn");
+    if (reportBtn) {
+      reportBtn.hidden = false;
+      reportBtn.href = self ? "report.html" : "report.html?nick=" + encodeURIComponent(state.nick);
+      reportBtn.textContent = (self ? "我的" : "TA 的") + " 2026 年鉴 →";
+    }
     if (msgBtn) {
       var uid = uidOfNick(state.nick);
       /* 仅「已登录 + 不是自己 + 互关好友」才露出私信入口（PRD v2 §4.2.4 / 找茬 P1-5 / 老秦 P1-08） */

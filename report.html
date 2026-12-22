@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="2026 旅人年鉴：把这一年的足迹、大洲、月份、年度高光、同路人、下一站和年度关键词，翻成一本只属于你的年度小书。" />
+  <meta name="theme-color" content="#070c14" />
+  <title>2026 旅人年鉴 · 世界留言簿 · 世界足迹</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c14' stroke='%23e3b56a' stroke-width='2'/%3E%3Cpath d='M32 18c-6 0-10 4.6-10 10.4 0 7.4 10 17.6 10 17.6s10-10.2 10-17.6C42 22.6 38 18 32 18z' fill='%23e3b56a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/shell.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/v2.css" />
+  <link rel="stylesheet" href="css/report.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============ 左侧竖排导航（与其它页一致，不新增主导航项；年鉴归属「我的」，沿用 me 高亮） ============ -->
+  <aside class="rail" id="siteRail" aria-label="站点导航">
+    <a class="rail-logo" href="index.html" aria-label="世界足迹 首页"><span>足</span></a>
+
+    <nav class="rail-nav">
+      <a class="rail-item" href="index.html" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round"/></svg>
+        <span>首页</span>
+      </a>
+      <a class="rail-item" href="index.html#explore" data-nav="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z" stroke-linejoin="round"/></svg>
+        <span>地图</span>
+      </a>
+      <a class="rail-item" href="wall.html" data-nav="wall">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 14.6l4.2-3.6 3.4 2.9 3-2.5 6.4 5.1" stroke-linejoin="round"/><circle cx="8.6" cy="9.2" r="1.2"/></svg>
+        <span>足迹墙</span>
+      </a>
+      <a class="rail-item" href="landmarks.html" data-nav="atlas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4.8h9.2A2.6 2.6 0 0 1 16.8 7.4v12.2H7.6A2.6 2.6 0 0 1 5 17z" stroke-linejoin="round"/><path d="M5 17a2.6 2.6 0 0 1 2.6-2.6h9.2"/></svg>
+        <span>图鉴</span>
+      </a>
+      <a class="rail-item" href="guides.html" data-nav="guides">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 20V4" stroke-linecap="round"/><path d="M6 5.5h9.4l1.8 2.4-1.8 2.4H6" stroke-linejoin="round"/><path d="M6 12.6h6.2l1.4 2-1.4 2H6" stroke-linejoin="round"/></svg>
+        <span>攻略</span>
+      </a>
+      <a class="rail-item" href="passport.html" data-nav="passport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9.2 3.5v17"/><circle cx="14.2" cy="9" r="2.1"/><path d="M12.2 14.2h4" stroke-linecap="round"/></svg>
+        <span>护照</span>
+      </a>
+      <a class="rail-item" href="messages.html" data-nav="messages" aria-label="消息">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6.2A2.2 2.2 0 0 1 6.2 4h7.6A2.2 2.2 0 0 1 16 6.2v4.6A2.2 2.2 0 0 1 13.8 13H9.4l-3.6 2.8V13H6.2A2.2 2.2 0 0 1 4 10.8z" stroke-linejoin="round"/><path d="M16 9.4h1.8A2.2 2.2 0 0 1 20 11.6v4.2a2.2 2.2 0 0 1-2.2 2.2h-.8v2.2L13.6 18h-2.9a2.2 2.2 0 0 1-2.1-1.6" stroke-linejoin="round"/></svg>
+        <span>消息</span>
+        <span class="rail-badge" data-unread-badge hidden></span>
+      </a>
+      <a class="rail-item is-active" href="me.html" data-nav="me" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4" stroke-linecap="round"/></svg>
+        <span>我的</span>
+      </a>
+    </nav>
+
+    <a class="rail-publish" href="index.html#checkin" aria-label="发布足迹">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+    </a>
+
+    <div class="rail-foot">
+      <a class="rail-item" href="about.html" data-nav="about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.6" stroke-linecap="round"/><circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"/></svg>
+        <span>关于</span>
+      </a>
+      <button class="rail-me" type="button" id="railMe" aria-label="登录">
+        <span class="rail-avatar">登</span>
+        <span>登录</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="世界足迹 首页">
+        <span class="brand-stamp">足迹</span>
+        <span class="brand-text">
+          <strong>世界足迹</strong>
+          <small>WORLD FOOTPRINTS</small>
+        </span>
+      </a>
+
+      <form class="top-search" id="topSearch" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="m16.4 16.4 4 4" stroke-linecap="round"/></svg>
+        <input id="topSearchInput" type="search" placeholder="搜地点、昵称或那句话" aria-label="全站搜索" />
+        <kbd>Enter</kbd>
+      </form>
+
+      <div class="top-actions">
+        <a class="btn btn-primary btn-sm top-publish" href="index.html#checkin">发布足迹</a>
+        <div class="user-chip" id="userChip"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="net-banner" id="netBanner" role="status" hidden>
+    <span class="net-banner-dot" aria-hidden="true"></span>
+    <span id="netBannerText">网络开小差了，正在重试…</span>
+    <button class="net-banner-retry" type="button" id="netBannerRetry">立即重试</button>
+  </div>
+
+  <main class="rp-main" id="rpMain">
+    <div class="cache-bar" id="rpCacheBar" role="status" hidden>
+      <span id="rpCacheText">当前显示的是缓存数据，可能不是最新。</span>
+      <button class="cache-retry" type="button" id="rpCacheRetry">刷新试试</button>
+    </div>
+
+    <!-- ============ 加载骨架 ============ -->
+    <div class="rp-loading container" id="rpLoading" aria-hidden="true" hidden>
+      <div class="sk sk-title rp-sk-title"></div>
+      <div class="rp-sk-stats">
+        <div class="sk sk-card rp-sk-card"></div>
+        <div class="sk sk-card rp-sk-card"></div>
+        <div class="sk sk-card rp-sk-card"></div>
+        <div class="sk sk-card rp-sk-card"></div>
+      </div>
+      <div class="sk sk-line rp-sk-line"></div>
+      <div class="sk sk-line rp-sk-line rp-sk-line--short"></div>
+    </div>
+
+    <!-- ============ 门页（未登录且未指定 ?nick=） ============ -->
+    <section class="rp-gate" id="rpGate" aria-labelledby="rpGateTitle" hidden>
+      <div class="rp-gate-glow" aria-hidden="true"></div>
+      <div class="container rp-gate-inner">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>WORLD FOOTPRINTS · ANNUAL REPORT</p>
+        <h1 id="rpGateTitle">登录后翻开你的 <span class="rp-gold" id="rpGateYear">2026</span> 旅人年鉴</h1>
+        <p class="rp-gate-desc">把这一年的盖章、大洲、月份、高光与同路人，翻成一本只属于你的年度小书。登录之后，随时能回来重翻。</p>
+        <div class="rp-gate-actions">
+          <button class="btn btn-primary" type="button" id="rpGateLogin">登录 / 注册</button>
+        </div>
+        <p class="rp-gate-demo">
+          <a class="btn btn-ghost btn-sm" id="rpGateDemo" href="report.html?nick=%E9%98%BF%E6%9F%9A">先看看 阿柚 的 2026 年鉴 →</a>
+        </p>
+        <div class="rp-gate-art" aria-hidden="true">
+          <span class="rp-gate-art-year">2026</span>
+          <span class="rp-gate-art-line"></span>
+          <span class="rp-gate-art-cap">旅人年鉴 · TRAVELER&apos;S YEARBOOK</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 查无此人 ============ -->
+    <section class="rp-missing" id="rpMissing" aria-labelledby="rpMissingTitle" hidden>
+      <div class="container rp-missing-inner">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>ANNUAL REPORT · 404</p>
+        <h1 id="rpMissingTitle">没找到这位旅人的年鉴</h1>
+        <p class="rp-missing-desc" id="rpMissingDesc">「<b id="rpMissingNick"></b>」还没有在 2026 留下足迹，或者昵称拼写不太一样。换个昵称，或者翻开你自己的那一本。</p>
+        <div class="rp-missing-actions">
+          <a class="btn btn-primary" id="rpMissingMine" href="report.html" hidden>翻开我的年鉴</a>
+          <button class="btn btn-primary" type="button" id="rpMissingLogin" hidden>登录后翻开我的年鉴</button>
+          <a class="btn btn-ghost" href="index.html">回首页看看</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 错误 ============ -->
+    <div class="container rp-error-wrap" id="rpErrorWrap" hidden>
+      <div class="state-box state-box--error" role="alert">
+        <div class="state-box-ico" aria-hidden="true">!</div>
+        <h3>年鉴暂时翻不开</h3>
+        <p>读取足迹时出了点问题，可能是网络开小差了。稍后再试一次。</p>
+        <button class="btn btn-primary" type="button" id="rpRetry">重新读取</button>
+      </div>
+    </div>
+
+    <!-- ============ 年鉴正文 ============ -->
+    <section class="rp-view" id="rpView" aria-labelledby="rpHeroTitle" hidden>
+      <nav class="rp-dots" id="rpDots" aria-label="年鉴章节导航">
+        <a class="rp-dot" href="#secStats" data-dot="secStats"><span class="rp-dot-tip">01 数字</span></a>
+        <a class="rp-dot" href="#secContinents" data-dot="secContinents"><span class="rp-dot-tip">02 大洲</span></a>
+        <a class="rp-dot" href="#secMonths" data-dot="secMonths"><span class="rp-dot-tip">03 月份</span></a>
+        <a class="rp-dot" href="#secHighlight" data-dot="secHighlight"><span class="rp-dot-tip">04 高光</span></a>
+        <a class="rp-dot" href="#secMates" data-dot="secMates"><span class="rp-dot-tip">05 同路人</span></a>
+        <a class="rp-dot" href="#secNext" data-dot="secNext"><span class="rp-dot-tip">06 下一站</span></a>
+        <a class="rp-dot" href="#secKeyword" data-dot="secKeyword"><span class="rp-dot-tip">07 关键词</span></a>
+      </nav>
+
+      <div class="container">
+        <!-- 封面 -->
+        <header class="rp-hero" id="rpHero">
+          <div class="rp-hero-glow" aria-hidden="true"></div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span>WORLD FOOTPRINTS · ANNUAL REPORT</p>
+          <h1 class="rp-hero-title" id="rpHeroTitle">
+            <span class="rp-hero-year" id="rpYear">2026</span>
+            <span class="rp-hero-cn">旅人年鉴</span>
+          </h1>
+          <p class="rp-hero-who">
+            <span class="rp-avatar" id="rpAvatar" aria-hidden="true">旅</span>
+            <b class="rp-hero-nick" id="rpNick">世界旅人</b>
+            <span class="rp-badge" id="rpTitleBadge" hidden></span>
+          </p>
+          <p class="rp-hero-lead" id="rpHeroLead"></p>
+          <p class="rp-other-bar" id="rpOtherBar" hidden>
+            <span id="rpOtherText"></span>
+            <a class="btn btn-ghost btn-sm" id="rpBackMine" href="report.html">回到我的年鉴 →</a>
+          </p>
+          <p class="rp-scroll-hint" aria-hidden="true">向下翻开<span class="rp-scroll-arrow">↓</span></p>
+        </header>
+
+        <!-- 第一章 · 数字 -->
+        <section class="rp-chapter" id="secStats" data-chapter="stats" aria-labelledby="secStatsTitle">
+          <header class="rp-ch-head">
+            <p class="section-index">CHAPTER 01 · 数字</p>
+            <h2 id="secStatsTitle">这一年的数字</h2>
+          </header>
+          <div class="rp-stats">
+            <article class="rp-stat rp-stat--main">
+              <p class="rp-stat-label">盖章</p>
+              <p class="rp-stat-num"><b id="rpStatStamps">0 / 24</b></p>
+              <p class="rp-stat-sub">枚地标印章</p>
+            </article>
+            <article class="rp-stat">
+              <p class="rp-stat-label">足迹</p>
+              <p class="rp-stat-num"><b id="rpStatFoot">0</b><i>条</i></p>
+              <p class="rp-stat-sub">留在世界上的坐标</p>
+            </article>
+            <article class="rp-stat">
+              <p class="rp-stat-label">点亮</p>
+              <p class="rp-stat-num"><b id="rpStatConts">0 / 6</b></p>
+              <p class="rp-stat-sub">个大洲</p>
+            </article>
+            <article class="rp-stat">
+              <p class="rp-stat-label">自由地点</p>
+              <p class="rp-stat-num"><b id="rpStatCustom">0</b><i>处</i></p>
+              <p class="rp-stat-sub">只属于你的坐标</p>
+            </article>
+          </div>
+          <p class="rp-minis">
+            <span class="rp-mini">这一年收获 <b id="rpLikesGot">0</b> 个赞</span>
+            <span class="rp-mini">收到 <b id="rpCommentsGot">0</b> 条回话</span>
+          </p>
+        </section>
+
+        <!-- 第二章 · 大洲 -->
+        <section class="rp-chapter" id="secContinents" data-chapter="continents" aria-labelledby="secContinentsTitle">
+          <header class="rp-ch-head">
+            <p class="section-index">CHAPTER 02 · 大洲</p>
+            <h2 id="secContinentsTitle">你的足迹，落在哪些大洲</h2>
+          </header>
+          <ul class="rp-conts" id="rpConts" aria-label="六大洲点亮情况"></ul>
+          <p class="rp-lead" id="rpContLead"></p>
+        </section>
+
+        <!-- 第三章 · 月份 -->
+        <section class="rp-chapter" id="secMonths" data-chapter="months" aria-labelledby="secMonthsTitle">
+          <header class="rp-ch-head">
+            <p class="section-index">CHAPTER 03 · 月份</p>
+            <h2 id="secMonthsTitle">十二个月里，哪个月在发光</h2>
+          </header>
+          <ol class="rp-months" id="rpMonths" aria-label="2026 年 12 个月足迹分布"></ol>
+          <p class="rp-lead" id="rpMonthLead"></p>
+        </section>
+
+        <!-- 第四章 · 高光 -->
+        <section class="rp-chapter" id="secHighlight" data-chapter="highlight" aria-labelledby="secHighlightTitle">
+          <header class="rp-ch-head">
+            <p class="section-index">CHAPTER 04 · 高光</p>
+            <h2 id="secHighlightTitle">年度高光</h2>
+          </header>
+          <article class="rp-hl" id="rpHlCard" hidden>
+            <div class="rp-hl-cover" id="rpHlCoverWrap">
+              <img id="rpHlCover" alt="" loading="lazy" hidden />
+              <span class="rp-hl-cover-fallback" id="rpHlFallback" aria-hidden="true">足迹</span>
+            </div>
+            <div class="rp-hl-body">
+              <p class="rp-hl-quote" id="rpHlMessage"></p>
+              <p class="rp-hl-meta">
+                <b id="rpHlPlace"></b>
+                <span class="rp-hl-dot" aria-hidden="true">·</span>
+                <time id="rpHlDate"></time>
+              </p>
+              <p class="rp-hl-sub">
+                <span>收获 <b id="rpHlLikes">0</b> 个赞</span>
+                <span>收到 <b id="rpHlComments">0</b> 条回话</span>
+              </p>
+              <a class="btn btn-primary btn-sm" id="rpHlLink" href="wall.html">去看看 →</a>
+            </div>
+          </article>
+          <div class="rp-empty" id="rpHlEmpty" hidden>
+            <p class="rp-empty-ico" aria-hidden="true">✦</p>
+            <p class="rp-empty-title">你的第一条高光，还没出现</p>
+            <p class="rp-empty-desc">去盖下这年的第一枚章，高光会在这里等你。</p>
+            <a class="btn btn-primary btn-sm" href="index.html?lm=great-wall#checkin">去打卡 →</a>
+          </div>
+        </section>
+
+        <!-- 第五章 · 同路人 -->
+        <section class="rp-chapter" id="secMates" data-chapter="mates" aria-labelledby="secMatesTitle">
+          <header class="rp-ch-head">
+            <p class="section-index">CHAPTER 05 · 同路人</p>
+            <h2 id="secMatesTitle">和你走过同一段路的人</h2>
+          </header>
+          <ul class="rp-mates" id="rpMates" aria-label="足迹重合度最高的同路人"></ul>
+          <div class="rp-empty" id="rpMatesEmpty" hidden>
+            <p class="rp-empty-ico" aria-hidden="true">◌</p>
+            <p class="rp-empty-title">你的足迹还很独特，暂时没有重合的同路人</p>
+            <p class="rp-empty-desc">去图鉴多盖几枚章，同路人会慢慢出现。</p>
+            <a class="btn btn-ghost btn-sm" href="landmarks.html">去图鉴盖章 →</a>
+          </div>
+        </section>
+
+        <!-- 第六章 · 下一站 -->
+        <section class="rp-chapter" id="secNext" data-chapter="next" aria-labelledby="secNextTitle">
+          <header class="rp-ch-head">
+            <p class="section-index">CHAPTER 06 · 下一站</p>
+            <h2 id="secNextTitle">下一站，去哪儿</h2>
+          </header>
+          <ul class="rp-next" id="rpNext" aria-label="下一站推荐"></ul>
+          <div class="rp-empty" id="rpNextDone" hidden>
+            <p class="rp-empty-ico" aria-hidden="true">✺</p>
+            <p class="rp-empty-title">24 枚印章已全部集齐</p>
+            <p class="rp-empty-desc">地图上已经没有没盖的章了——回头翻翻图鉴，或者去帮别人指路吧。</p>
+            <a class="btn btn-ghost btn-sm" href="landmarks.html">回图鉴看看 →</a>
+          </div>
+        </section>
+
+        <!-- 结尾 · 年度关键词 -->
+        <section class="rp-chapter rp-finale" id="secKeyword" data-chapter="keyword" aria-labelledby="secKeywordTitle">
+          <header class="rp-ch-head">
+            <p class="section-index">FINALE · 年度关键词</p>
+            <h2 id="secKeywordTitle">如果用一个词，记住你的 2026</h2>
+          </header>
+          <p class="rp-keyword" id="rpKeyword">待启程的人</p>
+          <p class="rp-mood-row" id="rpMoodRow" hidden>年度心情：<b id="rpMood"></b></p>
+          <div class="rp-finale-actions">
+            <button class="btn btn-primary" type="button" id="rpPosterBtn">生成我的年鉴海报</button>
+            <button class="btn btn-ghost" type="button" id="rpCopyLink">复制年鉴链接</button>
+            <a class="btn btn-ghost" id="rpEmptyCta" href="index.html?lm=great-wall#checkin" hidden>去盖下第一枚章 →</a>
+          </div>
+          <p class="rp-finale-note">这本年鉴只从你的足迹里生长出来，数据改了，翻开的每一页也会跟着变。</p>
+        </section>
+
+        <p class="rp-foot-mark" aria-hidden="true">— 2026 · 旅人年鉴 · 合上 —</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 海报弹层 ============ -->
+  <div class="rp-poster-modal" id="rpPosterModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="rpPosterTitle">
+    <div class="rp-poster-backdrop" data-rp-close></div>
+    <div class="rp-poster-panel" id="rpPosterPanel" role="document">
+      <button class="rp-poster-close" type="button" id="rpPosterClose" data-rp-close aria-label="关闭海报（Esc）">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+      </button>
+      <h2 class="rp-poster-title" id="rpPosterTitle">2026 旅人年鉴 · 海报</h2>
+      <div class="rp-poster-stage">
+        <canvas id="rpPosterCanvas" width="750" height="1334" role="img" aria-label="2026 旅人年鉴海报预览"></canvas>
+      </div>
+      <div class="rp-poster-actions">
+        <a class="btn btn-primary btn-sm" id="rpPosterDl" href="#" download="2026旅人年鉴.png">下载 PNG</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="rpPosterCopy">复制年鉴链接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-stamp">足迹</span>
+        <div>
+          <strong>世界足迹 · World Footprints</strong>
+          <p>把走过的路，留在地图上。</p>
+          <p class="footer-tagline">一本会生长的世界留言簿 · The World Guestbook</p>
+          <nav class="footer-nav">
+            <a href="index.html">首页</a>
+            <a href="index.html#explore">地图探索</a>
+            <a href="landmarks.html">地标图鉴</a>
+            <a href="guides.html">世界攻略</a>
+            <a href="wall.html">足迹墙</a>
+            <a href="me.html">我的足迹</a>
+            <a href="passport.html">世界护照</a>
+            <a href="report.html">2026 年鉴</a>
+            <a href="messages.html">旅人私信</a>
+            <a href="about.html">关于</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <p>技术栈：HTML5 · CSS3 · JavaScript · Leaflet · Supabase</p>
+        <p class="footer-mode">数据模式：<span id="modeBadge" class="mode-badge">检测中…</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  </button>
+
+  <div class="sr-only" id="rpLive" aria-live="polite"></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="assets/vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/client.js"></script>
+  <script src="data/landmarks.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/inbox.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/match.js"></script>
+  <script src="js/stamp.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

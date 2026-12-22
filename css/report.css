@@ -1,0 +1,1574 @@
+/* ============================================================
+   2026 旅人年鉴 · report.css
+   ------------------------------------------------------------
+   把一年的足迹翻成一本会发光的小书：
+   封面大年份 → 数字 → 大洲 → 月份 → 高光 → 同路人 → 下一站 → 关键词。
+   依赖 css/style.css / shell.css / auth.css / v2.css 的设计变量与外壳。
+   所有选择器统一 rp- 前缀；本页专属 CSS 全部收在这里。
+   ============================================================ */
+
+:root {
+  --rp-gold-soft: rgba(227, 181, 106, 0.1);
+  --rp-gold-line: rgba(227, 181, 106, 0.3);
+  --rp-card: rgba(255, 255, 255, 0.026);
+  --rp-card-hover: rgba(255, 255, 255, 0.046);
+  --rp-paper: #f5f0e6;
+  --rp-ink: #2a241b;
+}
+
+.rp-main {
+  position: relative;
+  min-height: 70vh;
+  padding-bottom: 40px;
+}
+
+/* ============================================================
+   一、门页（沿用 passport 门页版式；未登录且未指定 ?nick=）
+   ============================================================ */
+.rp-gate {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--hd-h) + 58px) 0 104px;
+}
+
+.rp-gate-glow {
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 130%;
+  background:
+    radial-gradient(44% 58% at 22% 16%, rgba(227, 181, 106, 0.14), transparent 70%),
+    radial-gradient(38% 52% at 82% 4%, rgba(90, 210, 196, 0.09), transparent 72%);
+  pointer-events: none;
+}
+
+.rp-gate-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 880px;
+  text-align: center;
+}
+
+.rp-gate h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 3.15rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  margin: 14px 0 0;
+  text-wrap: balance;
+}
+
+.rp-gold {
+  color: var(--gold);
+  font-family: var(--font-serif);
+  padding: 0 0.08em;
+  text-shadow: 0 0 34px rgba(227, 181, 106, 0.32);
+}
+
+.rp-gate-desc {
+  max-width: 520px;
+  margin: 18px auto 0;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.9;
+}
+
+.rp-gate-actions {
+  margin-top: 30px;
+}
+
+.rp-gate-actions .btn {
+  min-width: 190px;
+  height: 52px;
+}
+
+.rp-gate-demo {
+  margin: 14px 0 0;
+  font-size: 0.82rem;
+}
+
+.rp-gate-art {
+  margin-top: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.rp-gate-art-year {
+  font-family: var(--font-serif);
+  font-size: clamp(3.2rem, 9vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: rgba(227, 181, 106, 0.92);
+  text-shadow: 0 8px 48px rgba(227, 181, 106, 0.25);
+}
+
+.rp-gate-art-line {
+  width: 140px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(227, 181, 106, 0.7), transparent);
+}
+
+.rp-gate-art-cap {
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+}
+
+/* ============================================================
+   二、查无此人 / 错误 / 加载
+   ============================================================ */
+.rp-missing {
+  padding: calc(var(--hd-h) + 72px) 0 110px;
+}
+
+.rp-missing-inner {
+  max-width: 660px;
+  text-align: center;
+}
+
+.rp-missing h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  letter-spacing: 0.04em;
+  margin: 14px 0 0;
+}
+
+.rp-missing-desc {
+  margin: 18px auto 0;
+  max-width: 520px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+
+.rp-missing-desc b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.rp-missing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.rp-error-wrap {
+  padding: calc(var(--hd-h) + 70px) 24px 100px;
+}
+
+.rp-error-wrap .state-box {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.rp-loading {
+  padding: calc(var(--hd-h) + 64px) 24px 90px;
+}
+
+.rp-sk-title {
+  width: 46%;
+  height: 58px;
+  margin-top: 18px;
+  border-radius: 16px;
+}
+
+.rp-sk-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.rp-sk-card {
+  height: 138px;
+  border-radius: 18px;
+}
+
+.rp-sk-line {
+  width: 74%;
+  height: 14px;
+  margin-top: 28px;
+  border-radius: 999px;
+}
+
+.rp-sk-line--short {
+  width: 46%;
+  margin-top: 12px;
+}
+
+/* ============================================================
+   三、年鉴正文 · 封面 Hero
+   ============================================================ */
+.rp-view {
+  position: relative;
+  padding-top: calc(var(--hd-h) + 44px);
+}
+
+.rp-hero {
+  position: relative;
+  padding: 26px 0 52px;
+  overflow: hidden;
+}
+
+.rp-hero-glow {
+  position: absolute;
+  inset: -30% -10% auto -10%;
+  height: 130%;
+  background:
+    radial-gradient(46% 60% at 18% 10%, rgba(227, 181, 106, 0.16), transparent 70%),
+    radial-gradient(36% 52% at 86% 0%, rgba(90, 210, 196, 0.09), transparent 72%);
+  pointer-events: none;
+}
+
+.rp-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rp-hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 26px;
+  margin: 14px 0 0;
+  font-weight: 500;
+}
+
+.rp-hero-year {
+  font-family: var(--font-serif);
+  font-size: clamp(4.4rem, 13vw, 10rem);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  text-shadow: 0 10px 60px rgba(227, 181, 106, 0.28);
+}
+
+.rp-hero-cn {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.4vw, 2.7rem);
+  letter-spacing: 0.2em;
+  color: var(--ink);
+}
+
+.rp-hero-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 26px 0 0;
+}
+
+.rp-avatar {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--rp-gold-line);
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.3), rgba(14, 24, 38, 0.9) 72%);
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.16rem;
+}
+
+.rp-hero-nick {
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.rp-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--rp-gold-line);
+  background: var(--rp-gold-soft);
+  color: var(--gold);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.rp-hero-lead {
+  max-width: 640px;
+  margin: 18px 0 0;
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  line-height: 2.05;
+}
+
+.rp-hero-lead b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.rp-other-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 20px 0 0;
+  padding: 8px 10px 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--rp-gold-line);
+  background: rgba(227, 181, 106, 0.07);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.rp-other-bar[hidden] {
+  display: none;
+}
+
+.rp-other-bar b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.rp-other-bar .btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 0.76rem;
+}
+
+.rp-scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 34px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.24em;
+}
+
+.rp-scroll-arrow {
+  display: inline-block;
+  animation: rp-bob 2.4s var(--ease) infinite;
+}
+
+@keyframes rp-bob {
+  0%, 100% { transform: translateY(0); opacity: 0.65; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+
+/* ============================================================
+   四、章节通用
+   ============================================================ */
+.rp-chapter {
+  position: relative;
+  padding: 58px 0 12px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--hd-h) + 18px);
+}
+
+.rp-ch-head {
+  margin-bottom: 26px;
+}
+
+.rp-ch-head h2 {
+  margin: 8px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.9vw, 2.15rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+}
+
+.rp-lead {
+  margin: 24px 0 0;
+  max-width: 780px;
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  line-height: 2;
+}
+
+.rp-lead b {
+  color: var(--gold);
+  font-weight: 600;
+  font-family: var(--font-serif);
+  font-size: 1.1em;
+  padding: 0 0.1em;
+}
+
+/* ---------- 第一章 · 数字 ---------- */
+.rp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rp-stat {
+  position: relative;
+  padding: 22px 22px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(14, 24, 38, 0.66) 58%);
+  transition: transform 0.4s var(--ease), border-color 0.4s, background 0.4s;
+  overflow: hidden;
+}
+
+.rp-stat::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(227, 181, 106, 0.55), transparent);
+  opacity: 0.55;
+}
+
+.rp-stat:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  background: linear-gradient(160deg, rgba(227, 181, 106, 0.09), rgba(14, 24, 38, 0.7) 60%);
+}
+
+.rp-stat--main {
+  border-color: var(--rp-gold-line);
+  background:
+    radial-gradient(120% 130% at 8% 0%, rgba(227, 181, 106, 0.2), transparent 62%),
+    linear-gradient(160deg, rgba(227, 181, 106, 0.08), rgba(14, 24, 38, 0.78) 60%);
+}
+
+.rp-stat-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+}
+
+.rp-stat-num {
+  margin: 12px 0 0;
+  font-family: var(--font-serif);
+  color: var(--ink);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rp-stat-num b {
+  font-weight: 600;
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  letter-spacing: 0.01em;
+}
+
+.rp-stat--main .rp-stat-num b {
+  color: var(--gold);
+  font-size: clamp(2.4rem, 4.2vw, 3.6rem);
+  text-shadow: 0 6px 30px rgba(227, 181, 106, 0.25);
+}
+
+.rp-stat-num i {
+  font-style: normal;
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-family: var(--font-sans);
+}
+
+.rp-stat-sub {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.rp-minis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 20px 0 0;
+}
+
+.rp-mini {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.rp-mini b {
+  margin: 0 3px;
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+/* ---------- 第二章 · 大洲 ---------- */
+.rp-conts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rp-cont {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 10px 16px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.014);
+  text-align: center;
+  transition: border-color 0.4s, background 0.4s, transform 0.4s var(--ease);
+}
+
+.rp-cont-ico {
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  opacity: 0.75;
+}
+
+.rp-cont-name {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.rp-cont-n {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+}
+
+.rp-cont.is-on {
+  border-style: solid;
+  border-color: var(--rp-gold-line);
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(227, 181, 106, 0.18), transparent 66%),
+    rgba(14, 24, 38, 0.72);
+  transform: translateY(-2px);
+}
+
+.rp-cont.is-on .rp-cont-ico {
+  color: var(--gold);
+  opacity: 1;
+}
+
+.rp-cont.is-on .rp-cont-name {
+  color: var(--ink);
+}
+
+.rp-cont.is-on .rp-cont-n {
+  color: var(--gold);
+}
+
+/* ---------- 第三章 · 月份 ---------- */
+.rp-months {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.rp-month {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  /* v2.7 走查：定高（而非 min-height），让 .rp-month-bar 的百分比高度有解析基准 */
+  height: 156px;
+  padding: 12px 4px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.016);
+  transition: border-color 0.4s, background 0.4s, transform 0.4s var(--ease);
+}
+
+.rp-month-bar {
+  /* v2.7 走查：原来 height: var(--rp-h) 的 % 基准是「不定高」的父级 → 退化成 auto，
+     12 根柱全落到 min-height 6px。改按定高父级的 42% 折算（峰值 100% ≈ 54px，只占格子 4 成，给数字/月份留位） */
+  width: 56%;
+  max-width: 34px;
+  height: calc(var(--rp-h, 8%) * 0.42);
+  min-height: 6px;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, rgba(227, 181, 106, 0.55), rgba(227, 181, 106, 0.16));
+  opacity: 0.42;
+}
+
+.rp-month-n {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.rp-month-label {
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.rp-month.is-on {
+  border-color: rgba(227, 181, 106, 0.34);
+  background: rgba(227, 181, 106, 0.06);
+}
+
+.rp-month.is-on .rp-month-bar {
+  opacity: 1;
+}
+
+.rp-month.is-on .rp-month-n {
+  color: var(--gold);
+}
+
+.rp-month.is-on .rp-month-label {
+  color: var(--ink-soft);
+}
+
+.rp-month.is-peak {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(227, 181, 106, 0.2), rgba(227, 181, 106, 0.06));
+  box-shadow: 0 18px 44px -24px rgba(227, 181, 106, 0.65);
+  transform: translateY(-4px);
+}
+
+.rp-month.is-peak .rp-month-bar {
+  background: linear-gradient(180deg, #f0c987, rgba(227, 181, 106, 0.5));
+}
+
+.rp-month.is-peak .rp-month-n,
+.rp-month.is-peak .rp-month-label {
+  color: var(--gold);
+}
+
+/* ---------- 第四章 · 年度高光 ---------- */
+.rp-hl {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  border: 1px solid var(--rp-gold-line);
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(227, 181, 106, 0.12), transparent 58%),
+    linear-gradient(160deg, rgba(14, 24, 38, 0.92), rgba(10, 18, 30, 0.96));
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.9);
+}
+
+.rp-hl[hidden] {
+  display: none;
+}
+
+.rp-hl-cover {
+  position: relative;
+  min-height: 100%;
+  aspect-ratio: 4 / 3;
+  background: #0a121f;
+  overflow: hidden;
+}
+
+.rp-hl-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rp-hl-cover img[hidden] {
+  display: none;
+}
+
+.rp-hl-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 62%, rgba(10, 18, 30, 0.55) 100%);
+  pointer-events: none;
+}
+
+.rp-hl-cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(227, 181, 106, 0.5);
+  font-family: var(--font-serif);
+  font-size: 3.6rem;
+  letter-spacing: 0.1em;
+}
+
+.rp-hl-cover-fallback[hidden] {
+  display: none;
+}
+
+.rp-hl-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 34px;
+}
+
+.rp-hl-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 2vw, 1.44rem);
+  line-height: 1.95;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.rp-hl-quote::before {
+  content: "“";
+  display: inline-block;
+  margin-right: 2px;
+  color: var(--gold);
+  font-size: 1.6em;
+  line-height: 0;
+  vertical-align: -0.18em;
+}
+
+.rp-hl-quote.empty {
+  color: var(--muted);
+}
+
+.rp-hl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.rp-hl-meta b {
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.rp-hl-dot {
+  color: var(--muted);
+}
+
+.rp-hl-meta time {
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+.rp-hl-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.rp-hl-sub b {
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin: 0 2px;
+}
+
+/* ---------- 空态 ---------- */
+.rp-empty {
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 38px 26px 34px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.rp-empty[hidden] {
+  display: none;
+}
+
+.rp-empty-ico {
+  margin: 0;
+  color: var(--gold);
+  font-size: 1.9rem;
+  line-height: 1;
+  opacity: 0.78;
+}
+
+.rp-empty-title {
+  margin: 14px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.rp-empty-desc {
+  margin: 10px auto 0;
+  max-width: 440px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.9;
+}
+
+.rp-empty .btn {
+  margin-top: 18px;
+}
+
+/* ---------- 第五章 · 同路人 ---------- */
+.rp-mates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rp-mate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 22px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--rp-card);
+  transition: transform 0.4s var(--ease), border-color 0.4s, background 0.4s;
+}
+
+.rp-mate:hover {
+  transform: translateY(-3px);
+  border-color: var(--rp-gold-line);
+  background: var(--rp-card-hover);
+}
+
+.rp-mate-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rp-mate-ava {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--rp-gold-line);
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.26), rgba(14, 24, 38, 0.9) 72%);
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+}
+
+.rp-mate-name {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+.rp-mate-pct {
+  margin-left: auto;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.rp-mate-pct i {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-left: 2px;
+  font-family: var(--font-sans);
+}
+
+.rp-mate-common {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rp-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(227, 181, 106, 0.26);
+  background: rgba(227, 181, 106, 0.07);
+  color: #f0d29b;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+}
+
+.rp-mate-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.rp-mate-more {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.rp-mate-link {
+  color: var(--gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(227, 181, 106, 0.35);
+  padding-bottom: 1px;
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.rp-mate-link:hover,
+.rp-mate-link:focus-visible {
+  color: #f6d8a2;
+  border-color: #f6d8a2;
+}
+
+/* ---------- 第六章 · 下一站 ---------- */
+.rp-next {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rp-next-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--rp-card);
+  overflow: hidden;
+  transition: transform 0.4s var(--ease), border-color 0.4s, background 0.4s;
+}
+
+.rp-next-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--rp-gold-line);
+  background: var(--rp-card-hover);
+}
+
+.rp-next-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0a121f;
+  overflow: hidden;
+}
+
+.rp-next-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.8s var(--ease);
+}
+
+.rp-next-card:hover .rp-next-cover img {
+  transform: scale(1.05);
+}
+
+.rp-next-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(10, 18, 30, 0.72) 100%);
+  pointer-events: none;
+}
+
+.rp-next-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  padding: 18px 20px 18px;
+}
+
+.rp-next-no {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+  letter-spacing: 0.2em;
+}
+
+.rp-next-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.rp-next-loc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.rp-next-visitors {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.rp-next-visitors b {
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.1em;
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.rp-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rp-next-actions .btn {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 0.8rem;
+}
+
+/* ---------- 结尾 · 年度关键词 ---------- */
+.rp-finale {
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+.rp-finale .rp-ch-head {
+  margin-bottom: 12px;
+}
+
+.rp-keyword {
+  margin: 14px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.3rem, 6.4vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-shadow: 0 0 46px rgba(227, 181, 106, 0.3);
+  overflow-wrap: anywhere;
+}
+
+.rp-mood-row {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+}
+
+.rp-mood-row[hidden] {
+  display: none;
+}
+
+.rp-mood-row b {
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 1.14em;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.rp-finale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.rp-finale-actions .btn {
+  min-width: 168px;
+}
+
+.rp-finale-note {
+  margin: 22px auto 0;
+  max-width: 520px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.9;
+}
+
+.rp-foot-mark {
+  margin: 66px 0 6px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.3em;
+  opacity: 0.8;
+}
+
+/* ============================================================
+   五、右侧章节小圆点导航（桌面）
+   ============================================================ */
+.rp-dots {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(7, 12, 20, 0.74);
+  backdrop-filter: blur(10px);
+}
+
+.rp-dot {
+  position: relative;
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(227, 181, 106, 0.6);
+  background: transparent;
+  transition: background 0.3s, border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.rp-dot::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.rp-dot:hover,
+.rp-dot:focus-visible {
+  background: rgba(227, 181, 106, 0.5);
+}
+
+/* v2.7 走查：原来这里写死 outline: none，键盘聚焦只剩 tip 淡入、没有焦点环；
+   恢复全站统一的金色 2px 描边，offset 3px 让环贴在 10px 圆点外侧不糊成一团 */
+.rp-dot:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.rp-dot.is-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px rgba(227, 181, 106, 0.18);
+}
+
+.rp-dot-tip {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(7, 12, 20, 0.94);
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.rp-dot:hover .rp-dot-tip,
+.rp-dot:focus-visible .rp-dot-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* ============================================================
+   六、海报弹层
+   ============================================================ */
+.rp-poster-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease), visibility 0s linear 0.28s;
+}
+
+.rp-poster-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.28s var(--ease), visibility 0s linear 0s;
+}
+
+.rp-poster-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.rp-poster-panel {
+  position: relative;
+  z-index: 1;
+  width: min(430px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 22px 22px 20px;
+  border-radius: 22px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(170deg, #101c2d, var(--bg-card) 62%);
+  box-shadow: var(--shadow);
+}
+
+.rp-poster-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  /* v2.7 走查：36 → 40px，与全站弹层关闭键（guides 40×40）对齐 */
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.3s, border-color 0.3s, background 0.3s;
+}
+
+.rp-poster-close:hover,
+.rp-poster-close:focus-visible {
+  color: var(--gold);
+  border-color: var(--line-strong);
+  background: rgba(227, 181, 106, 0.1);
+}
+
+.rp-poster-title {
+  margin: 0 0 14px;
+  padding-right: 44px;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.rp-poster-stage {
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #05090f;
+}
+
+#rpPosterCanvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 56vh;
+  max-height: 56dvh;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 18px 44px -20px rgba(0, 0, 0, 0.85);
+}
+
+.rp-poster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.rp-poster-actions .btn {
+  min-width: 140px;
+  height: 40px;
+  padding: 0 18px;
+}
+
+/* ============================================================
+   七、回到顶部（与 guides / about 同款）
+   ============================================================ */
+.to-top {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 90;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 18, 32, 0.82);
+  backdrop-filter: blur(10px);
+  color: var(--gold);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.4s, transform 0.4s, background 0.3s;
+}
+
+.to-top.is-show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.to-top:hover {
+  background: rgba(227, 181, 106, 0.16);
+}
+
+/* ============================================================
+   八、响应式
+   ============================================================ */
+/* v2.7 走查：圆点导航固定在 right 14、宽 32；容器在 vw≥1440 时才留出 ≥11px 空隙，
+   1361–1439 区间（1366 压 22px、1400 压 9px）会压住卡片右缘 → 改为 <1440 隐藏 */
+@media (max-width: 1439px) {
+  .rp-dots {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .rp-gate {
+    padding: calc(var(--hd-h) + 46px) 0 88px;
+  }
+
+  .rp-missing {
+    padding: calc(var(--hd-h) + 56px) 0 90px;
+  }
+
+  .rp-view {
+    padding-top: calc(var(--hd-h) + 34px);
+  }
+
+  .rp-hero {
+    padding-bottom: 38px;
+  }
+
+  .rp-chapter {
+    padding-top: 46px;
+  }
+
+  .rp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rp-conts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rp-months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .rp-month {
+    height: 122px;
+  }
+
+  .rp-mates,
+  .rp-next {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rp-hl {
+    grid-template-columns: 1fr;
+  }
+
+  .rp-hl-cover {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .rp-hl-cover::after {
+    background: linear-gradient(180deg, transparent 55%, rgba(10, 18, 30, 0.78) 100%);
+  }
+
+  .rp-hl-body {
+    padding: 24px 24px 26px;
+  }
+
+  .rp-sk-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .to-top {
+    bottom: 80px;
+    right: 78px;
+  }
+}
+
+@media (max-width: 760px) {
+  .rp-hero-title {
+    gap: 2px 16px;
+  }
+
+  .rp-hero-cn {
+    letter-spacing: 0.14em;
+  }
+
+  .rp-other-bar {
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+
+  .rp-chapter {
+    padding-top: 40px;
+  }
+
+  .rp-conts {
+    gap: 10px;
+  }
+
+  .rp-months {
+    gap: 7px;
+  }
+
+  .rp-month {
+    height: 108px;
+    padding: 10px 2px 10px;
+    border-radius: 12px;
+  }
+
+  .rp-mates,
+  .rp-next {
+    grid-template-columns: 1fr;
+  }
+
+  .rp-finale-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .rp-sk-title {
+    width: 70%;
+    height: 44px;
+  }
+}
+
+@media (max-width: 520px) {
+  .rp-gate h1 {
+    font-size: 1.72rem;
+  }
+
+  .rp-stats {
+    gap: 10px;
+  }
+
+  .rp-stat {
+    padding: 16px 14px 14px;
+    border-radius: 14px;
+  }
+
+  .rp-stat-num b {
+    font-size: 1.8rem;
+  }
+
+  .rp-stat--main .rp-stat-num b {
+    font-size: 2.05rem;
+  }
+
+  .rp-cont {
+    padding: 14px 6px 12px;
+    border-radius: 13px;
+  }
+
+  .rp-cont-name {
+    font-size: 0.92rem;
+  }
+
+  .rp-cont-n {
+    font-size: 0.68rem;
+  }
+
+  .rp-hl-body {
+    padding: 20px 18px 22px;
+  }
+
+  .rp-poster-modal {
+    padding: 10px;
+  }
+
+  .rp-poster-panel {
+    padding: 18px 14px 16px;
+    border-radius: 18px;
+  }
+
+  .rp-poster-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- 无 JS 降级 ---------- */
+.rp-noscript {
+  margin: 24px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--rp-gold-line);
+  border-left: 3px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(227, 181, 106, 0.08);
+  color: var(--ink);
+  line-height: 1.95;
+}
+
+/* ---------- 减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rp-scroll-arrow,
+  .rp-stat,
+  .rp-cont,
+  .rp-month,
+  .rp-mate,
+  .rp-next-card,
+  .rp-next-cover img {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rp-month.is-peak {
+    transform: none;
+  }
+}

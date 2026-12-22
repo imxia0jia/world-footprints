@@ -181,11 +181,17 @@ window.WFAuth = (function () {
     return { id: u.id, email: u.email || "", nickname: cloudNick(u) };
   }
 
+  function confirmRedirectUrl() {
+    if (location.protocol === "file:") return undefined;
+    try { return new URL("index.html?auth=confirmed", location.href).href; }
+    catch (e) { return location.origin + "/index.html?auth=confirmed"; }
+  }
+
   async function cloudSignUp(input) {
     const res = await withTimeout(sb.auth.signUp({
       email: input.email.trim(),
       password: input.password,
-      options: { data: { nickname: input.nickname.trim() }, emailRedirectTo: location.protocol === "file:" ? undefined : location.origin + "/index.html?auth=confirmed" }
+      options: { data: { nickname: input.nickname.trim() }, emailRedirectTo: confirmRedirectUrl() }
     }), 12000, "注册");
     if (res.error) throw res.error;
     const u = res.data && res.data.user;
@@ -641,6 +647,7 @@ window.WFAuth = (function () {
     passport: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4.5" y="3.5" width="15" height="17" rx="2.2"/><circle cx="12" cy="10" r="2.6"/><path d="M8 17h8" stroke-linecap="round"/></svg>',
     msg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.2V16H6.5A2.5 2.5 0 0 1 4 13.5z" stroke-linejoin="round"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4"/></svg>',
+    report: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3.5h9.2L19 7.3V20a.8.8 0 0 1-.8.8H6a.8.8 0 0 1-.8-.8V4.3A.8.8 0 0 1 6 3.5z" stroke-linejoin="round"/><path d="M15 3.6V7.4h3.8" stroke-linejoin="round"/><path d="M9 12h6M9 15.6h6" stroke-linecap="round"/></svg>',
     follow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9.5" cy="9" r="3.2"/><path d="M3.8 19c.8-3.2 3.1-4.8 5.7-4.8 1.3 0 2.5.4 3.5 1.1" stroke-linecap="round"/><path d="M17.5 8.5v6M14.5 11.5h6" stroke-linecap="round"/></svg>',
     wall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 14l4-3.5 3.5 3 3-2.5 6 5"/></svg>',
     out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M17 8l4 4-4 4M21 12H10"/></svg>'
@@ -679,6 +686,7 @@ window.WFAuth = (function () {
           '<div class="user-menu" id="userMenu" hidden>' +
           '<div class="um-head"><b>' + esc(nick) + "</b><span>" + esc(session.email || "") + "</span></div>" +
           '<a href="passport.html?nick=' + encodeURIComponent(nick) + '">' + SVG.passport + "我的护照</a>" +
+          '<a href="report.html">' + SVG.report + "2026 旅人年鉴</a>" +
           '<a href="messages.html">' + SVG.msg + '我的消息<span class="um-badge" data-unread-badge hidden></span></a>' +
           '<a href="me.html?nick=' + encodeURIComponent(nick) + '">' + SVG.me + "我的足迹</a>" +
           '<a href="follows.html">' + SVG.follow + "我的关注</a>" +

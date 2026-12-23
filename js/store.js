@@ -214,11 +214,19 @@ window.WFStore = (function () {
     clearStale(section);
   }
 
+  /* v3.0 秒开：给 supabase 查询关掉 SDK 内置重试（否则它自带 3 次退避 ≈7s × 我们的 3 轮重试，弱网下要 20s+ 才报错），并接上超时 signal 真正中断请求 */
+  function tuneRead(q, signal) {
+    if (signal && typeof q.abortSignal === "function") q = q.abortSignal(signal);
+    if (typeof q.retry === "function") q = q.retry(false);
+    return q;
+  }
+
   /* ---------- 云端读：超时 + 重试 + 过期内的缓存兜底 ---------- */
   async function cloudRead(section, label, fn) {
     try {
-      const data = await window.WFNet.retry(function () {
-        return window.WFNet.timeout(fn, 8000, label);
+      /* v3.0 秒开：首轮给足 18s（弱网下 8s 常常刚好处在“快回来了”之前被掐断，白等重试）；后续两轮各 12s */
+      const data = await window.WFNet.retry(function (attempt) {
+        return window.WFNet.timeout(function (signal) { return fn(signal); }, attempt === 0 ? 18000 : 12000, label);
       }, { retries: 2 });
       window.WFNet.writeCache(section, data);
       delete staleBySection[section];
@@ -272,12 +280,16 @@ window.WFStore = (function () {
   async function list() {
     if (isCloud()) {
       const table = cfg.table || "footprints";
-      const rows = await cloudRead("rows", "读取足迹", async function () {
-        const res = await client
-          .from(table)
-          .select("id,landmark_id,kind,place_name,continent,lat,lng,mood,nickname,message,photo_url,video_url,media_type,visit_date,created_at,owner_id")
-          .order("created_at", { ascending: false })
-          .limit(600);
+      const rows = await cloudRead("rows", "读取足迹", async function (signal) {
+        const q = tuneRead(
+          client
+            .from(table)
+            .select("id,landmark_id,kind,place_name,continent,lat,lng,mood,nickname,message,photo_url,video_url,media_type,visit_date,created_at,owner_id")
+            .order("created_at", { ascending: false })
+            .limit(600),
+          signal
+        );
+        const res = await q;
         if (res.error) throw res.error;
         return (res.data || []).map(normalize);
       });
@@ -547,12 +559,16 @@ window.WFStore = (function () {
   /* ---------- 评论 ---------- */
   async function allComments() {
     if (isCloud()) {
-      return cloudRead("comments", "读取评论", async function () {
-        const res = await client
-          .from("comments")
-          .select("id,footprint_id,nickname,content,created_at,owner_id")
-          .order("created_at", { ascending: true })
-          .limit(2000);
+      return cloudRead("comments", "读取评论", async function (signal) {
+        const q = tuneRead(
+          client
+            .from("comments")
+            .select("id,footprint_id,nickname,content,created_at,owner_id")
+            .order("created_at", { ascending: true })
+            .limit(2000),
+          signal
+        );
+        const res = await q;
         if (res.error) throw res.error;
         return res.data || [];
       });
@@ -733,8 +749,8 @@ window.WFStore = (function () {
 
   async function allLikes() {
     if (isCloud()) {
-      return cloudRead("likes", "读取点赞", async function () {
-        const res = await client.from("likes").select("id,footprint_id,nickname,created_at,owner_id").limit(5000);
+      return cloudRead("likes", "读取点赞", async function (signal) {
+        const res = await tuneRead(client.from("likes").select("id,footprint_id,nickname,created_at,owner_id").limit(5000), signal);
         if (res.error) throw res.error;
         return res.data || [];
       });
@@ -744,8 +760,8 @@ window.WFStore = (function () {
 
   async function allFavorites() {
     if (isCloud()) {
-      return cloudRead("favs", "读取收藏", async function () {
-        const res = await client.from("favorites").select("id,footprint_id,nickname,created_at,owner_id").limit(5000);
+      return cloudRead("favs", "读取收藏", async function (signal) {
+        const res = await tuneRead(client.from("favorites").select("id,footprint_id,nickname,created_at,owner_id").limit(5000), signal);
         if (res.error) throw res.error;
         return res.data || [];
       });
@@ -755,8 +771,8 @@ window.WFStore = (function () {
 
   async function allFollows() {
     if (isCloud()) {
-      return cloudRead("follows", "读取关注", async function () {
-        const res = await client.from("follows").select("id,follower,followee,created_at,owner_id").limit(5000);
+      return cloudRead("follows", "读取关注", async function (signal) {
+        const res = await tuneRead(client.from("follows").select("id,follower,followee,created_at,owner_id").limit(5000), signal);
         if (res.error) throw res.error;
         return res.data || [];
       });
@@ -1224,8 +1240,13 @@ window.WFStore = (function () {
     if (isCloud()) {
       const res = await window.WFNet.retry(function () {
         return window.WFNet.timeout(
-          client.from("profiles").select("id,nickname,updated_at").order("updated_at", { ascending: false }).limit(500),
-          8000, "读取旅人资料"
+          function (signal) {
+            return tuneRead(
+              client.from("profiles").select("id,nickname,updated_at").order("updated_at", { ascending: false }).limit(500),
+              signal
+            );
+          },
+          12000, "读取旅人资料"
         );
       }, { retries: 2 });
       if (res.error) throw res.error;
@@ -1384,7 +1405,7 @@ window.WFStore = (function () {
     if (!uid) return 0;
     if (isCloud()) {
       const res = await window.WFNet.timeout(
-        client.from("messages").select("id", { count: "exact", head: true }).eq("receiver_id", uid).is("read_at", null),
+        client.from("messages").select("id", { count: "exact", head: true }).eq("receiver_id", uid).is("read_at", null).retry(false),
         8000, "未读消息"
       );
       if (res.error) throw res.error;

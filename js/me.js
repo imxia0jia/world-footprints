@@ -16,7 +16,8 @@
     nick: "",
     view: [],
     lbItems: [],
-    lbIndex: 0
+    lbIndex: 0,
+    ready: false
   };
 
   function $(sel, root) {
@@ -178,23 +179,27 @@
       })
       .join("");
 
-    list.addEventListener("click", function (e) {
-      const chip = e.target.closest("[data-nick]");
-      if (!chip) return;
-      const nick = chip.getAttribute("data-nick");
-      const input = $("#nickInput");
-      input.value = nick;
-      search(nick);
-      const url = new URL(location.href);
-      url.searchParams.set("nick", nick);
-      history.replaceState(null, "", url);
-    });
+    if (!list.dataset.bound) {
+      list.dataset.bound = "1";
+      list.addEventListener("click", function (e) {
+        const chip = e.target.closest("[data-nick]");
+        if (!chip) return;
+        const nick = chip.getAttribute("data-nick");
+        const input = $("#nickInput");
+        input.value = nick;
+        search(nick);
+        const url = new URL(location.href);
+        url.searchParams.set("nick", nick);
+        history.replaceState(null, "", url);
+      });
+    }
 
     box.hidden = false;
   }
 
   /* ================= 搜索 ================= */
-  function search(raw) {
+  function search(raw, opts) {
+    opts = opts || {};
     const nick = String(raw || "").trim();
     const hint = $("#nickHint");
 
@@ -218,11 +223,15 @@
       $("#meResult").hidden = true;
       $("#meEmpty").hidden = false;
       $("#meMain").classList.remove("is-idle");
-      $("#meEmptyText").textContent =
-        "「" + nick + "」名下还没有留影，换个昵称试试，或者现在就去留下第一张。";
-      $("#nickHint").textContent =
-        "没有找到「" + nick + "」。可以试试上面推荐的名字，或者去打卡留下第一张。";
-      scrollToBlock($("#meEmpty"));
+      const meName = whoNick();
+      const isSelf = !!meName && meName === nick;
+      $("#meEmptyText").textContent = isSelf
+        ? "「" + nick + "」名下还没有留影，去留下第一张属于你的足迹吧。"
+        : "「" + nick + "」名下还没有留影，换个昵称试试，或者现在就去留下第一张。";
+      $("#nickHint").textContent = isSelf
+        ? "你还没有留影，点下面的「去打卡」留下第一张，地图上就会亮起你的第一颗光点。"
+        : "没有找到「" + nick + "」。可以试试上面推荐的名字，或者去打卡留下第一张。";
+      if (opts.scroll !== false) scrollToBlock($("#meEmpty"));
       return;
     }
 
@@ -239,8 +248,8 @@
     renderTimeline();
     renderMap();
 
-    /* 把结果区带到视野里 */
-    scrollToBlock($("#meResult"));
+    /* 把结果区带到视野里（缓存先画 → 云端刷新时不再二次滚动） */
+    if (opts.scroll !== false) scrollToBlock($("#meResult"));
   }
 
   /* 平滑滚到某个区块，留出吸顶导航的高度 */
@@ -737,7 +746,85 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", async function () {
+  /* v3.0 秒开：加载态 / 出错态 / 缓存先画（点「我的」不再干等白屏） */
+  function showLoading(text, sub) {
+    const box = $("#meLoading");
+    if (!box) return;
+    box.hidden = false;
+    box.classList.remove("is-error");
+    const ring = box.querySelector(".me-loading-ring");
+    if (ring) ring.hidden = false;
+    const retry = $("#meRetry");
+    if (retry) retry.hidden = true;
+    if (text && $("#meLoadingText")) $("#meLoadingText").textContent = text;
+    if (sub && $("#meLoadingSub")) $("#meLoadingSub").textContent = sub;
+    const main = $("#meMain");
+    if (main) main.classList.remove("is-idle");
+    if (!state.ready) {
+      const res = $("#meResult");
+      if (res) res.hidden = true;
+      const empty = $("#meEmpty");
+      if (empty) empty.hidden = true;
+    }
+  }
+
+  function hideLoading() {
+    const box = $("#meLoading");
+    if (box) box.hidden = true;
+  }
+
+  function showLoadError(nick, err) {
+    const box = $("#meLoading");
+    if (!box) return;
+    box.hidden = false;
+    box.classList.add("is-error");
+    const ring = box.querySelector(".me-loading-ring");
+    if (ring) ring.hidden = true;
+    if ($("#meLoadingText")) {
+      $("#meLoadingText").textContent = nick
+        ? "「" + nick + "」的足迹还没读出来"
+        : "大家的留影还没读出来";
+    }
+    if ($("#meLoadingSub")) {
+      const why = err && err.isTimeout
+        ? "网络有点慢，云端数据还没传过来。不用刷新，点下面再试一次。"
+        : "网络开小差了，云端数据还没读出来。检查网络后点下面再试一次。";
+      $("#meLoadingSub").textContent = why;
+    }
+    const retry = $("#meRetry");
+    if (retry) retry.hidden = false;
+    const main = $("#meMain");
+    if (main) main.classList.remove("is-idle");
+  }
+
+  /* 云端模式：有 10 分钟内的只读缓存就先画出来，网络回来后再原地刷新 */
+  function paintFromCache(preset) {
+    if (!window.WFNet || !window.WFNet.readCache) return false;
+    try {
+      const cRows = window.WFNet.readCache("rows");
+      if (!cRows || !Array.isArray(cRows.data) || !cRows.data.length) return false;
+      state.rows = cRows.data.map(function (r) {
+        const row = Object.assign({}, r);
+        if (row.media_type === "video" && row.video_url && !row.video_src) row.video_src = row.video_url;
+        return row;
+      });
+      const cC = window.WFNet.readCache("comments");
+      const cL = window.WFNet.readCache("likes");
+      const cF = window.WFNet.readCache("follows");
+      state.comments = cC && Array.isArray(cC.data) ? cC.data : [];
+      state.likes = cL && Array.isArray(cL.data) ? cL.data : [];
+      state.follows = cF && Array.isArray(cF.data) ? cF.data : [];
+      state.ready = true;
+      if (preset) search(preset);
+      renderDeck();
+      renderQuick();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
     bindLightbox();
 
     const input = $("#nickInput");
@@ -745,64 +832,136 @@
 
     const saved = localStorage.getItem(NICK_KEY) || "";
     const fromUrl = new URLSearchParams(location.search).get("nick") || "";
+    const preset0 = fromUrl || saved;
 
     const mode = window.WFStore.init();
     renderModeBadge(mode);
+    if (input && preset0) input.value = preset0;
 
-    try {
-      state.rows = await window.WFStore.list();
-      const rest = await Promise.all([
-        window.WFStore.allComments().catch(function () { return []; }),
-        window.WFStore.allLikes().catch(function () { return []; }),
-        window.WFStore.allFollows().catch(function () { return []; }),
-        window.WFStore.listProfiles().catch(function () { return []; })
-      ]);
-      state.comments = rest[0] || [];
-      state.likes = rest[1] || [];
-      state.follows = rest[2] || [];
-      state.profiles = rest[3] || [];
-      const stale = window.WFStore.staleInfo && window.WFStore.staleInfo();
-      if (stale && window.WFUI) window.WFUI.toast("当前显示的是 " + stale.age + " 分钟前的缓存，网络恢复后会自动刷新");
-    } catch (err) {
-      state.rows = state.rows || [];
-      state.comments = state.comments || [];
-      state.likes = state.likes || [];
-      state.follows = state.follows || [];
-      if (window.WFUI) window.WFUI.toast(window.WFNet ? window.WFNet.friendlyError(err, "读取足迹") : "读取数据失败，稍后再试");
+    let paintedFromCache = false;
+    if (mode === "cloud") paintedFromCache = paintFromCache(preset0);
+
+    let pendingNick = "";
+    let loading = false;
+
+    function loadingTitle(nick) {
+      return nick ? "正在翻开「" + nick + "」的足迹…" : "正在把大家的留影搬过来…";
+    }
+    if (!paintedFromCache) {
+      showLoading(loadingTitle(preset0), "网络有点慢时会自动多试几次，不用重复点");
+      if (preset0) scrollToBlock($("#meLoading"));
     }
 
     /* 登录后如果没带 ?nick=，自动看自己的那一页 */
-    if (!fromUrl && !saved) {
-      try {
-        const u = await window.WFAuth.ready.then(function () { return window.WFAuth.user(); });
-        if (u && u.nickname) {
-          input.value = u.nickname;
-          search(u.nickname);
-          history.replaceState(null, "", location.pathname + "?nick=" + encodeURIComponent(u.nickname));
+    if (!fromUrl && !saved && window.WFAuth && window.WFAuth.ready) {
+      window.WFAuth.ready.then(function () {
+        const u = window.WFAuth.user();
+        if (!u || !u.nickname) return;
+        const nm = String(u.nickname).trim();
+        if (!nm) return;
+        if (input) input.value = nm;
+        try { history.replaceState(null, "", location.pathname + "?nick=" + encodeURIComponent(nm)); } catch (e) {}
+        if (state.ready) search(nm);
+        else pendingNick = nm;
+      }).catch(function () {});
+    }
+
+    async function loadAll(fromRetry) {
+      if (loading) return;
+      loading = true;
+      if (fromRetry) {
+        showLoading(loadingTitle(preset0 || pendingNick), "网络有点慢时会自动多试几次，不用重复点");
+        scrollToBlock($("#meLoading"));
+      }
+      const meNow = whoNick();
+      const target0 = (preset0 || pendingNick || "").trim();
+      const needSocial = !!meNow && ((!!target0 && meNow !== target0) || (!!pendingNick && meNow !== pendingNick));
+
+      /* 所有云端读一次性并行发出：总等待 ≈ 最慢的一个请求，而不是逐个相加 */
+      const pRows = window.WFStore.list().then(
+        function (rows) { return { ok: true, rows: rows || [] }; },
+        function (err) { return { ok: false, err: err }; }
+      );
+      const pComments = window.WFStore.allComments().catch(function () { return null; });
+      const pLikes = window.WFStore.allLikes().catch(function () { return null; });
+      const pFollows = needSocial ? window.WFStore.allFollows().catch(function () { return null; }) : Promise.resolve(null);
+      const pProfiles = needSocial ? window.WFStore.listProfiles().catch(function () { return null; }) : Promise.resolve(null);
+
+      const rres = await pRows;
+      if (!rres.ok) {
+        loading = false;
+        if (paintedFromCache) {
+          if (window.WFUI) window.WFUI.toast(window.WFNet ? window.WFNet.friendlyError(rres.err, "刷新足迹") : "刷新失败，先显示上次的内容");
+        } else {
+          showLoadError(target0, rres.err);
         }
-      } catch (e) {}
+        return;
+      }
+      const rest = await Promise.all([pComments, pLikes, pFollows, pProfiles]);
+      state.rows = rres.rows;
+      state.ready = true;
+      if (rest[0]) state.comments = rest[0];
+      if (rest[1]) state.likes = rest[1];
+      if (rest[2]) state.follows = rest[2];
+      if (rest[3]) state.profiles = rest[3];
+      loading = false;
+
+      const stale = window.WFStore.staleInfo && window.WFStore.staleInfo();
+      if (stale && window.WFUI && !paintedFromCache) {
+        window.WFUI.toast("当前显示的是 " + stale.age + " 分钟前的缓存，网络恢复后会自动刷新");
+      }
+
+      hideLoading();
+      const target = (pendingNick || preset0 || "").trim();
+      if (paintedFromCache) {
+        /* 先用缓存画过一版：拿到云端新数据后原地刷新，不再二次滚动 */
+        const cur = state.nick || (input ? String(input.value || "").trim() : "") || target;
+        if (cur) {
+          if (input) input.value = cur;
+          search(cur, { scroll: false });
+        }
+      } else if (target) {
+        if (input) input.value = target;
+        search(target);
+      } else {
+        const main = $("#meMain");
+        if (main) main.classList.add("is-idle");
+      }
+      renderDeck();
+      renderQuick();
+      pendingNick = "";
     }
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      search(input.value);
-
       const nick = String(input.value || "").trim();
-      if (nick) {
-        const url = new URL(location.href);
-        url.searchParams.set("nick", nick);
-        history.replaceState(null, "", url);
+      if (!nick) {
+        search("");
+        return;
       }
+      const url = new URL(location.href);
+      url.searchParams.set("nick", nick);
+      history.replaceState(null, "", url);
+      if (!state.ready) {
+        pendingNick = nick;
+        showLoading(loadingTitle(nick), "马上就好");
+        scrollToBlock($("#meLoading"));
+        return;
+      }
+      search(nick);
     });
 
-    const preset = fromUrl || saved;
-    if (preset) {
-      input.value = preset;
-      search(preset);
+    const retryBtn = $("#meRetry");
+    if (retryBtn) retryBtn.addEventListener("click", function () { loadAll(true); });
+
+    /* 横幅「立即重试」/ 网络恢复：还在出错态就重新拉一次；有缓存就静默刷新 */
+    if (window.WFNet && window.WFNet.onOnline) {
+      window.WFNet.onOnline(function () {
+        if (loading) return;
+        if (!state.ready || paintedFromCache) loadAll(false);
+      });
     }
 
-    renderDeck();
-    renderQuick();
     bindFollow();
 
     /* 登录态变化（本页内登录 / 退出 / 跨标签页）时刷新关注按钮与「发消息」入口（老秦 P2-23） */
@@ -814,5 +973,7 @@
     }
 
     if (saved && input) input.placeholder = "上次用的昵称：" + saved;
+
+    loadAll(false);
   });
 })();

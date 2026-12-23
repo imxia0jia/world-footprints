@@ -135,6 +135,14 @@
     <!-- ============ 结果 ============ -->
     <section class="me-main is-idle" id="meMain">
       <div class="container">
+        <!-- v3.0 加载 / 出错态：云端慢网时先给反馈，不再干等 -->
+        <div class="me-loading" id="meLoading" hidden role="status" aria-live="polite">
+          <span class="me-loading-ring" aria-hidden="true"></span>
+          <p class="me-loading-text" id="meLoadingText">正在翻开你的世界留言簿…</p>
+          <p class="me-loading-sub" id="meLoadingSub">网络有点慢时会自动多试几次，不用重复点</p>
+          <button class="btn btn-ghost btn-sm" type="button" id="meRetry" hidden>再试一次</button>
+        </div>
+
         <!-- 空状态 -->
         <div class="me-empty" id="meEmpty" hidden>
           <span class="me-empty-ico" aria-hidden="true">

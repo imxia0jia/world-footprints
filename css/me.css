@@ -548,6 +548,70 @@
   margin-bottom: 26px;
 }
 
+/* ---------- v3.0 加载 / 出错态 ---------- */
+.me-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 46px 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: rgba(10, 17, 28, 0.55);
+  text-align: center;
+}
+
+.me-loading[hidden] {
+  display: none;
+}
+
+.me-loading-ring {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid rgba(227, 181, 106, 0.22);
+  border-top-color: var(--gold);
+  animation: meSpin 0.9s linear infinite;
+}
+
+.me-loading-ring[hidden] {
+  display: none;
+}
+
+.me-loading.is-error .me-loading-ring {
+  animation: none;
+  opacity: 0.4;
+}
+
+.me-loading-text {
+  color: var(--ink);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.me-loading-sub {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.me-loading .btn {
+  margin-top: 6px;
+}
+
+@keyframes meSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-loading-ring {
+    animation: none;
+  }
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 1280px) {
   .me-hero-deck {

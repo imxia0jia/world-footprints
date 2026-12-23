@@ -679,13 +679,15 @@ window.WFAuth = (function () {
     if (adminProbedFor === session.id) return;
     adminProbedFor = session.id;
     const who = session.id;
-    withTimeout(sb.rpc("is_admin"), 5000, "核对站长权限").then(function (res) {
+    withTimeout(sb.rpc("is_admin"), 15000, "核对站长权限").then(function (res) {
       if (!session || session.id !== who) return;
       isAdmin = !!(res && res.data === true);
       applyAdminEntry();
     }).catch(function () {
       if (!session || session.id !== who) return;
       isAdmin = false;
+      /* 线上冒烟补丁：超时/断网时不要整个会话都判为「非管理员」——清掉探测标记，打开菜单时还会再试一次 */
+      adminProbedFor = null;
       applyAdminEntry();
     });
   }
@@ -701,6 +703,8 @@ window.WFAuth = (function () {
       const chip = $("#userChip");
       if (chip) chip.classList.toggle("is-open", openNow);
       btn.setAttribute("aria-expanded", String(openNow));
+      /* 打开头像菜单时，如果之前站长身份没核对成功（或还没开始），顺手再核对一次 */
+      if (openNow && session) refreshAdminEntry();
     });
     const out = menu.querySelector("[data-auth-out]");
     if (out) out.addEventListener("click", function () { signOut(); });

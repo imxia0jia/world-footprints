@@ -551,7 +551,7 @@ window.WFGuides = (function () {
     }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  if (document.readyState !== "complete") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
   return {

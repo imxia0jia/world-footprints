@@ -180,7 +180,7 @@ window.WFDaily = (function () {
     bindCta();
     render();
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  if (document.readyState !== "complete") document.addEventListener("DOMContentLoaded", start);
   else start();
 
   return {

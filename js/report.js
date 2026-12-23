@@ -1196,7 +1196,7 @@ window.WFReport = (function () {
     state.booted = true;
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  if (document.readyState !== "complete") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
   return {

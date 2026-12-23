@@ -373,7 +373,7 @@ window.WFTicker = (function () {
   }
   window.addEventListener("pagehide", destroy);
 
-  if (document.readyState === "loading") {
+  if (document.readyState !== "complete") {
     document.addEventListener("DOMContentLoaded", start);
   } else {
     start();

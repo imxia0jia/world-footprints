@@ -1,0 +1,639 @@
+/* ============================================================
+   世界足迹 v2.8 · 世界节日（festival.css）
+   全部 fs- 前缀；只使用既有变量（--bg / --bg-card / --gold / --gold-deep /
+   --gold-soft / --teal / --line / --line-strong / --font-serif ...）
+   组成：
+     一、首页「世界节日」条 #festivalStrip（today / soon / later 三态）
+     二、地区弹层 #fsRegionPop
+     三、节日贺卡弹层 #fsCardModal
+     四、响应式 1024 / 760 / 520 / prefers-reduced-motion
+   ============================================================ */
+
+/* ============================================================
+   一、首页「世界节日」条
+   ============================================================ */
+.fs-strip {
+  padding: clamp(20px, 3vw, 34px) 0 0;
+}
+
+.fs-strip[hidden] {
+  display: none;
+}
+
+.fs-card {
+  position: relative;
+  padding: clamp(16px, 2.2vw, 24px) clamp(18px, 2.4vw, 28px);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  border-radius: var(--radius, 20px);
+  background:
+    radial-gradient(52% 120% at 8% 0%, rgba(227, 181, 106, 0.16), transparent 62%),
+    radial-gradient(48% 110% at 96% 100%, rgba(90, 210, 196, 0.08), transparent 66%),
+    linear-gradient(135deg, rgba(227, 181, 106, 0.07), rgba(14, 24, 38, 0.92) 46%, var(--bg-card, #0e1826));
+  box-shadow: var(--shadow, 0 24px 60px -24px rgba(0, 0, 0, 0.9));
+  animation: fs-in 0.5s var(--ease, ease) backwards;
+}
+
+@keyframes fs-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.fs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.fs-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--gold, #e3b56a);
+}
+
+.fs-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold, #e3b56a);
+  box-shadow: 0 0 10px rgba(227, 181, 106, 0.8);
+}
+
+/* ---------- 地区 chip + 弹层 ---------- */
+.fs-region-wrap {
+  position: relative;
+}
+
+.fs-region-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+  border-radius: 999px;
+  background: rgba(6, 11, 19, 0.55);
+  color: var(--ink, #e9eff8);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.fs-region-btn:hover {
+  background: rgba(227, 181, 106, 0.14);
+}
+
+.fs-region-btn:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 2px;
+}
+
+.fs-region-btn[aria-expanded="true"] {
+  background: rgba(227, 181, 106, 0.16);
+  border-color: var(--gold, #e3b56a);
+}
+
+.fs-flag {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.fs-caret {
+  color: var(--gold, #e3b56a);
+  font-size: 10px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+
+.fs-region-btn[aria-expanded="true"] .fs-caret {
+  transform: rotate(180deg);
+}
+
+.fs-region-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: min(280px, calc(100vw - 40px));
+  max-height: min(360px, 62vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+  border-radius: 16px;
+  background: #0b1524;
+  box-shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.95);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(227, 181, 106, 0.35) transparent;
+}
+
+.fs-region-pop[hidden] {
+  display: none;
+}
+
+.fs-region-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft, #b9c6d8);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.fs-region-opt:hover {
+  background: rgba(227, 181, 106, 0.1);
+  color: var(--ink, #e9eff8);
+}
+
+.fs-region-opt.is-on {
+  background: rgba(227, 181, 106, 0.16);
+  border-color: rgba(227, 181, 106, 0.45);
+  color: var(--gold, #e3b56a);
+}
+
+.fs-region-opt:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 1px;
+}
+
+.fs-opt-check {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+}
+
+/* ---------- today / soon：大卡 ---------- */
+.fs-main {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 24px);
+  margin-top: 14px;
+}
+
+.fs-emoji {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 6.4vw, 84px);
+  height: clamp(60px, 6.4vw, 84px);
+  border: 1px solid rgba(227, 181, 106, 0.35);
+  border-radius: 22px;
+  background: radial-gradient(circle at 30% 25%, rgba(227, 181, 106, 0.28), rgba(227, 181, 106, 0.06) 70%);
+  box-shadow: inset 0 0 24px rgba(227, 181, 106, 0.14);
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1;
+}
+
+.fs-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.fs-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 3px 11px;
+  border: 1px solid rgba(90, 210, 196, 0.35);
+  border-radius: 999px;
+  background: rgba(90, 210, 196, 0.1);
+  color: var(--teal, #5ad2c4);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+.fs-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.fs-title {
+  margin: 0;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 2.2vw, 1.78rem);
+  line-height: 1.28;
+  color: var(--ink, #e9eff8);
+}
+
+.fs-mode-today .fs-title {
+  background: linear-gradient(180deg, #f8e0b0, #e3b56a 62%, #c68f3d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.fs-tags {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+  border-radius: 999px;
+  background: rgba(227, 181, 106, 0.08);
+  color: var(--gold, #e3b56a);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.fs-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 7px 0 0;
+  color: var(--muted, #8794a8);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+.fs-date {
+  color: var(--gold, #e3b56a);
+  font-family: var(--font-serif, serif);
+  letter-spacing: 0.08em;
+}
+
+.fs-dot {
+  color: rgba(135, 148, 168, 0.6);
+}
+
+.fs-greeting {
+  margin: 8px 0 0;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: clamp(0.98rem, 1.25vw, 1.08rem);
+  line-height: 1.75;
+  color: var(--ink-soft, #b9c6d8);
+}
+
+.fs-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fs-other {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line, rgba(255, 255, 255, 0.09));
+  color: var(--ink-soft, #b9c6d8);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.fs-other b {
+  color: var(--gold, #e3b56a);
+  font-weight: 600;
+}
+
+.fs-note {
+  margin: 8px 0 0;
+  color: var(--muted, #8794a8);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+
+/* ---------- later：紧凑一行 ---------- */
+.fs-mode-later .fs-card {
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+.fs-mode-later .fs-head {
+  margin-bottom: 2px;
+}
+
+.fs-compact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 8px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--ink-soft, #b9c6d8);
+}
+
+.fs-compact-k {
+  color: var(--gold, #e3b56a);
+  font-family: var(--font-serif, serif);
+  letter-spacing: 0.08em;
+}
+
+.fs-compact-name {
+  color: var(--ink, #e9eff8);
+  font-family: var(--font-serif, serif);
+  font-weight: 600;
+}
+
+.fs-compact-cd {
+  color: var(--teal, #5ad2c4);
+}
+
+.fs-compact-dot {
+  color: rgba(135, 148, 168, 0.6);
+}
+
+.fs-compact-meta {
+  color: var(--muted, #8794a8);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+.fs-mode-later .fs-note {
+  margin-top: 6px;
+}
+
+/* ============================================================
+   三、节日贺卡弹层 #fsCardModal
+   ============================================================ */
+.fs-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* 关：先淡出再把 visibility 翻回 hidden（延迟 0.28s）；开：visibility 立即变 visible，首帧就能聚焦关闭按钮 */
+  transition: opacity 0.28s var(--ease, ease), visibility 0s linear 0.28s;
+}
+
+.fs-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.28s var(--ease, ease), visibility 0s linear 0s;
+}
+
+.fs-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 7, 13, 0.8);
+  backdrop-filter: blur(5px);
+}
+
+.fs-card-panel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 18px;
+  border: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+  border-radius: 24px;
+  background: linear-gradient(170deg, #101b2c 0%, #0a1220 100%);
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95);
+  transform: translateY(14px) scale(0.985);
+  transition: transform 0.32s var(--ease, ease);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(227, 181, 106, 0.35) transparent;
+}
+
+.fs-modal.is-open .fs-card-panel {
+  transform: translateY(0) scale(1);
+}
+
+.fs-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(227, 181, 106, 0.4);
+  border-radius: 50%;
+  background: rgba(6, 11, 19, 0.72);
+  color: var(--ink, #e9eff8);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.25s, transform 0.25s;
+}
+
+.fs-modal-close:hover,
+.fs-modal-close:focus-visible {
+  background: rgba(227, 181, 106, 0.22);
+}
+
+.fs-modal-close:hover {
+  transform: rotate(90deg);
+}
+
+.fs-modal-close:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 2px;
+}
+
+.fs-modal-head {
+  padding: 0 48px 12px 2px;
+}
+
+.fs-modal-head h2 {
+  margin: 0;
+  font-family: var(--font-serif, serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink, #e9eff8);
+}
+
+.fs-modal-sub {
+  margin: 5px 0 0;
+  color: var(--gold, #e3b56a);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+.fs-canvas-stage {
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  border-radius: 16px;
+  background: #05090f;
+}
+
+#fsCardCanvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 52vh;
+  max-height: 52dvh;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 18px 44px -20px rgba(0, 0, 0, 0.85);
+}
+
+.fs-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.fs-modal-actions .btn {
+  min-width: 136px;
+  height: 40px;
+  padding: 0 18px;
+}
+
+.fs-modal-actions .btn[aria-disabled="true"] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ============================================================
+   四、响应式
+   ============================================================ */
+@media (max-width: 1023px) {
+  .fs-card {
+    padding: 16px 18px;
+  }
+
+  /* 移动端底栏 64px + 发布 FAB（bottom 78 / 高 50）：弹层高度收到 260px 以内，避免末行被固定层遮住 */
+  .fs-region-pop {
+    max-height: min(260px, 30dvh);
+  }
+}
+
+@media (max-width: 760px) {
+  .fs-emoji {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    font-size: 30px;
+  }
+
+  .fs-main {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .fs-strip {
+    padding-top: 18px;
+  }
+
+  .fs-card {
+    padding: 14px 14px 13px;
+    border-radius: 16px;
+  }
+
+  .fs-main {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .fs-emoji {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    font-size: 26px;
+  }
+
+  .fs-title {
+    font-size: 1.22rem;
+  }
+
+  .fs-greeting {
+    font-size: 0.94rem;
+  }
+
+  /* 弹层以 .fs-head 为定位参照、撑满卡片内宽：无论 head 单行（chip 靠右）还是换行（chip 靠左）都不出卡片/视口 */
+  .fs-head {
+    position: relative;
+  }
+
+  .fs-region-wrap {
+    position: static;
+  }
+
+  .fs-region-pop {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+  }
+
+  .fs-modal {
+    padding: 12px 10px;
+  }
+
+  .fs-card-panel {
+    padding: 16px 14px 14px;
+    border-radius: 20px;
+  }
+
+  .fs-modal-actions .btn {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 360px) {
+  .fs-title {
+    font-size: 1.12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-card {
+    animation: none;
+  }
+
+  .fs-modal,
+  .fs-modal.is-open,
+  .fs-card-panel,
+  .fs-region-btn,
+  .fs-modal-close {
+    transition: none;
+  }
+
+  .fs-modal-close:hover {
+    transform: none;
+  }
+}

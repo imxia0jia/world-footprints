@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/auth.css" />
   <link rel="stylesheet" href="css/passport.css" />
   <link rel="stylesheet" href="css/v2.css" />
+  <link rel="stylesheet" href="css/festival.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -161,6 +162,9 @@
       <!-- 新留影无障碍播报（ticker.js 收到 Realtime 新条目时写入：「新留影 · 昵称 · 地标」） -->
       <p class="sr-only" id="tickerLive" aria-live="polite" aria-atomic="true"></p>
     </section>
+
+    <!-- ============ 世界节日（v2.8，js/festival.js 渲染；默认 hidden，数据异常时保持 hidden） ============ -->
+    <section class="fs-strip" id="festivalStrip" aria-label="世界节日 · 节日祝福与提醒" hidden></section>
 
     <!-- ============ 今日一景 · 世界日历（v2.3，js/daily.js 渲染；默认 hidden，脚本跑起来才显示） ============ -->
     <section class="daily-strip" id="daily" aria-labelledby="dailyTitle" hidden>
@@ -511,6 +515,8 @@
   <script src="js/map.js"></script>
   <script src="js/ticker.js"></script>
   <script src="js/daily.js"></script>
+  <script src="data/holidays.js"></script>
+  <script src="js/festival.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -206,7 +206,11 @@
       noteEl.className = "ad-gate-note" + (isErr ? " is-err" : "");
     }
     var btn = byId("adGateLogin");
-    if (btn) btn.hidden = !!checking;
+    if (btn) {
+      btn.hidden = !!checking;
+      /* 线上冒烟补丁：已登录但权限核对超时/失败时，按钮是「重试」（重新判定），不是「登录」 */
+      btn.textContent = (isErr && state.me) ? "重试" : "登录";
+    }
     if (g) g.hidden = false;
   }
 
@@ -254,7 +258,7 @@
     showGate("正在核对站长权限…", false, true);
     state.mode = "checking";
     try {
-      var res = await withTimeout(sb.rpc("is_admin"), 8000, "核对站长权限");
+      var res = await withTimeout(sb.rpc("is_admin"), 20000, "核对站长权限");
       if (seq !== evalSeq) return state.mode;
       if (res && res.error) throw res.error;
       state.isAdmin = !!(res && res.data === true);
@@ -294,7 +298,7 @@
     try {
       var sb = getSb();
       if (!sb) throw new Error("云端未连接");
-      var res = await withTimeout(sb.rpc("admin_overview"), 12000, "加载概览");
+      var res = await withTimeout(sb.rpc("admin_overview"), 25000, "加载概览");
       if (state.mode !== "admin" || !state.isAdmin) { state.overviewLoading = false; return null; }
       if (res && res.error) throw res.error;
       var d = (res && res.data) || {};
@@ -329,7 +333,7 @@
     try {
       var sb = getSb();
       if (!sb) throw new Error("云端未连接");
-      var res = await withTimeout(sb.from("footprints").select("*").order("created_at", { ascending: false }).limit(100), 12000, "加载足迹");
+      var res = await withTimeout(sb.from("footprints").select("*").order("created_at", { ascending: false }).limit(100), 25000, "加载足迹");
       if (state.mode !== "admin" || !state.isAdmin) { state.fpLoading = false; return []; }
       if (res && res.error) throw res.error;
       state.footprints = Array.isArray(res && res.data) ? res.data : [];
@@ -351,7 +355,7 @@
     try {
       var sb = getSb();
       if (!sb) throw new Error("云端未连接");
-      var res = await withTimeout(sb.from("comments").select("*").order("created_at", { ascending: false }).limit(100), 12000, "加载评论");
+      var res = await withTimeout(sb.from("comments").select("*").order("created_at", { ascending: false }).limit(100), 25000, "加载评论");
       if (state.mode !== "admin" || !state.isAdmin) { state.cmLoading = false; return []; }
       if (res && res.error) throw res.error;
       state.comments = Array.isArray(res && res.data) ? res.data : [];
@@ -373,7 +377,7 @@
     try {
       var sb = getSb();
       if (!sb) throw new Error("云端未连接");
-      var res = await withTimeout(sb.rpc("admin_list_users"), 12000, "加载用户");
+      var res = await withTimeout(sb.rpc("admin_list_users"), 25000, "加载用户");
       if (state.mode !== "admin" || !state.isAdmin) { state.usLoading = false; return []; }
       if (res && res.error) throw res.error;
       state.users = Array.isArray(res && res.data) ? res.data : [];
@@ -644,7 +648,7 @@
     if (!sb || !sb.storage || !paths || !paths.length) return false;
     try {
       var bucket = (window.APP_CONFIG && window.APP_CONFIG.bucket) || BUCKET_DEFAULT;
-      var res = await withTimeout(sb.storage.from(bucket).remove(paths), 10000, "清理照片/视频文件");
+      var res = await withTimeout(sb.storage.from(bucket).remove(paths), 20000, "清理照片/视频文件");
       if (res && res.error) throw res.error;
       return true;
     } catch (e) {
@@ -666,7 +670,7 @@
       if (!sb) throw new Error("云端未连接");
 
       if (spec.type === "footprint") {
-        var res = await withTimeout(sb.rpc("admin_delete_footprint", { p_id: spec.id }), 15000, "删除足迹");
+        var res = await withTimeout(sb.rpc("admin_delete_footprint", { p_id: spec.id }), 25000, "删除足迹");
         if (res && res.error) throw res.error;
         state.footprints = state.footprints.filter(function (x) { return String(x.id) !== String(spec.id); });
         state.fpLoaded = true;
@@ -682,7 +686,7 @@
       }
 
       if (spec.type === "comment") {
-        var r2 = await withTimeout(sb.from("comments").delete().eq("id", spec.id), 15000, "删除评论");
+        var r2 = await withTimeout(sb.from("comments").delete().eq("id", spec.id), 25000, "删除评论");
         if (r2 && r2.error) throw r2.error;
         state.comments = state.comments.filter(function (x) { return String(x.id) !== String(spec.id); });
         state.cmLoaded = true;
@@ -768,6 +772,8 @@
     if (refreshBtn) refreshBtn.addEventListener("click", function () { refresh().catch(function () {}); });
     var gateLogin = byId("adGateLogin");
     if (gateLogin) gateLogin.addEventListener("click", function () {
+      /* 线上冒烟补丁：已登录 + 核对失败（error 态）→ 点「重试」重新核对，不再弹登录框 */
+      if (state.mode === "error" && state.me) { evaluate().catch(function () {}); return; }
       try { if (window.WFAuth && typeof window.WFAuth.open === "function") window.WFAuth.open("in"); } catch (e) {}
     });
   }

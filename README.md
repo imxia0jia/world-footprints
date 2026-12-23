@@ -17,7 +17,7 @@
 > **v2.5 / v2.6 追加**：已读秒回、首页「N 位旅人在线」、24 地标扩容、世界攻略 + 行程拼盘；
 > **v2.7 / v2.8 追加**：2026 旅人年鉴（七章年度报告 + 海报）、首页「世界节日」祝福与提醒（15 地区 + 贺卡）。
 > **v2.9 追加**：站长后台（`admin.html`，仅管理员；概览 6 卡 + 足迹 / 评论 / 用户管理 + 删除确认弹层；`admins` / `is_admin()` / RLS / RPC 已就绪）。
-> **v3.0 追加**：**我的足迹 · 秒开优化**（`me.html` / `js/me.js` / `css/me.css` / `js/store.js`）：缓存先画（10 分钟内只读缓存秒出结果）→ 云端原地刷新；无缓存立刻显示加载态（填好昵称 + 旋转环 + 说明），失败显示「还没读出来 + 再试一次」不再误报「没有找到」；5 个云端读并行（看自己/未登录时跳过 follows/profiles，只发 3 个）；`cloudRead` 首轮 18s、后续 12s，并给查询接上 abortSignal + 关掉 supabase SDK 内置重试（断网 3–4s 就进入出错态，不再 20s+）。
+> **v3.0 追加**：**我的足迹 · 秒开优化**（`me.html` / `js/me.js` / `css/me.css` / `js/store.js`）：缓存先画（10 分钟内只读缓存秒出结果）→ 云端原地刷新；无缓存立刻显示加载态（填好昵称 + 旋转环 + 说明），失败显示「还没读出来 + 再试一次」不再误报「没有找到」；5 个云端读并行（看自己/未登录时跳过 follows/profiles，只发 3 个）；`cloudRead` 首轮 18s、后续 12s，并给查询接上 abortSignal + 关掉 supabase SDK 内置重试（断网 3–4s 就进入出错态，不再 20s+）；全站 11 个页面外部 `<script>` 统一加 `defer`（并行下载、不再逐个串行阻塞，弱网首屏快一大截）。
 
 ---
 
@@ -69,7 +69,7 @@
 
 - **v2.8（已验收 · 2026-12-23）**：**世界节日 · 节日祝福与提醒**——`data/holidays.js`（`window.WFHolidays`，15 地区 + `global` 共 113 条，2026/2027 日期）+ `js/festival.js`（`window.WFFestival`）+ `css/festival.css`；首页 `#festivalStrip` 三态 today/soon≤14/later、15 地区切换（localStorage→时区→cn）、贺卡 1080×1440 Canvas（下载 `wf-festival-{id}-{YYYYMMDD}.png` / 复制祝福语）；零新 SQL/新表/新请求；验收：语法 **26/26**（js 23 + data 3）、本地 E2E **154/154**（§14 新增 14 条，14.1–14.11 + 14.4b/14.5b/14.6b）、console error 0；QA `docs/回归报告-v2.8-找茬.md` 通过、P1/P2 已关闭（唯一 P1 为 E2E 测试代码日期硬耦合修复，产品代码 0 改动；7 条 P3 备忘）；视觉走查 `docs/视觉走查-v2.8-青墨.md` 整体可用、与全站设计语言协调（2 P1 + 2 P2 已修，P3 保留建议）；GitHub 仓库与 GitHub Pages 已上线，v2.8 已推送（0fc5fd4）；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
 - **v2.9（已验收 · 2026-12-23）**：**站长后台**——新增 `admin.html` + `css/admin.css` + `js/admin.js`（`window.WFAdmin`）与 `supabase/schema-v2.9-admin.sql`（云端已执行：`admins` 管理员名单表 / `is_admin()` / 三条管理员删除 RLS / RPC `admin_overview`、`admin_list_users`、`admin_delete_footprint`；前端不可读管理员名单）；三态页面 + 概览 6 卡（用户 / 足迹 / 评论 / 点赞 / 关注 / 私信）+ 足迹 / 评论 / 用户三 tab + 删除确认弹层（默认焦点「取消」、Esc / 遮罩取消、先 RPC 后 `storage.remove`、storage 失败提示「记录已删，文件清理失败」）；头像菜单新增默认隐藏的「站长后台」入口仅管理员可见；`admin.html` 带 `noindex,nofollow`，不新增 rail 主导航项；验收：语法 **27/27**（js 24 + data 3）、本地 E2E **165/165**（§15 站长后台 11 条，15.1–15.8）、console error 0；QA `docs/回归报告-v2.9-找茬.md` 通过（P0=0、P1=0；P2=2 已修并复测关闭，P3=9 条备忘，独立探针 21/21 分组通过）；视觉走查 `docs/视觉走查-v2.9-青墨.md` 整体通过、与全站是一家（1 P1 + 4 P2 已全部只改 `css/admin.css` 修复，对比度 70/70 PASS，P3 9 条备忘）；GitHub 仓库与 GitHub Pages 已上线（v2.7 `a5b5bbc` → v2.8 `0fc5fd4` 已推送），v2.9 已推送上线（`3c1a816` → 线上冒烟补丁 `0ce0a8b` / `c5bb02a`）；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
-- **v3.0（2026-12-23）**：**我的足迹 · 秒开优化（修「点我的卡顿」）**——`me.html` / `js/me.js` / `css/me.css` / `js/store.js`；缓存先画 + 加载态 `#meLoading` + 出错态 `#meRetry`（失败不再误报「没有找到」）+ 云端读并行（看自己/未登录只发 3 个）+ `cloudRead` 18s/12s + 查询 `abortSignal` 与 `.retry(false)`（关掉 supabase SDK 内置重试叠加）；自查看空文案改为「去留下第一张」；验收：`verify` 语法 **27/27**、本地 E2E **165/165**、专项云 mock **15/15**（`.qa/e2e-me-v30.js`）；详见 `docs/我的足迹-v3.0-秒开优化.md`。
+- **v3.0（2026-12-23）**：**我的足迹 · 秒开优化（修「点我的卡顿」）**——`me.html` / `js/me.js` / `css/me.css` / `js/store.js`；缓存先画 + 加载态 `#meLoading` + 出错态 `#meRetry`（失败不再误报「没有找到」）+ 云端读并行（看自己/未登录只发 3 个）+ `cloudRead` 18s/12s + 查询 `abortSignal` 与 `.retry(false)`（关掉 supabase SDK 内置重试叠加）；自查看空文案改为「去留下第一张」；全站 11 页外部 `<script>` 统一 `defer`（并行下载）；验收：`verify` 语法 **27/27**、本地 E2E **165/165**、专项云 mock **15/15**（`.qa/e2e-me-v30.js`）；详见 `docs/我的足迹-v3.0-秒开优化.md`。
 
 ### Supabase 接入顺序（重要）
 

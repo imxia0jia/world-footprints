@@ -1,0 +1,896 @@
+/* ============================================================
+   世界足迹 · 站长后台（v2.9，css/admin.css）
+   ------------------------------------------------------------
+   只作用于 admin.html：门页 / 无权限页 / 管理视图 / 删除确认弹层
+   沿用全站变量：--bg-card / --gold / --font-serif / --ease / 胶囊按钮
+   全部使用 .ad- 前缀，不碰其它页面样式
+   ============================================================ */
+
+.ad-main {
+  position: relative;
+  min-height: 72vh;
+  padding-bottom: 48px;
+}
+
+/* ============================================================
+   一、门页（未登录 / 非云端模式）
+   ============================================================ */
+.ad-gate {
+  position: relative;
+  overflow: hidden;
+  padding: calc(var(--hd-h) + 64px) 0 110px;
+}
+
+.ad-gate-glow {
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 130%;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 58% at 22% 16%, rgba(227, 181, 106, 0.14), transparent 70%),
+    radial-gradient(38% 52% at 82% 4%, rgba(90, 210, 196, 0.09), transparent 72%);
+}
+
+.ad-gate-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ad-gate h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4vw, 3.15rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  margin: 14px 0 0;
+  text-wrap: balance;
+}
+
+.ad-gate-desc {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+}
+
+.ad-gate-note {
+  margin: 20px auto 0;
+  max-width: 540px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.ad-gate-note.is-err {
+  color: #f3c1b1;
+  border-color: rgba(240, 150, 120, 0.35);
+  background: rgba(240, 150, 120, 0.08);
+}
+
+.ad-gate-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.ad-gate-foot {
+  margin-top: 36px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   二、无权限页（已登录但非管理员）
+   ============================================================ */
+.ad-denied {
+  padding: calc(var(--hd-h) + 88px) 0 120px;
+}
+
+.ad-denied-inner {
+  max-width: 680px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ad-denied h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  margin: 14px 0 0;
+  text-wrap: balance;
+}
+
+.ad-denied-desc {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+}
+
+.ad-denied-actions {
+  margin-top: 28px;
+}
+
+/* ============================================================
+   三、管理视图：页头 + 概览
+   ============================================================ */
+.ad-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: calc(var(--hd-h) + 30px) 0 6px;
+}
+
+.ad-hero-text {
+  min-width: 0;
+}
+
+.ad-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  margin: 10px 0 0;
+}
+
+.ad-hello {
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.ad-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.ad-hero-actions .btn {
+  height: 38px;
+  padding: 0 18px;
+}
+
+.ad-updated {
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-alert {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(240, 150, 120, 0.35);
+  background: rgba(240, 150, 120, 0.08);
+  color: #f3c1b1;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.ad-overview {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.ad-stat {
+  position: relative;
+  padding: 16px 16px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(160deg, rgba(227, 181, 106, 0.09), rgba(14, 24, 38, 0.92) 46%),
+    var(--bg-card);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.ad-stat::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 0;
+  width: 30px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+.ad-stat:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.ad-stat-k {
+  color: var(--gold);
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+}
+
+.ad-stat-v {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ad-stat-s {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.ad-overview.is-loading .ad-stat-v {
+  opacity: 0.45;
+}
+
+/* ============================================================
+   四、内容管理：tabs + 列表
+   ============================================================ */
+.ad-manage {
+  margin-top: 28px;
+}
+
+.ad-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ad-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 10px 20px;
+  white-space: nowrap;
+  transition: color 0.25s, background 0.25s, box-shadow 0.25s;
+}
+
+.ad-tab:hover {
+  color: var(--ink);
+}
+
+.ad-tab:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.ad-tab.is-on {
+  background: linear-gradient(135deg, #f0cd8f, var(--gold) 45%, #c3903f);
+  color: #17110a;
+  font-weight: 600;
+  box-shadow: 0 8px 22px -12px rgba(227, 181, 106, 0.75);
+}
+
+.ad-tab-n {
+  font-style: normal;
+  font-size: 0.76rem;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-tab-n:empty {
+  display: none;
+}
+
+.ad-panel {
+  margin-top: 16px;
+}
+
+.ad-panel-err {
+  margin-bottom: 10px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(240, 150, 120, 0.35);
+  background: rgba(240, 150, 120, 0.08);
+  color: #f3c1b1;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.ad-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ad-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.25s, background 0.25s;
+}
+
+.ad-row:hover {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ad-thumb {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #05090f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.1;
+}
+
+.ad-thumb.has-img {
+  padding: 0;
+}
+
+.ad-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ad-thumb-ico {
+  font-size: 1.05rem;
+  line-height: 1;
+  font-family: var(--font-serif);
+  color: var(--gold);
+}
+
+.ad-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ad-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.ad-nick {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ad-place {
+  color: var(--gold);
+}
+
+.ad-fp-ref {
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+}
+
+.ad-time {
+  color: var(--muted);
+  font-size: 0.76rem;
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-msg {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ad-del {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 16px;
+  color: #f2b4a2;
+  border-color: rgba(242, 150, 130, 0.28);
+}
+
+.ad-del:hover {
+  color: #ffd9cd;
+  border-color: rgba(242, 150, 130, 0.6);
+  background: rgba(242, 120, 100, 0.12);
+}
+
+/* ---------- 空态 / 骨架 ---------- */
+.ad-empty {
+  padding: 46px 20px;
+  text-align: center;
+  border-radius: 18px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+.ad-empty-ico {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.ad-empty-title {
+  margin-top: 10px;
+  font-family: var(--font-serif);
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.ad-empty-desc {
+  margin-top: 4px;
+  font-size: 0.86rem;
+}
+
+.ad-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ad-sk-row {
+  height: 84px;
+  min-height: 0;
+  border-radius: 16px;
+  opacity: 0.55;
+}
+
+/* ---------- 用户表格 ---------- */
+.ad-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  -webkit-overflow-scrolling: touch;
+}
+
+.ad-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ad-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--gold);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ad-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--ink-soft);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ad-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ad-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ad-u-nick {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ad-u-mail {
+  color: var(--ink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.ad-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-table th.ad-num {
+  text-align: right;
+}
+
+.ad-foot-note {
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   五、删除确认弹层
+   ============================================================ */
+.ad-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.26s var(--ease), visibility 0s linear 0.26s;
+}
+
+.ad-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.26s var(--ease), visibility 0s linear 0s;
+}
+
+.ad-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.ad-confirm-panel {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 24px 24px 20px;
+  border-radius: 22px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(170deg, #101c2d, var(--bg-card) 62%);
+  box-shadow: var(--shadow);
+  transform: translateY(8px) scale(0.98);
+  transition: transform 0.28s var(--ease);
+}
+
+.ad-modal.is-open .ad-confirm-panel {
+  transform: none;
+}
+
+.ad-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.3s, border-color 0.3s, background 0.3s;
+}
+
+.ad-modal-close:hover,
+.ad-modal-close:focus-visible {
+  color: var(--gold);
+  border-color: var(--line-strong);
+  background: rgba(227, 181, 106, 0.1);
+}
+
+.ad-eyebrow {
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+
+#adConfirmTitle {
+  margin: 8px 0 0;
+  padding-right: 42px;
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+
+.ad-confirm-quote {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ad-q-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.ad-q-top b {
+  color: var(--ink);
+}
+
+.ad-q-top span {
+  color: var(--gold);
+}
+
+.ad-q-top time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-q-body {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ad-confirm-warn {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(240, 150, 120, 0.55);
+  color: #f3c1b1;
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.ad-confirm-err {
+  margin-top: 10px;
+  color: #ffb3a0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.ad-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.ad-confirm-actions .btn {
+  min-width: 104px;
+  height: 40px;
+  padding: 0 18px;
+}
+
+.btn.ad-danger {
+  background: linear-gradient(135deg, #f1a48a, #e58b6e 52%, #cf6f55);
+  color: #1d0b06;
+  box-shadow: 0 10px 26px -12px rgba(201, 88, 63, 0.7);
+}
+
+.btn.ad-danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -14px rgba(201, 88, 63, 0.8);
+}
+
+.btn.ad-danger:disabled {
+  opacity: 0.86;
+  transform: none;
+}
+
+/* ============================================================
+   六、响应式
+   ============================================================ */
+@media (max-width: 1023px) {
+  .ad-overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .ad-hero {
+    align-items: flex-start;
+  }
+
+  .ad-time {
+    margin-left: 0;
+  }
+
+  .ad-row {
+    flex-wrap: wrap;
+  }
+
+  .ad-row-main {
+    flex: 1 1 calc(100% - 72px);
+  }
+
+  .ad-del {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .ad-gate,
+  .ad-denied {
+    padding-top: calc(var(--hd-h) + 44px);
+    padding-bottom: 80px;
+  }
+
+  .ad-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ad-stat {
+    padding: 14px 13px 12px;
+    border-radius: 16px;
+  }
+
+  .ad-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .ad-tab {
+    flex: 1 1 0;
+    padding: 10px 8px;
+  }
+
+  .ad-row {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+
+  .ad-row-main {
+    flex-basis: calc(100% - 58px);
+  }
+
+  .ad-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+  }
+
+  .ad-msg {
+    -webkit-line-clamp: 3;
+  }
+
+  .ad-confirm-panel {
+    padding: 20px 16px 16px;
+  }
+
+  .ad-confirm-actions {
+    justify-content: stretch;
+  }
+
+  .ad-confirm-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-modal,
+  .ad-modal.is-open,
+  .ad-confirm-panel,
+  .ad-stat,
+  .ad-row,
+  .ad-tab {
+    transition: none;
+  }
+
+  .ad-stat:hover,
+  .ad-row:hover,
+  .btn.ad-danger:hover {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   七、回到顶部（v2.9 视觉走查补丁）
+   admin.html 不加载 about / guides / report 的页内样式，
+   .to-top 此前没有任何规则、退回原生按钮；这里补齐全站一致样式，
+   并在 ≤1023 避让底栏与「＋」发布 FAB（与 about.css 同一套口径）
+   ============================================================ */
+.to-top {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 90;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 18, 32, 0.82);
+  backdrop-filter: blur(10px);
+  color: var(--gold);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.4s, transform 0.4s, background 0.3s;
+}
+
+.to-top.is-show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.to-top:hover {
+  background: rgba(227, 181, 106, 0.16);
+}
+
+@media (max-width: 1023px) {
+  .to-top {
+    right: 78px;
+    bottom: 80px;
+  }
+}
+
+@media (max-width: 640px) {
+  .to-top {
+    width: 46px;
+    height: 46px;
+    right: 78px;
+    bottom: 78px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .to-top {
+    transition: none;
+  }
+
+  .to-top.is-show {
+    transform: none;
+  }
+}

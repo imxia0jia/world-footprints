@@ -21,6 +21,8 @@ window.WFAuth = (function () {
   let mode = "local";
   let sb = null;
   let session = null;
+  let isAdmin = false;        /* v2.9：仅 rpc('is_admin') 返回 true 时为 true，登出即重置 */
+  let adminProbedFor = null;  /* 已核对过站长身份的会话 id，避免重复请求 */
   const listeners = [];
   let tab = "in";
   let busy = false;
@@ -108,6 +110,11 @@ window.WFAuth = (function () {
   /* ---------------- 会话 ---------------- */
   function setSession(next, silent) {
     const prevId = session ? session.id : null;
+    /* v2.9 找茬：换号（含跨标签页/回页签发现会话换人）时先清掉上一位的站长标记，避免入口串号闪现 */
+    if (prevId !== (next ? next.id : null)) {
+      isAdmin = false;
+      adminProbedFor = null;
+    }
     session = next;
     if (next) localStorage.setItem(NICK_KEY, next.nickname || "");
     else localStorage.removeItem(NICK_KEY);
@@ -258,7 +265,7 @@ window.WFAuth = (function () {
       '<div class="auth-panel" data-panel="forgot" hidden>' +
       '<p class="auth-eyebrow">FORGOT PASSWORD</p>' +
       '<h2>找回密码</h2>' +
-      '<p class="auth-sub">演示站暂未开放邮件找回密码。忘了密码的话，换一个邮箱重新注册一个账号就行（演示账号密码见 README）。</p>' +
+      '<p class="auth-sub">演示站暂未开放邮件找回密码。忘了密码的话，换一个邮箱重新注册一个账号就行（演示账号密码向作者索取）。</p>' +
       '<p class="auth-note" id="forgotNote"></p>' +
       '<p class="auth-err" id="forgotErr" role="alert" hidden></p>' +
       '<p class="auth-switch"><button type="button" class="btn btn-primary btn-block" data-panel-go="main">我知道了，回去登录</button></p>' +
@@ -335,7 +342,7 @@ window.WFAuth = (function () {
       const note = $("#forgotNote");
       if (note) {
         note.innerHTML = mode === "cloud"
-          ? "提示：演示账号的密码见 README；也可以直接注册一个新账号。"
+          ? "提示：演示账号的密码向作者索取；也可以直接注册一个新账号。"
           : "本地演示模式：账号只存在这台电脑的浏览器里，重新注册一个即可。";
       }
       const err = $("#forgotErr"); if (err) err.hidden = true;
@@ -650,8 +657,38 @@ window.WFAuth = (function () {
     report: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3.5h9.2L19 7.3V20a.8.8 0 0 1-.8.8H6a.8.8 0 0 1-.8-.8V4.3A.8.8 0 0 1 6 3.5z" stroke-linejoin="round"/><path d="M15 3.6V7.4h3.8" stroke-linejoin="round"/><path d="M9 12h6M9 15.6h6" stroke-linecap="round"/></svg>',
     follow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9.5" cy="9" r="3.2"/><path d="M3.8 19c.8-3.2 3.1-4.8 5.7-4.8 1.3 0 2.5.4 3.5 1.1" stroke-linecap="round"/><path d="M17.5 8.5v6M14.5 11.5h6" stroke-linecap="round"/></svg>',
     wall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 14l4-3.5 3.5 3 3-2.5 6 5"/></svg>',
+    admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.5 5 6v5.2c0 4.3 2.9 7.6 7 9.3 4.1-1.7 7-5 7-9.3V6z" stroke-linejoin="round"/><path d="M9.2 12l2 2 3.6-4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M17 8l4 4-4 4M21 12H10"/></svg>'
   };
+
+  /* v2.9 站长后台入口：默认隐藏，只有云端模式下 rpc('is_admin') 返回 true 才显示 */
+  function applyAdminEntry() {
+    const link = $("#userMenuAdmin");
+    if (link) link.hidden = !(session && isAdmin);
+  }
+
+  function refreshAdminEntry() {
+    if (!session) {
+      isAdmin = false;
+      adminProbedFor = null;
+      applyAdminEntry();
+      return;
+    }
+    applyAdminEntry();
+    if (mode !== "cloud" || !sb || typeof sb.rpc !== "function") return;
+    if (adminProbedFor === session.id) return;
+    adminProbedFor = session.id;
+    const who = session.id;
+    withTimeout(sb.rpc("is_admin"), 5000, "核对站长权限").then(function (res) {
+      if (!session || session.id !== who) return;
+      isAdmin = !!(res && res.data === true);
+      applyAdminEntry();
+    }).catch(function () {
+      if (!session || session.id !== who) return;
+      isAdmin = false;
+      applyAdminEntry();
+    });
+  }
 
   function bindUserMenu() {
     const btn = $("#userBtn");
@@ -691,10 +728,14 @@ window.WFAuth = (function () {
           '<a href="me.html?nick=' + encodeURIComponent(nick) + '">' + SVG.me + "我的足迹</a>" +
           '<a href="follows.html">' + SVG.follow + "我的关注</a>" +
           '<a href="wall.html">' + SVG.wall + "去足迹墙</a>" +
+          '<a href="admin.html" id="userMenuAdmin"' + (isAdmin ? "" : " hidden") + ">" + SVG.admin + "站长后台</a>" +
           '<button type="button" data-auth-out>' + SVG.out + "退出登录</button>" +
           "</div>";
         bindUserMenu();
+        refreshAdminEntry();
       } else {
+        isAdmin = false;
+        adminProbedFor = null;
         chip.innerHTML =
           '<button class="user-btn" type="button" data-auth-open>' +
           '<span class="ub-avatar">登</span><span class="ub-name">登录</span></button>';

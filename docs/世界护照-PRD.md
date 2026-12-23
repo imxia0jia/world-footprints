@@ -622,7 +622,7 @@ function collect(rows, rawNick) {
 | 存储 | 不新增 localStorage key；复用 `wf_nickname` 与 Supabase 登录态；`stamp` 只走 URL，不写持久状态 |
 | localStorage / 数据表 | 不新增任何表、字段、RPC、Bucket 对象；`supabase/schema.sql` 保持原样 |
 
-### 7.5 给前端 / 视觉的开工顺序
+### 7.5 给前端 / 视觉的实施顺序
 
 1. 前端：先写 `js/stamp.js`（M1），用浏览器控制台按 §3.4 的数据核对一遍，再动页面。
 2. 视觉与前端可并行：视觉按 §2.4 出纸面与印章的视觉稿或直接给 CSS 变量/尺寸确认；前端按 §2.2 搭壳与网格。

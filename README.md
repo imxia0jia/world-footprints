@@ -7,15 +7,16 @@
 所有人都能看到、能评论。
 
 > 课程作业项目 / 原生 HTML + CSS + JavaScript 实现，无框架、无构建工具。
-> 现在是十页面结构：**首页（地图 + 精选）**、**足迹墙（像群聊一样的动态流）**、
+> 现在是十一页面结构：**首页（地图 + 精选）**、**足迹墙（像群聊一样的动态流）**、
 > **地标图鉴**、**我的足迹**、**关注列表**、**关于页（由来与初心）**、
-> **世界护照**、**旅人私信**、**世界攻略**、**2026 旅人年鉴**；
+> **世界护照**、**旅人私信**、**世界攻略**、**2026 旅人年鉴**、**站长后台（仅管理员，v2.9）**；
 > 外壳参考抖音：左侧一条竖排导航 + 顶栏搜索，中间才是内容，窄屏自动变成底部标签栏。
 >
 > **v2「最强版」新增**（详见下文「v2 最强版」一节）：世界护照（24 枚汉字印章）、好友私信（互关才能聊）、
 > 此刻世界滚动条、个人足迹路线连线 + 六大洲点亮、旅人称号 + 集章海报，以及「世界留言簿」全站概念包装；
 > **v2.5 / v2.6 追加**：已读秒回、首页「N 位旅人在线」、24 地标扩容、世界攻略 + 行程拼盘；
 > **v2.7 / v2.8 追加**：2026 旅人年鉴（七章年度报告 + 海报）、首页「世界节日」祝福与提醒（15 地区 + 贺卡）。
+> **v2.9 追加**：站长后台（`admin.html`，仅管理员；概览 6 卡 + 足迹 / 评论 / 用户管理 + 删除确认弹层；`admins` / `is_admin()` / RLS / RPC 已就绪）。
 
 ---
 
@@ -29,9 +30,10 @@
 | `messages.html` | **旅人私信**：只有**互相关注**的好友能互发；双栏（最近对话 / 好友）→ 聊天气泡、乐观发送、失败重试、已读、**当前会话 3s 轮询（页签隐藏自动暂停，失败退避）**、列表/未读约 15s 刷新、发送 600ms 频繁保护、`?with=用户id` 深链、窄屏单栏；**v2.4 已接 Supabase Realtime**（`WFStore.subscribeMessages`，`messages` 表本来就在 `supabase_realtime` 发布，RLS 只投递收发双方）：新消息秒级上屏（`id` / `client_id` 去重）、底部自动滚动否则提示「有新消息 ↓」、自动标已读、`#msgLive` 无障碍播报、非当前会话左栏实时更新；3s 轮询保留兜底，断线 / 本地演示静默降级；**v2.5 已读秒回**：`subscribeMessages` 增 `onUpdate`，对方标已读后发送方气泡「送达」秒变「已读」（实测约 1s） |
 | `guides.html` | **世界攻略（v2.6）**：24 张攻略卡（封面 / GUIDE No. / 建议天数 / 最佳季节 / hook）、大洲筛选 chips（全部 24 · 亚洲 9 · 欧洲 7 · 非洲 2 · 北美洲 2 · 南美洲 2 · 大洋洲 2）+ 搜索（地标名/国家）、详情弹层（怎么去 / 亮点×3 / 贴士×3 / 拍照 / 路线 / 顺路 + 「看地标详情」「去打卡」，`#<id>` 深链、Esc 关闭）、**行程拼盘**（按 2/3/5/7 天装箱，同大洲优先连排、不重复、尽量用满、可「换一组」）、空态与首屏「出行前请以官方最新公告为准」 |
 | `report.html` | **2026 旅人年鉴（v2.7）**：把既有足迹数据纯派生为七章年度报告（数字 / 大洲 / 月份 / 高光 / 同路人 / 下一站 / 年度关键词）+ 750×1334 海报；`report.html?nick=阿柚` 看别人；未登录门页、查无此人/匿名与 0 足迹空态；不增加 rail 主导航项 |
+| `admin.html` | **站长后台（v2.9，仅管理员）**：三态（未登录门页 / 非管理员无权限页 / 管理员视图）；概览 6 卡 + 足迹 / 评论 / 用户三 tab + 删除确认弹层；头像菜单入口仅管理员可见、默认隐藏；`noindex,nofollow`；不增加 rail 主导航项 |
 
 左侧导航在原有「首页 / 地图 / 足迹墙 / 图鉴 / 我的」之间新增「**攻略**」「**护照**」「**消息**」三项，消息带未读红点；
-顶栏头像菜单新增「我的护照 / 我的消息 / 2026 年鉴」。
+顶栏头像菜单新增「我的护照 / 我的消息 / 2026 年鉴 / 站长后台（仅管理员可见，默认隐藏）」。
 
 ### v2 功能清单
 
@@ -44,14 +46,15 @@
 - **同路人 · 足迹重合度（v2.3）**：护照页 / 关注页按 Jaccard 相似度展示两人的足迹重合度与共同地标（`js/match.js` 纯函数，仅计有 `landmark_id` 的足迹，零新表）
 - **此刻在线（v2.5）**：首页首屏显示「N 位旅人在线」（`#nowOnline` / `#nowOnlineNum`）；`store.js` / `net.js` 新增 `subscribePresence`（channel `wf:online`，统计有非空 meta 的连接数），本地模式或断线自动保持 hidden；真机 2 人在线、关页 3 秒内回落
 - **世界攻略 + 行程拼盘（v2.6）**：`guides.html` + `css/guides.css` + `js/guides.js`（`window.WFGuides`）+ `data/guides.js`（24 个地标各 9 字段）；24 张攻略卡 + 大洲 chips（全部 24 · 亚洲 9 · 欧洲 7 · 非洲 2 · 北美洲 2 · 南美洲 2 · 大洋洲 2）+ 搜索（地标名/国家）；详情弹层含怎么去 / 亮点×3 / 贴士×3 / 拍照 / 路线 / 顺路 + 「看地标详情」「去打卡」，支持 `guides.html#<id>` 深链、Esc 关闭、焦点圈定/归还与 `aria-modal`；行程拼盘按 `days` 确定性装箱（2/3/5/7 天，同大洲优先连排、不重复、尽量用满、可「换一组」）；不写票价与精确开放时间，首屏提示「出行前请以官方最新公告为准」；全站 `rail-nav` 加「攻略」，index 今日一景旁、图鉴入口与 `app.js` 详情弹窗均有攻略入口
-- **2026 旅人年鉴（v2.7）**：新增 `report.html` + `css/report.css` + `js/report.js`（`window.WFReport`），把既有足迹数据**纯派生**为可逐屏翻开的年度报告（**零新 SQL、零新表、零新请求**，本地/云端均可用）：封面 Hero（`WORLD FOOTPRINTS · ANNUAL REPORT` / `2026` + `旅人年鉴`）→ 第一章数字（盖章 N/24、足迹、大洲 N/6、自由地点、获赞/回话）→ 第二章大洲（六格固定顺序）→ 第三章月份（1–12 月热力 + 高峰月）→ 第四章年度高光（获赞+评论最高足迹，展示封面/message/地点/日期）→ 第五章同路人（Jaccard TOP3）→ 第六章下一站（排除累计已盖章 TOP3，带「看攻略」「去打卡」，集满 24 显示「24 枚已集满」）→ 结尾年度关键词 + 750×1334 Canvas 海报弹层（`#rpPosterModal`，下载 PNG / 复制年鉴链接，Esc/遮罩关闭与焦点归还）；支持 `report.html?nick=<昵称>` 看别人、未登录门页（「登录后翻开你的 2026 旅人年鉴」+ 阿柚快捷入口）、查无此人/匿名空态、0 足迹六档空态；入口：头像菜单「2026 年鉴」、`me.html` 护照旁「翻开我的 2026 年鉴 →」、`passport.html` 操作区（自己 / `?nick=` 两种态）；不改 rail 主导航项数量；文案见 `docs/旅人年鉴-v2.7-文案.md`，需求见 `docs/旅人年鉴-v2.7-PRD.md`。**验收（2026-12-22）**：`node scripts/verify.mjs` 全绿 —— 语法 24/24（js 22 + data 2）、本地 E2E 140/140（新增 §13 共 21 条）、console error 0；截图见 `.qa/shots-v27/`（7 张：report 桌面首屏 / 中段 / 海报弹层 / 390 窄屏 / 门页 / 查无此人 / 空态）；注：PRD 示例数字按真实种子数据校正为「盖章 2/24、亚洲 1:欧洲 1（并列取先 → 东方漫游者）」；QA `docs/回归报告-v2.7-找茬.md`（结论：通过，P1/P2 已关闭；2 个 P2 已修，P3 备忘）；视觉走查 `docs/视觉走查-v2.7-青墨.md`（无 P1、整体可用；P2 三项与 P3 一项已修，其余 P3 建议未改）；打包：v2.7 / v2.8 功能随 v2.9 打包，zip 文件数/大小与桌面副本随 v2.9 发布一起实测回填。
-- **世界节日 · 节日祝福与提醒（v2.8）**：首页新增 `#festivalStrip`（位于「此刻世界」之后、「今日一景」之前）：三态 `today`（今天过节→祝福语 +「生成节日贺卡」）/ `soon`（≤14 天→预祝提醒 +「提前写张贺卡」）/ `later`（其余日子→「下个节日」紧凑行）；地区按 `localStorage wf_region_v1` → 浏览器时区 → `cn` 三级回退，支持 15 个地区 + `global` 切换；数据 `data/holidays.js`（`window.WFHolidays`，15 地区 + global 共 **113 条**，2026/2027 已核对；固定日期 75 条 + 农历/浮动日期 38 条；仅作祝福/提醒，不代表各地官方放假安排）；`js/festival.js`（`window.WFFestival`）+ `css/festival.css`（`fs-` 前缀，沿用既有设计变量）；节日贺卡弹层 `#fsCardModal`：**1080×1440 Canvas** 纯本地绘制、下载 `wf-festival-{id}-{YYYYMMDD}.png`、复制祝福语；零新 SQL、零新表、零新请求；不改其它页面与 rail 导航；文案与日期来源见 `docs/世界节日-v2.8-文案与日期.md`，需求见 `docs/世界节日-v2.8-PRD.md`。**验收（2026-12-23）**：语法 **26/26**（js 23 + data 3）、本地 E2E **154/154**（§14 新增 14 条：14.1–14.11 + 14.4b/14.5b/14.6b）、console error 0；QA `docs/回归报告-v2.8-找茬.md` 结论**通过、P1/P2 已关闭**（唯一 P1 为 E2E 断言硬耦合真实日期的测试代码修复，产品代码 0 改动；另有 7 条 P3 备忘）；视觉走查 `docs/视觉走查-v2.8-青墨.md` 结论**整体可用、与全站设计语言协调**（2 P1 + 2 P2 均在 `css/festival.css` 修复：P1-1 地区弹层被 `#daily` 盖住，`.fs-card` animation `both`→`backwards`；P1-2 ≤520px 弹层溢出；P2-1 ≤1023 弹层 `max-height:min(260px,30dvh)`；P2-2 `.fs-note` 对比度 3.36→5.17；P3 保留建议如 Windows 国旗 emoji 显示两字母）；打包：v2.8 功能随 v2.9 打包，zip 文件数/大小与桌面副本随 v2.9 发布一起实测回填。
+- **2026 旅人年鉴（v2.7）**：新增 `report.html` + `css/report.css` + `js/report.js`（`window.WFReport`），把既有足迹数据**纯派生**为可逐屏翻开的年度报告（**零新 SQL、零新表、零新请求**，本地/云端均可用）：封面 Hero（`WORLD FOOTPRINTS · ANNUAL REPORT` / `2026` + `旅人年鉴`）→ 第一章数字（盖章 N/24、足迹、大洲 N/6、自由地点、获赞/回话）→ 第二章大洲（六格固定顺序）→ 第三章月份（1–12 月热力 + 高峰月）→ 第四章年度高光（获赞+评论最高足迹，展示封面/message/地点/日期）→ 第五章同路人（Jaccard TOP3）→ 第六章下一站（排除累计已盖章 TOP3，带「看攻略」「去打卡」，集满 24 显示「24 枚已集满」）→ 结尾年度关键词 + 750×1334 Canvas 海报弹层（`#rpPosterModal`，下载 PNG / 复制年鉴链接，Esc/遮罩关闭与焦点归还）；支持 `report.html?nick=<昵称>` 看别人、未登录门页（「登录后翻开你的 2026 旅人年鉴」+ 阿柚快捷入口）、查无此人/匿名空态、0 足迹六档空态；入口：头像菜单「2026 年鉴」、`me.html` 护照旁「翻开我的 2026 年鉴 →」、`passport.html` 操作区（自己 / `?nick=` 两种态）；不改 rail 主导航项数量；文案见 `docs/旅人年鉴-v2.7-文案.md`，需求见 `docs/旅人年鉴-v2.7-PRD.md`。**验收（2026-12-22）**：`node scripts/verify.mjs` 全绿 —— 语法 24/24（js 22 + data 2）、本地 E2E 140/140（新增 §13 共 21 条）、console error 0；截图见 `.qa/shots-v27/`（7 张：report 桌面首屏 / 中段 / 海报弹层 / 390 窄屏 / 门页 / 查无此人 / 空态）；注：PRD 示例数字按真实种子数据校正为「盖章 2/24、亚洲 1:欧洲 1（并列取先 → 东方漫游者）」；QA `docs/回归报告-v2.7-找茬.md`（结论：通过，P1/P2 已关闭；2 个 P2 已修，P3 备忘）；视觉走查 `docs/视觉走查-v2.7-青墨.md`（无 P1、整体可用；P2 三项与 P3 一项已修，其余 P3 建议未改）；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
+- **世界节日 · 节日祝福与提醒（v2.8）**：首页新增 `#festivalStrip`（位于「此刻世界」之后、「今日一景」之前）：三态 `today`（今天过节→祝福语 +「生成节日贺卡」）/ `soon`（≤14 天→预祝提醒 +「提前写张贺卡」）/ `later`（其余日子→「下个节日」紧凑行）；地区按 `localStorage wf_region_v1` → 浏览器时区 → `cn` 三级回退，支持 15 个地区 + `global` 切换；数据 `data/holidays.js`（`window.WFHolidays`，15 地区 + global 共 **113 条**，2026/2027 已核对；固定日期 75 条 + 农历/浮动日期 38 条；仅作祝福/提醒，不代表各地官方放假安排）；`js/festival.js`（`window.WFFestival`）+ `css/festival.css`（`fs-` 前缀，沿用既有设计变量）；节日贺卡弹层 `#fsCardModal`：**1080×1440 Canvas** 纯本地绘制、下载 `wf-festival-{id}-{YYYYMMDD}.png`、复制祝福语；零新 SQL、零新表、零新请求；不改其它页面与 rail 导航；文案与日期来源见 `docs/世界节日-v2.8-文案与日期.md`，需求见 `docs/世界节日-v2.8-PRD.md`。**验收（2026-12-23）**：语法 **26/26**（js 23 + data 3）、本地 E2E **154/154**（§14 新增 14 条：14.1–14.11 + 14.4b/14.5b/14.6b）、console error 0；QA `docs/回归报告-v2.8-找茬.md` 结论**通过、P1/P2 已关闭**（唯一 P1 为 E2E 断言硬耦合真实日期的测试代码修复，产品代码 0 改动；另有 7 条 P3 备忘）；视觉走查 `docs/视觉走查-v2.8-青墨.md` 结论**整体可用、与全站设计语言协调**（2 P1 + 2 P2 均在 `css/festival.css` 修复：P1-1 地区弹层被 `#daily` 盖住，`.fs-card` animation `both`→`backwards`；P1-2 ≤520px 弹层溢出；P2-1 ≤1023 弹层 `max-height:min(260px,30dvh)`；P2-2 `.fs-note` 对比度 3.36→5.17；P3 保留建议如 Windows 国旗 emoji 显示两字母）；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
+- **站长后台（v2.9）**：新增 `admin.html` + `css/admin.css` + `js/admin.js`（`window.WFAdmin`），三态页面（未登录门页 / 非管理员无权限页 / 管理员视图）；管理员视图 = 概览 6 卡（用户 / 足迹 / 评论 / 点赞 / 关注 / 私信）+「足迹 / 评论 / 用户」三 tab + 刷新；删除确认弹层默认焦点「取消」、Esc / 遮罩取消、焦点归还；删足迹先 `rpc('admin_delete_footprint', { p_id })` 成功后再 `storage.remove` 清理照片/视频，storage 失败 toast「记录已删，文件清理失败」；头像菜单新增默认隐藏的「站长后台」入口，仅管理员登录后显示，登出/换号先清旧视图并重置 `isAdmin`；`admin.html` 带 `noindex,nofollow`，不新增 rail 主导航项；`supabase/schema-v2.9-admin.sql`（云端已执行：`admins` 表 / `is_admin()` / 三条管理员删除 RLS / RPC `admin_overview`、`admin_list_users`、`admin_delete_footprint`）；零回退 v2.7/v2.8；需求见 `docs/站长后台-v2.9-PRD.md`。**验收（2026-12-23）**：语法 **27/27**（js 24 + data 3；新增 `js/admin.js`）、本地 E2E **165/165**（§15 站长后台 11 条：15.1–15.8）、console error 0；QA `docs/回归报告-v2.9-找茬.md` 通过（P0=0、P1=0；P2=2 已修并复测关闭；P3=9 备忘；独立探针 21/21 分组通过）；视觉走查 `docs/视觉走查-v2.9-青墨.md` 整体通过、与全站是一家（1 P1 + 4 P2 已全部只改 `css/admin.css` 修复，对比度 70/70 PASS，P3 9 条备忘）；GitHub 仓库与 GitHub Pages 已上线（v2.7 `a5b5bbc` → v2.8 `0fc5fd4` 已推送），v2.9 验收通过随本次提交推送上线；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
 - **个人足迹 D3**：`me.html` 地图按时间顺序用金色虚线把足迹连成**路线**（右上角「路线 · 开/关」）；统计条下方 6 个大洲徽标（已点亮金底、未点亮细框）
 - **旅人称号 + 集章海报（D4）**：0 初来乍到 / 1–3 刚刚启程 / 4–8 跨洲旅人 / 9–14 远行者 / 15–20 环球候补 / 21–24 环球集章家（v2.6 起按 24 枚体系重新标定，`js/stamp.js` 与 `js/poster.js` 同规则）；护照页与个人页摘要卡显示称号；
   护照页「生成我的集章海报」→ Canvas 750×1334 纯绘制（不加载外域图片，离线也能生成；v2.6 起 24 枚章按 6×4 排布）→ 弹层预览 + 下载 PNG + 系统分享
 - **世界留言簿（D1）**：全站 9 个页面的 `<title>`、meta、首屏 eyebrow、关于页新增「为什么叫世界留言簿」小节、全站页脚副标统一
 
-### 版本日志（v2.0 → v2.8）
+### 版本日志（v2.0 → v2.9）
 
 - **v2.0**：世界护照（原 12 枚章）+ 好友私信（互关才能聊）+ 此刻世界滚动条 + 个人足迹路线/六大洲 + 旅人称号/集章海报 + 「世界留言簿」D1 概念包装
 - **v2.1**：Storage 删除策略 `photos_delete_own`；删足迹同步清 Storage 图片/视频/封面
@@ -60,21 +63,23 @@
 - **v2.4**：私信秒达——`subscribeMessages` 接 Realtime（实测 354ms 上屏），3s 轮询保留兜底
 - **v2.5**：实时收官——`subscribeTable` / `subscribeMessages` 增 `onUpdate`、新增 `subscribePresence`（channel `wf:online`）；**已读秒回**（对方已读→发送方气泡「送达」秒变「已读」，约 1s）；首页 `#nowOnline`「**N 位旅人在线**」（真机 2 人、关页 3 秒内回落；本地/断线 hidden）
 - **v2.6**：**地标扩容 12→24**（`data/landmarks.js` 追加 12 条、12 张新封面 1400×1050 来源 `docs/图片来源-v2.6.md`、全站硬编码 12→动态 `LANDMARKS.length`/静态回退 24；图鉴 24 卡、地图 24 点、护照 24 枚章 6×4、`passport.html`「PAGE 01 · 24 STAMPS」「COMPLETE 24/24」、海报 6×4）；**世界攻略 + 行程拼盘**（`guides.html` / `css/guides.css` / `js/guides.js`（`window.WFGuides`）/ `data/guides.js` 24 key；24 卡 + 大洲 chips + 搜索 + 详情弹层 + 2/3/5/7 天确定性装箱 + 空态 + 首屏提示；全站 rail 加「攻略」，index 今日一景旁/图鉴/app.js 详情弹窗均有入口）；称号档位按 24 枚体系重标定（0 初来乍到 / 1–3 刚刚启程 / 4–8 跨洲旅人 / 9–14 远行者 / 15–20 环球候补 / 21–24 环球集章家）；收尾已修 guides 窄屏筛选条溢出、海报大洲行 fitText + 底部两行上移、`guides.html` `<noscript>`、集满 COMPLETE 钢印不压格、to-top 避让发布 FAB、搜索框 focus-visible 金色描边、6 张弹层封面取景上移、360 顶栏微调；验收 语法 23/23、本地 E2E 119/119（§11 v2.5、§12 v2.6；新增 390 视口横向溢出 + 12.6b 称号档位断言）、console error 0；`pack.mjs` → zip 8.14MB / 120 文件，桌面副本 120 文件；`docs/回归报告-v2.6-找茬.md`（通过，P1/P2 已关闭）、`docs/视觉走查-v2.6-青墨.md`（含 360 顶栏补修记录）已生成
-- **v2.7（已验收 · 2026-12-22）**：**2026 旅人年鉴**——新增 `report.html` / `css/report.css` / `js/report.js`（`window.WFReport`），纯派生七章年度报告（数字 / 大洲 / 月份 / 高光 / 同路人 / 下一站 / 年度关键词）+ 750×1334 海报；支持 `report.html?nick=<昵称>`、未登录门页、查无此人/匿名与 0 足迹空态；**验收**：语法 24/24（js 22 + data 2；`data/holidays.js` 属 v2.8 数据，不计入 v2.7 口径）、本地 E2E 140/140（§13 新增 21 条，13.0–13.13）、console error 0；QA `docs/回归报告-v2.7-找茬.md` 通过、P1/P2 已关闭；视觉走查 `docs/视觉走查-v2.7-青墨.md` 无 P1、整体可用；GitHub 仓库与 GitHub Pages 已上线，v2.7 已推送；打包随 v2.9 发布一起实测回填（v2.7 / v2.8 功能随 v2.9 打包）。
+- **v2.7（已验收 · 2026-12-22）**：**2026 旅人年鉴**——新增 `report.html` / `css/report.css` / `js/report.js`（`window.WFReport`），纯派生七章年度报告（数字 / 大洲 / 月份 / 高光 / 同路人 / 下一站 / 年度关键词）+ 750×1334 海报；支持 `report.html?nick=<昵称>`、未登录门页、查无此人/匿名与 0 足迹空态；**验收**：语法 24/24（js 22 + data 2；`data/holidays.js` 属 v2.8 数据，不计入 v2.7 口径）、本地 E2E 140/140（§13 新增 21 条，13.0–13.13）、console error 0；QA `docs/回归报告-v2.7-找茬.md` 通过、P1/P2 已关闭；视觉走查 `docs/视觉走查-v2.7-青墨.md` 无 P1、整体可用；GitHub 仓库与 GitHub Pages 已上线，v2.7 已推送；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
 
-- **v2.8（已验收 · 2026-12-23）**：**世界节日 · 节日祝福与提醒**——`data/holidays.js`（`window.WFHolidays`，15 地区 + `global` 共 113 条，2026/2027 日期）+ `js/festival.js`（`window.WFFestival`）+ `css/festival.css`；首页 `#festivalStrip` 三态 today/soon≤14/later、15 地区切换（localStorage→时区→cn）、贺卡 1080×1440 Canvas（下载 `wf-festival-{id}-{YYYYMMDD}.png` / 复制祝福语）；零新 SQL/新表/新请求；验收：语法 **26/26**（js 23 + data 3）、本地 E2E **154/154**（§14 新增 14 条，14.1–14.11 + 14.4b/14.5b/14.6b）、console error 0；QA `docs/回归报告-v2.8-找茬.md` 通过、P1/P2 已关闭（唯一 P1 为 E2E 测试代码日期硬耦合修复，产品代码 0 改动；7 条 P3 备忘）；视觉走查 `docs/视觉走查-v2.8-青墨.md` 整体可用、与全站设计语言协调（2 P1 + 2 P2 已修，P3 保留建议）；GitHub 仓库与 GitHub Pages 已上线，v2.8 待统一提交推送；打包随 v2.9 发布一起实测回填。
+- **v2.8（已验收 · 2026-12-23）**：**世界节日 · 节日祝福与提醒**——`data/holidays.js`（`window.WFHolidays`，15 地区 + `global` 共 113 条，2026/2027 日期）+ `js/festival.js`（`window.WFFestival`）+ `css/festival.css`；首页 `#festivalStrip` 三态 today/soon≤14/later、15 地区切换（localStorage→时区→cn）、贺卡 1080×1440 Canvas（下载 `wf-festival-{id}-{YYYYMMDD}.png` / 复制祝福语）；零新 SQL/新表/新请求；验收：语法 **26/26**（js 23 + data 3）、本地 E2E **154/154**（§14 新增 14 条，14.1–14.11 + 14.4b/14.5b/14.6b）、console error 0；QA `docs/回归报告-v2.8-找茬.md` 通过、P1/P2 已关闭（唯一 P1 为 E2E 测试代码日期硬耦合修复，产品代码 0 改动；7 条 P3 备忘）；视觉走查 `docs/视觉走查-v2.8-青墨.md` 整体可用、与全站设计语言协调（2 P1 + 2 P2 已修，P3 保留建议）；GitHub 仓库与 GitHub Pages 已上线，v2.8 已推送（0fc5fd4）；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
+- **v2.9（已验收 · 2026-12-23）**：**站长后台**——新增 `admin.html` + `css/admin.css` + `js/admin.js`（`window.WFAdmin`）与 `supabase/schema-v2.9-admin.sql`（云端已执行：`admins` 管理员名单表 / `is_admin()` / 三条管理员删除 RLS / RPC `admin_overview`、`admin_list_users`、`admin_delete_footprint`；前端不可读管理员名单）；三态页面 + 概览 6 卡（用户 / 足迹 / 评论 / 点赞 / 关注 / 私信）+ 足迹 / 评论 / 用户三 tab + 删除确认弹层（默认焦点「取消」、Esc / 遮罩取消、先 RPC 后 `storage.remove`、storage 失败提示「记录已删，文件清理失败」）；头像菜单新增默认隐藏的「站长后台」入口仅管理员可见；`admin.html` 带 `noindex,nofollow`，不新增 rail 主导航项；验收：语法 **27/27**（js 24 + data 3）、本地 E2E **165/165**（§15 站长后台 11 条，15.1–15.8）、console error 0；QA `docs/回归报告-v2.9-找茬.md` 通过（P0=0、P1=0；P2=2 已修并复测关闭，P3=9 条备忘，独立探针 21/21 分组通过）；视觉走查 `docs/视觉走查-v2.9-青墨.md` 整体通过、与全站是一家（1 P1 + 4 P2 已全部只改 `css/admin.css` 修复，对比度 70/70 PASS，P3 9 条备忘）；GitHub 仓库与 GitHub Pages 已上线（v2.7 `a5b5bbc` → v2.8 `0fc5fd4` 已推送），v2.9 验收通过随本次提交推送上线；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
 ### Supabase 接入顺序（重要）
 
 1. **先**在 SQL Editor 跑 `supabase/schema.sql`（v1 基底：footprints / comments / likes / favorites / follows 五张业务表 + 存储桶）；
 2. **再**跑 `supabase/schema-v2.sql`（v2：`profiles` / `messages` 两张新表 + RLS + `owner_id` / `client_id` 列与旧表策略加固；整文件幂等，可重复执行）；
 3. **然后**跑 `supabase/schema-v2.1.sql`（v2.1 增量：Storage `photos_delete_own` 策略——登录用户可删自己上传的图片；以及旧数据 `owner_id` 回填参考 SQL，默认注释按需执行）；
 4. **再**跑 `supabase/schema-v2.3-realtime.sql`（v2.3 增量：把 `public.footprints` 加入 `supabase_realtime` 发布，供首页「此刻世界」实时刷新；幂等，可重复执行；不跑也不报错，只是退回 30s 轮询）；
-5. 用 `supabase/schema-v2.sql` 末尾「附录 B · 核对 SQL」与 `schema-v2.1.sql` 的核对查询检查表、索引、策略是否齐全；
-6. Dashboard → Authentication → URL Configuration：`Site URL` / `Redirect URLs` 配上你的站点地址（本地 file:// 调试可先用默认，部署后填线上地址）；
-7. Storage：确认 `footprints` 桶存在且允许图片/视频 MIME。
+5. 再跑 `supabase/schema-v2.9-admin.sql`（v2.9 增量：`admins` 管理员名单表、`is_admin()`、三条管理员删除 RLS、RPC `admin_overview` / `admin_list_users` / `admin_delete_footprint`；云端已执行，新环境需把站长账号绑定进 `admins`；幂等可重复执行）；
+6. 用 `supabase/schema-v2.sql` 末尾「附录 B · 核对 SQL」与 `schema-v2.1.sql` 的核对查询检查表、索引、策略是否齐全；
+7. Dashboard → Authentication → URL Configuration：`Site URL` / `Redirect URLs` 配上你的站点地址（本地 file:// 调试可先用默认，部署后填线上地址）；
+8. Storage：确认 `footprints` 桶存在且允许图片/视频 MIME。
 
-> ✅ **当前状态**：`supabase/schema.sql`、`supabase/schema-v2.sql`、`supabase/schema-v2.1.sql`、`supabase/schema-v2.3-realtime.sql` **均已在云端数据库执行**（Storage `photos_delete_own` 策略已生效、`public.footprints` 已加入 Realtime 发布、演示账号与演示数据已写入、私信可用）。
-> 新环境部署请按 `supabase/手动执行说明.md` 依次执行 `schema.sql` → `schema-v2.sql` → `schema-v2.1.sql` → `schema-v2.3-realtime.sql`。本地演示模式不受影响，全部 v2 / v2.3 功能（护照 / 私信 / ticker / 路线 / 海报 / 今日一景 / 同路人）与 v2.6 攻略 / 行程拼盘都能离线体验；v2.5 的已读秒回与在线人数在本地/断线时自动降级或隐藏。
+> ✅ **当前状态**：`supabase/schema.sql`、`supabase/schema-v2.sql`、`supabase/schema-v2.1.sql`、`supabase/schema-v2.3-realtime.sql` 与 v2.9 `supabase/schema-v2.9-admin.sql` **均已在云端数据库执行**（Storage `photos_delete_own` 策略已生效、`public.footprints` 已加入 Realtime 发布、演示账号与演示数据已写入、私信可用、`admins` 已绑定站长账号（已脱敏））。
+> 新环境部署请按 `supabase/手动执行说明.md` 依次执行 `schema.sql` → `schema-v2.sql` → `schema-v2.1.sql` → `schema-v2.3-realtime.sql` → `schema-v2.9-admin.sql`。本地演示模式不受影响，全部 v2 / v2.3 功能（护照 / 私信 / ticker / 路线 / 海报 / 今日一景 / 同路人）与 v2.6 攻略 / 行程拼盘都能离线体验；v2.5 的已读秒回与在线人数在本地/断线时自动降级或隐藏；站长后台只在云端模式且管理员登录后可用，本地模式显示门页说明。
 
 ### 演示账号（云端已有，密码已脱敏，向作者索取）
 
@@ -116,7 +121,7 @@ node e2e-v2-local.js
 覆盖：本地模式启动、导航与红点、注册 A → 发布新章 → 四分支提示条 → `?stamp=` 落章 + `replaceState` →
 24 格状态/下一枚/称号 → 护照详情弹层 → 集章海报生成（6×4 排布）→ 个人页大洲徽标/路线开关/护照摘要卡 →
 图鉴/墙/关注/关于页文案与 `#guestbook` 小节 → 注册 B + 互关 → 私信发送 → 未读红点 → 已读清除 → 移动端单栏 →
-关注页「发消息」入口 → 阿柚 2/24 护照 → v2.5 §11 已读秒回 / 此刻在线 → v2.6 §12 24 地标 / 攻略页 24 卡 / 大洲筛选与搜索 / 详情弹层 / 行程拼盘与深链 → v2.7 §13 旅人年鉴 21 条（13.0–13.13）→ v2.8 §14 世界节日 14 条（14.1–14.11 + 14.4b/14.5b/14.6b）。共 **154 项全部通过**（语法检查 **26/26**：js 23 + data 3，另计），无控制台/pageerror。
+关注页「发消息」入口 → 阿柚 2/24 护照 → v2.5 §11 已读秒回 / 此刻在线 → v2.6 §12 24 地标 / 攻略页 24 卡 / 大洲筛选与搜索 / 详情弹层 / 行程拼盘与深链 → v2.7 §13 旅人年鉴 21 条（13.0–13.13）→ v2.8 §14 世界节日 14 条（14.1–14.11 + 14.4b/14.5b/14.6b）→ v2.9 §15 站长后台 11 条（15.1–15.8）。共 **165 项全部通过**（语法检查 **27/27**：js 24 + data 3，另计），无控制台/pageerror。
 截图留档：`.qa/v2-index.png`、`.qa/v2-passport.png`、`.qa/v2-messages.png`、`.qa/v2-poster.png`。
 
 ### 自动化工作流（一键脚本 · `scripts/`）
@@ -125,17 +130,17 @@ node e2e-v2-local.js
 
 | 命令 | 做什么 | 耗时 |
 | --- | --- | --- |
-| `node scripts/verify.mjs` | **一键验收**：语法检查（v2.8 验收口径共 26 个文件：js 23 + data 3）→ 本地 E2E 154 项（含 §11 v2.5、§12 v2.6、§13 v2.7 共 21 条 13.0–13.13、§14 v2.8 共 14 条 14.1–14.11 + 14.4b/14.5b/14.6b）→ 结论。退出码 0=全过 / 1=有失败 | ≈1–2 分钟 |
-| `node scripts/verify.mjs --cloud` | 再加云端 E2E 79 项（真实 Supabase，会写/删测试数据；最近一次 v2 阶段结果 77 PASS / 0 FAIL / 2 SKIP，v2.6–v2.8 未重跑；跑完云端残留 `[QA]` 私信，清理 SQL：`delete from public.messages where content like '[QA]%';`） | 3–5 分钟 |
+| `node scripts/verify.mjs` | **一键验收**：语法检查（v2.9 验收口径共 27 个文件：js 24 + data 3）→ 本地 E2E 165 项（含 §11 v2.5、§12 v2.6、§13 v2.7 共 21 条 13.0–13.13、§14 v2.8 共 14 条 14.1–14.11 + 14.4b/14.5b/14.6b、§15 v2.9 站长后台 11 条 15.1–15.8）→ 结论。退出码 0=全过 / 1=有失败 | ≈1–2 分钟 |
+| `node scripts/verify.mjs --cloud` | 再加云端 E2E 79 项（真实 Supabase，会写/删测试数据；最近一次 v2 阶段结果 77 PASS / 0 FAIL / 2 SKIP，v2.6–v2.9 未重跑；跑完云端残留 `[QA]` 私信，清理 SQL：`delete from public.messages where content like '[QA]%';`） | 3–5 分钟 |
 | `node scripts/verify.mjs --syntax` | 只做语法检查 | <2 秒 |
 | `node scripts/pack.mjs` | **一键打包**：生成 `../世界足迹-期末作业.zip`（自动排除 `.qa` / `scripts` / `*.zip`），并检查无开发文件泄漏 | ≈5 秒 |
-| `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹`（v2.8 功能随 v2.9 打包；zip 文件数 / 大小与桌面副本文件数随 v2.9 发布一起实测回填） | ≈8 秒 |
+| `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹`；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23） | ≈8 秒 |
 | `node scripts/healthcheck.mjs` | **云端巡检**：Supabase 可达、5 张公开表行数、4 条演示足迹齐全、演示照片 HTTP 200、messages/profiles 匿名不可读（RLS 生效）、Confirm email 已关闭（`mailer_autoconfirm=true`）；正常 exit 0 / 异常 exit 1。加 `--quiet` 只输出一行结论 | ≈10 秒 |
 
-> 当前实测（2026-12-23 · v2.8 验收口径）：`verify` 语法 **26/26**（js 23 + data 3）、本地 E2E **154/154**（§14 新增 14 条，14.1–14.11 + 14.4b/14.5b/14.6b）、console error 0；QA `docs/回归报告-v2.8-找茬.md`（结论：通过，P1/P2 已关闭；唯一 P1 为 E2E 测试代码日期硬耦合修复，产品代码 0 改动；另有 7 条 P3 备忘）、视觉走查 `docs/视觉走查-v2.8-青墨.md`（整体可用、与全站设计语言协调；2 P1 + 2 P2 已修，P3 保留建议）；打包：v2.8 功能随 v2.9 打包，zip 文件数 / 大小与桌面副本随 v2.9 发布一起实测回填。
+> 当前实测（2026-12-23 · v2.9 验收口径）：`verify` 语法 **27/27**（js 24 + data 3；新增 `js/admin.js`）、本地 E2E **165/165**（§15 新增 11 条：15.1–15.8）、console error 0；QA `docs/回归报告-v2.9-找茬.md`（结论：通过，P0=0、P1=0；P2=2 已修并复测关闭；P3=9 条备忘；独立探针 21/21 分组通过）、视觉走查 `docs/视觉走查-v2.9-青墨.md`（整体通过、与全站是一家；1 P1 + 4 P2 已全部只改 `css/admin.css` 修复，对比度 70/70 PASS，P3 9 条备忘）；打包：zip 8.34 MB / 141 文件（泄漏检查通过），桌面副本 141 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
 > 定时巡检：可用豆包「定时任务」每天固定时间跑一条：`cd 项目目录 && node scripts/healthcheck.mjs --quiet`，失败时让它把异常项发出来。
 > 前置：本机有 Node 20+；`.qa/node_modules`（playwright-core）与 Edge 浏览器（仅 E2E 需要）；云端巡检需要能访问 supabase.co。
-> 部署信息（2026-12-23）：GitHub 仓库 <https://github.com/imxia0jia/world-footprints> 已建好，GitHub Pages 已上线 <https://imxia0jia.github.io/world-footprints/>；v2.8 待统一提交并推送，主分支 push 后由 GitHub Pages 自动发布（Vercel / Netlify 作为可选备用，尚未绑定）。
+> 部署信息（2026-12-23）：GitHub 仓库 <https://github.com/imxia0jia/world-footprints> 已建好，GitHub Pages 已上线 <https://imxia0jia.github.io/world-footprints/>；v2.7（`a5b5bbc`）→ v2.8（`0fc5fd4`）已推送，v2.9 验收通过随本次提交推送上线，主分支 push 后由 GitHub Pages 自动发布（Vercel / Netlify 作为可选备用，尚未绑定）。
 
 ---
 
@@ -200,18 +205,19 @@ node e2e-v2-local.js
 | `landmarks.html` | 地标图鉴：24 个地方的一页档案 | 首屏统计 → 大洲筛选 + 搜索 → 卡片网格 → 详情弹窗 |
 | `guides.html` | 世界攻略（v2.6）：24 份攻略 + 行程拼盘 | 首屏提示「出行前请以官方最新公告为准」→ 大洲筛选 chips + 搜索 → 24 张攻略卡 → 详情弹层 → 行程拼盘（2/3/5/7 天） |
 | `report.html` | 2026 旅人年鉴（v2.7）：七章年度报告 + 年度关键词 + 海报 | 封面 Hero → 数字 → 大洲 → 月份 → 年度高光 → 同路人 → 下一站 → 年度关键词 / 海报弹层 |
+| `admin.html` | 站长后台（v2.9，仅管理员）：概览 + 内容管理 | 未登录门页 / 无权限页 / 管理员视图（概览 6 卡 → 足迹 / 评论 / 用户三 tab → 删除确认弹层） |
 | `me.html` | 个人足迹：按昵称看一个人的路线 | 首屏查名字 → 个人条 + 五项统计 → 专属地图 → 时间线 |
 | `follows.html` | 关注列表：管理你的人际关系 | 关注 / 粉丝 / 互相关注三个名单 → 每人一行（资料 + 最近三张 + 关注按钮） |
 | `about.html` | 关于页：这个站为什么存在 | 首屏 → 01 缘起 → 02 初心（记录/共享/共鸣）→ 我们相信 → 03 邀你同行 → 04 关于这个站 |
 
-十个页面（v2.6 的 9 页 + v2.7 新增 `report.html`）共用导航、页脚（9 个链接：首页 / 地图 / 足迹墙 / 图鉴 / 攻略 / 世界护照 / 旅人私信 / 我的足迹 / 关于）、设计语言与 `js/site.js`；`report.html` 不增加 rail 主导航项；「我要打卡」在任意页面都能跳到
+十一个页面（v2.6 的 9 页 + v2.7 新增 `report.html` + v2.9 新增 `admin.html`）共用导航、页脚（9 个链接：首页 / 地图 / 足迹墙 / 图鉴 / 攻略 / 世界护照 / 旅人私信 / 我的足迹 / 关于）、设计语言与 `js/site.js`；`report.html` 与 `admin.html` 都不增加 rail 主导航项（`admin.html` 仅管理员通过头像菜单入口进入）；「我要打卡」在任意页面都能跳到
 `index.html#checkin`，首页会识别这个 hash 自动打开打卡弹窗；地标图鉴的「在这里打卡」还会
 带上 `?lm=地标id`，打开就自动预选那处地标。
 
-**站点外壳**（`css/shell.css` + 十个页面里同一段结构）
+**站点外壳**（`css/shell.css` + 十一个页面里同一段结构）
 
 - 左边一条 86px 的竖排导航：首页 / 地图 / 足迹墙 / 图鉴 / 攻略 / 护照 / 消息 / 我的，底部是「关于」和头像（消息带未读红点）；当前页金色高亮 + 左侧竖线
-- 顶栏：品牌 → 全站搜索（回车跳足迹墙并带 `?q=`）→「发布足迹」→ 登录状态/头像下拉（含「我的护照 / 我的消息 / 2026 年鉴 / 我的关注 / 退出登录」）
+- 顶栏：品牌 → 全站搜索（回车跳足迹墙并带 `?q=`）→「发布足迹」→ 登录状态/头像下拉（含「我的护照 / 我的消息 / 2026 年鉴 / 我的关注 / 站长后台（仅管理员可见，默认隐藏） / 退出登录」）
 - 窄屏（≤1023px）：竖排导航变成底部标签栏，顶栏收成「标志 + 搜索 + 头像」
 
 ---
@@ -288,6 +294,7 @@ world-footprints/
 ├── landmarks.html          # 地标图鉴：筛选、搜索、24 张卡片、详情弹窗
 ├── guides.html             # 世界攻略（v2.6）：24 张攻略卡、大洲筛选、搜索、详情弹层、行程拼盘
 ├── report.html             # 2026 旅人年鉴（v2.7）：七章年度报告、年度关键词、750×1334 海报
+├── admin.html              # 站长后台（v2.9，仅管理员）：三态、概览 6 卡、足迹/评论/用户三 tab、删除确认弹层（noindex,nofollow）
 ├── me.html                 # 我的足迹：按昵称查询、统计、专属地图、时间线、灯箱
 ├── follows.html            # 关注列表：关注 / 粉丝 / 互相关注、就地管理、跳个人页
 ├── about.html              # 关于页：缘起 / 初心 / 为什么叫世界留言簿 / 我们相信 / 邀你同行 / 关于这个站
@@ -307,6 +314,7 @@ world-footprints/
 │   ├── guides.css          # 世界攻略专属（v2.6：攻略卡、筛选 chips、详情弹层、行程拼盘）
 │   ├── festival.css        # 世界节日专属（v2.8：三态卡、地区弹层、贺卡弹层与响应式）
 │   ├── report.css          # 2026 旅人年鉴专属（v2.7：七章排版、章节圆点、大洲/月份/关键词、海报样式）
+│   ├── admin.css           # 站长后台专属（v2.9：三态、概览卡、列表行、用户表、确认弹层、to-top 补丁）
 │   └── v2.css              # v2 增量：此刻世界 ticker / 大洲徽标 / 路线开关 / 海报弹层 / 页脚副标
 ├── js/
 │   ├── config.js           # 云存储配置（唯一需要改的文件）
@@ -328,6 +336,7 @@ world-footprints/
 │   ├── guides.js           # 世界攻略页控制器（v2.6，window.WFGuides）：24 卡、筛选/搜索、详情弹层、深链、行程拼盘
 │   ├── festival.js         # 世界节日控制器（v2.8，window.WFFestival）：三态渲染、地区切换、贺卡 Canvas 1080×1440
 │   ├── report.js           # 2026 旅人年鉴控制器（v2.7，window.WFReport）：buildModel / render / openPoster / closePoster
+│   ├── admin.js            # 站长后台控制器（v2.9，window.WFAdmin）：三态、概览、三 tab、删除确认弹层
 │   ├── ticker.js           # D2「此刻世界」首页实时足迹滚动条 + v2.5 此刻在线（#nowOnline Presence）
 │   └── poster.js           # D4 旅人称号 + Canvas 集章海报生成/下载/分享
 ├── data/
@@ -342,9 +351,10 @@ world-footprints/
 │   ├── schema-v2.sql       # v2：profiles / messages + 旧表加固（幂等，已在云端执行）
 │   ├── schema-v2.1.sql     # v2.1 增量：Storage 删除策略 + 旧数据 owner_id 回填参考 SQL
 │   ├── schema-v2.3-realtime.sql # v2.3 增量：public.footprints 加入 Realtime 发布
+│   ├── schema-v2.9-admin.sql    # v2.9 增量：admins 表 / is_admin() / 管理员删除 RLS / admin RPC
 │   ├── cleanup-test-data.sql # 测试数据清理脚本（先 SELECT 预览，DELETE 默认注释）
 │   └── 手动执行说明.md      # v2 / v2.1 / v2.3 SQL 手动执行 / 核对 / Dashboard 配置 / 回滚步骤
-├── docs/                   # README 用的预览截图 + PRD / 视觉交付 / 视觉走查 / 文案包 / 回归报告（含 v2.6 / v2.7 / v2.8 找茬）/ 视觉走查-v2.7-青墨 / 视觉走查-v2.8-青墨 / 图片来源-v2.6 / 地标扩容文案-v2.6 / 旅人年鉴-v2.7-PRD / 旅人年鉴-v2.7-文案 / 世界节日-v2.8-PRD / 世界节日-v2.8-文案与日期
+├── docs/                   # README 用的预览截图 + PRD / 视觉交付 / 视觉走查 / 文案包 / 回归报告（含 v2.6 / v2.7 / v2.8 / v2.9 找茬）/ 视觉走查-v2.7-青墨 / 视觉走查-v2.8-青墨 / 视觉走查-v2.9-青墨 / 图片来源-v2.6 / 地标扩容文案-v2.6 / 旅人年鉴-v2.7-PRD / 旅人年鉴-v2.7-文案 / 世界节日-v2.8-PRD / 世界节日-v2.8-文案与日期 / 站长后台-v2.9-PRD
 └── README.md
 ```
 

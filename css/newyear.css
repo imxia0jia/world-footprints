@@ -1,0 +1,818 @@
+/* ============================================================
+   v3.1 · 「世界跨年接力」页面样式（css/newyear.css）
+   newyear.html 专用：深夜金灯 + 24 站时间轴 + 站点卡片
+   依赖 css/style.css 的设计变量与通用组件（.container / .btn / .eyebrow / .section-index）
+   ============================================================ */
+
+/* ---------- 首屏 ---------- */
+.ny-page {
+  padding-bottom: 24px;
+}
+
+.ny-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 148px 0 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ny-hero-glow {
+  position: absolute;
+  inset: -30% -10% auto;
+  height: 150%;
+  background:
+    radial-gradient(40% 55% at 18% 10%, rgba(227, 181, 106, 0.18), transparent 70%),
+    radial-gradient(34% 48% at 82% 20%, rgba(90, 210, 196, 0.09), transparent 72%),
+    radial-gradient(30% 42% at 50% 80%, rgba(227, 181, 106, 0.08), transparent 74%);
+  pointer-events: none;
+}
+
+/* 星点：让深夜的天有一点呼吸 */
+.ny-hero-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 26%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1.2px 1.2px at 28% 18%, rgba(255, 255, 255, 0.38), transparent 60%),
+    radial-gradient(1.6px 1.6px at 44% 32%, rgba(243, 215, 158, 0.55), transparent 60%),
+    radial-gradient(1.2px 1.2px at 63% 14%, rgba(255, 255, 255, 0.42), transparent 60%),
+    radial-gradient(1.4px 1.4px at 76% 30%, rgba(255, 255, 255, 0.36), transparent 60%),
+    radial-gradient(1.6px 1.6px at 88% 20%, rgba(243, 215, 158, 0.5), transparent 60%),
+    radial-gradient(1.2px 1.2px at 92% 44%, rgba(255, 255, 255, 0.3), transparent 60%),
+    radial-gradient(1.4px 1.4px at 6% 48%, rgba(255, 255, 255, 0.3), transparent 60%);
+  opacity: 0.7;
+}
+
+.ny-hero .container {
+  position: relative;
+  z-index: 2;
+}
+
+.ny-h1 {
+  margin: 20px 0 18px;
+  font-size: clamp(2.1rem, 4.6vw, 3.7rem);
+  line-height: 1.24;
+  letter-spacing: 0.01em;
+}
+
+.ny-h1 .gold {
+  color: var(--gold);
+}
+
+.ny-desc {
+  max-width: 680px;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+  line-height: 2;
+}
+
+.ny-desc b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 倒计时 / 正在跨年 / 回放 / 世界时间轴 共用面板 */
+.ny-hero-panel {
+  max-width: 760px;
+  margin-top: 30px;
+  padding: 22px 26px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(227, 181, 106, 0.1), rgba(14, 24, 38, 0.9) 46%, var(--bg-card));
+  box-shadow: var(--shadow);
+}
+
+.ny-cd-label {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+}
+
+.ny-cd-blocks {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0 10px;
+}
+
+.ny-cd-b {
+  flex: 0 0 auto;
+  min-width: 82px;
+  padding: 10px 14px 8px;
+  border: 1px solid rgba(227, 181, 106, 0.28);
+  border-radius: 14px;
+  background: rgba(7, 12, 20, 0.62);
+  text-align: center;
+}
+
+.ny-cd-b b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  line-height: 1.05;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.ny-cd-b span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+}
+
+.ny-cd-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+
+.ny-cd-sub b {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.ny-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1px solid rgba(227, 181, 106, 0.42);
+  border-radius: 999px;
+  background: rgba(227, 181, 106, 0.16);
+  color: var(--gold);
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+}
+
+.ny-live-badge.is-wait {
+  border-color: rgba(90, 210, 196, 0.3);
+  background: rgba(90, 210, 196, 0.1);
+  color: var(--teal);
+}
+
+.ny-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: nyPulse 1.6s infinite;
+}
+
+.ny-live-badge.is-wait .ny-live-dot {
+  background: var(--teal);
+  animation: none;
+  box-shadow: none;
+}
+
+.ny-live-name {
+  margin: 10px 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.ny-live-sub {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.ny-live-sub b {
+  color: var(--gold);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-replay-line {
+  margin: 12px 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  color: var(--gold);
+}
+
+.ny-off-line {
+  margin: 12px 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.8vw, 2rem);
+  color: var(--ink);
+}
+
+.ny-off-line b {
+  color: var(--gold);
+  font-size: 1.25em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.ny-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  margin-top: 34px;
+}
+
+.ny-figures div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.ny-figures b {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  color: var(--gold);
+}
+
+.ny-figures span {
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 接力光路 ---------- */
+.ny-track-sec {
+  padding: 54px 0 30px;
+}
+
+.ny-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.ny-sec-head .section-index {
+  margin: 0 0 8px;
+}
+
+.ny-sec-head h2 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+}
+
+.ny-progress {
+  min-width: 220px;
+}
+
+.ny-progress-txt {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.ny-progress-txt b {
+  color: var(--gold);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ny-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold), #f6ddab);
+  transition: width 0.45s var(--ease);
+}
+
+.ny-track-scroll {
+  overflow-x: auto;
+  margin: 0 -2px;
+  padding: 12px 2px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(227, 181, 106, 0.35) transparent;
+}
+
+.ny-track {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 1010px;
+}
+
+.ny-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.25s, background 0.25s;
+}
+
+.ny-cell::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  left: -4px;
+  right: -4px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  z-index: 0;
+}
+
+.ny-cell:first-child::before {
+  left: 50%;
+}
+
+.ny-cell:last-child::before {
+  right: 50%;
+}
+
+.ny-cell:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ny-cell:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.ny-cell-no {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-cell-seal {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  transition: transform 0.3s var(--ease), border-color 0.3s, color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+
+.ny-cell-name {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--muted);
+}
+
+.ny-cell:hover .ny-cell-seal,
+.ny-cell:focus-visible .ny-cell-seal {
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.ny-cell[data-status="passed"] .ny-cell-seal {
+  border-color: transparent;
+  background: linear-gradient(160deg, #f0cb8b, var(--gold-deep));
+  color: #1b1306;
+  box-shadow: 0 0 14px rgba(227, 181, 106, 0.38);
+}
+
+.ny-cell[data-status="passed"]::before {
+  background: linear-gradient(90deg, rgba(227, 181, 106, 0.55), rgba(227, 181, 106, 0.25));
+}
+
+.ny-cell[data-status="passed"] .ny-cell-name {
+  color: var(--ink-soft);
+}
+
+.ny-cell[data-status="active"] .ny-cell-seal {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #1b1306;
+  animation: nyGlow 1.5s ease-in-out infinite;
+}
+
+.ny-cell[data-status="active"] .ny-cell-no,
+.ny-cell[data-status="active"] .ny-cell-name {
+  color: var(--gold);
+}
+
+.ny-track-hint {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.8;
+}
+
+/* ---------- 24 站卡片 ---------- */
+.ny-grid-sec {
+  padding: 26px 0 40px;
+}
+
+.ny-sec-head--grid {
+  align-items: flex-end;
+}
+
+.ny-grid-note {
+  max-width: 520px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.85;
+}
+
+.ny-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ny-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+}
+
+.ny-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
+.ny-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0a1220;
+}
+
+.ny-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.82) brightness(0.8);
+  transition: transform 0.5s var(--ease), filter 0.4s;
+}
+
+.ny-card:hover .ny-card-media img {
+  transform: scale(1.04);
+  filter: saturate(0.95) brightness(0.92);
+}
+
+.ny-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 12, 20, 0.12) 0%, transparent 42%, rgba(14, 24, 38, 0.92) 100%);
+  pointer-events: none;
+}
+
+.ny-card-no {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 1;
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: #f3d79e;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.ny-card-seal {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(227, 181, 106, 0.55);
+  border-radius: 8px;
+  background: rgba(7, 12, 20, 0.66);
+  color: var(--gold);
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+}
+
+.ny-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 16px 15px;
+}
+
+.ny-card-kicker {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.ny-card-name {
+  margin: 0 0 8px;
+  font-size: 1.06rem;
+  line-height: 1.4;
+}
+
+.ny-card-name small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.ny-card-wish {
+  margin: 0 0 12px;
+  min-height: 3.6em;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.8;
+}
+
+.ny-card-meta {
+  display: grid;
+  gap: 5px;
+  margin: 0 0 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.ny-card-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+.ny-card-meta dt {
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.ny-card-meta dd {
+  margin: 0;
+  color: var(--ink-soft);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-tz {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.ny-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.ny-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ny-card[data-status="active"] {
+  border-color: rgba(227, 181, 106, 0.66);
+  box-shadow: 0 0 0 1px rgba(227, 181, 106, 0.28), 0 18px 42px -24px rgba(227, 181, 106, 0.55);
+}
+
+.ny-card[data-status="active"] .ny-pill {
+  border-color: transparent;
+  background: var(--gold);
+  color: #1b1306;
+  animation: nyPill 1.6s ease-in-out infinite;
+}
+
+.ny-card[data-status="passed"] {
+  border-color: rgba(227, 181, 106, 0.24);
+}
+
+.ny-card[data-status="passed"] .ny-pill {
+  border-color: rgba(227, 181, 106, 0.36);
+  background: rgba(227, 181, 106, 0.1);
+  color: var(--gold);
+}
+
+.ny-card[data-status="passed"] .ny-card-media img {
+  filter: saturate(0.95) brightness(0.92);
+  opacity: 0.92;
+}
+
+.ny-card[data-status="upcoming"] .ny-card-media img {
+  filter: saturate(0.62) brightness(0.62);
+}
+
+.ny-card-link {
+  color: var(--gold);
+  font-size: 0.75rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.ny-card-link:hover,
+.ny-card-link:focus-visible {
+  color: #f3d79e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ny-card.is-flash {
+  animation: nyFlash 1.3s var(--ease);
+}
+
+/* ---------- 试演 ---------- */
+.ny-page.ny-is-preview .ny-track-sec {
+  position: relative;
+}
+
+.ny-preview-badge {
+  border-color: rgba(90, 210, 196, 0.4);
+  background: rgba(90, 210, 196, 0.14);
+  color: var(--teal);
+}
+
+.ny-preview-badge .ny-live-dot {
+  background: var(--teal);
+  animation: none;
+  box-shadow: 0 0 10px rgba(90, 210, 196, 0.7);
+}
+
+/* ---------- 页脚小字 / 无脚本降级 ---------- */
+.ny-foot-note {
+  margin: 26px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.9;
+}
+
+.ny-noscript {
+  margin: 6px 0 22px;
+  padding: 16px 18px;
+  border: 1px solid rgba(227, 181, 106, 0.34);
+  border-left: 3px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(227, 181, 106, 0.08);
+  color: var(--ink);
+  line-height: 1.95;
+}
+
+.ny-noscript a {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+/* ---------- 动画 ---------- */
+@keyframes nyPulse {
+  0% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(227, 181, 106, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0); }
+}
+
+@keyframes nyGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0.62), 0 0 16px rgba(227, 181, 106, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(227, 181, 106, 0.1), 0 0 26px rgba(227, 181, 106, 0.75); }
+}
+
+@keyframes nyPill {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+
+@keyframes nyFlash {
+  0% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0.55); }
+  35% { box-shadow: 0 0 0 4px rgba(227, 181, 106, 0.42), 0 0 34px rgba(227, 181, 106, 0.28); }
+  100% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0); }
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .ny-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .ny-hero {
+    padding: 118px 0 40px;
+  }
+  .ny-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .ny-hero-panel {
+    padding: 16px 16px 14px;
+  }
+  .ny-cd-blocks {
+    gap: 8px;
+  }
+  .ny-cd-b {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 4px 6px;
+  }
+  .ny-cd-b b {
+    font-size: 1.55rem;
+  }
+  .ny-progress {
+    min-width: 100%;
+  }
+  .ny-progress-txt {
+    text-align: left;
+  }
+  .ny-grid {
+    gap: 12px;
+  }
+  .ny-card-body {
+    padding: 12px 12px 13px;
+  }
+  .ny-card-name {
+    font-size: 1rem;
+  }
+  .ny-card-wish {
+    min-height: 0;
+  }
+  .ny-card-meta div {
+    flex-direction: column;
+    gap: 0;
+  }
+  .ny-card-meta dd {
+    text-align: left;
+  }
+  .ny-card-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-live-dot,
+  .ny-cell[data-status="active"] .ny-cell-seal,
+  .ny-card[data-status="active"] .ny-pill,
+  .ny-card.is-flash {
+    animation: none;
+  }
+  .ny-card,
+  .ny-card-media img,
+  .ny-cell-seal,
+  .ny-bar i {
+    transition: none;
+  }
+}

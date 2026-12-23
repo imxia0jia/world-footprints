@@ -324,6 +324,26 @@
     }).join("") + "</span>";
   }
 
+  /* v3.1：元旦 / 元日 → 首页节日条里多一个「跨年接力」入口（过期不候的季节性入口；其它节日不出现） */
+  function isNewYearHoliday(h) {
+    if (!h) return false;
+    return h.md === "01-01" || h.id === "g-newyear" || /元旦|元日|New Year/i.test(String(h.name || "") + " " + String(h.en || ""));
+  }
+
+  function newYearLink(holiday) {
+    /* 元旦 / 元日 必出；此外每年 12-20 ~ 12-31 与 01-01 ~ 01-06 的「跨年窗口」内也顺带露出入口 */
+    var now = state.nowOverride instanceof Date && !isNaN(state.nowOverride.getTime()) ? state.nowOverride : new Date();
+    var y = now.getFullYear();
+    var mo = now.getMonth() + 1;
+    var md = mo * 100 + now.getDate();
+    var inWindow = (md >= 1220 && md <= 1231) || (md >= 101 && md <= 106);
+    var isNY = isNewYearHoliday(holiday);
+    if (!isNY && !inWindow) return "";
+    var hy = parseInt(String(holiday && holiday.date || "").slice(0, 4), 10);
+    var target = isNY && isFinite(hy) ? hy : (mo === 1 ? y : y + 1);
+    return ' <a class="btn btn-ghost btn-sm fs-ny-link" href="newyear.html">看 ' + target + " 跨年接力 →</a>";
+  }
+
   function stripHTML(info, mode, holiday, rg) {
     var main = "";
     if (mode === "today") {
@@ -336,7 +356,7 @@
           "</div>" +
           metaHTML(holiday, rg) +
           '<p class="fs-greeting" id="fsGreeting">' + esc(holiday.greeting || "") + "</p>" +
-          '<div class="fs-actions"><button type="button" class="btn btn-primary btn-sm" id="fsCardBtn">生成节日贺卡</button></div>' +
+          '<div class="fs-actions"><button type="button" class="btn btn-primary btn-sm" id="fsCardBtn">生成节日贺卡</button>' + newYearLink(holiday) + "</div>" +
         "</div>" +
       "</div>";
     } else if (mode === "soon") {
@@ -353,7 +373,7 @@
           "</div>" +
           metaHTML(holiday, rg) +
           '<p class="fs-greeting" id="fsGreeting">' + esc(holiday.wish || "") + "</p>" +
-          '<div class="fs-actions"><button type="button" class="btn btn-primary btn-sm" id="fsCardBtn">提前写张贺卡</button></div>' +
+          '<div class="fs-actions"><button type="button" class="btn btn-primary btn-sm" id="fsCardBtn">提前写张贺卡</button>' + newYearLink(holiday) + "</div>" +
         "</div>" +
       "</div>";
     } else {

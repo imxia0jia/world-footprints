@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/shell.css" />
   <link rel="stylesheet" href="css/auth.css" />
   <link rel="stylesheet" href="css/v2.css" />
+  <link rel="stylesheet" href="css/notes.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -169,6 +170,22 @@
           <a class="btn btn-ghost" id="amGuide" href="guides.html">看这份攻略 →</a>
           <a class="btn btn-ghost" id="amWall" href="wall.html">去足迹墙逛逛</a>
         </div>
+
+        <section class="am-notes" id="amNotes" data-count="0" aria-label="前人便签">
+          <header class="am-notes-head">
+            <h3 class="am-notes-title">前人便签<span>留给下一位旅人的话</span></h3>
+            <span class="am-notes-count" id="amNotesCount">还没有</span>
+          </header>
+          <div class="am-note-stage" id="amNoteStage"></div>
+          <div class="am-notes-acts" id="amNotesActs" hidden>
+            <button class="btn btn-ghost btn-sm" type="button" id="amNoteFlip">翻一张</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="amNoteSave">存成便签卡</button>
+          </div>
+          <div class="am-notes-empty" id="amNotesEmpty" hidden>
+            <p>这里还没有前人留下的便签——你可以是第一个。</p>
+            <a class="am-note-first" id="amNoteFirst" href="index.html#checkin">去这里留一句 →</a>
+          </div>
+        </section>
       </div>
 
       <section class="am-strip" id="amStrip" aria-label="这里已有的留影">
@@ -181,6 +198,25 @@
           这里还没有人留下照片——你可以是第一个。
         </p>
       </section>
+    </div>
+  </div>
+
+  <!-- ============ 前人便签卡弹层 ============ -->
+  <div class="poster-modal" id="noteModal" hidden>
+    <div class="poster-dialog" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+      <div class="poster-head">
+        <b id="noteModalTitle">前人便签卡</b>
+        <button type="button" class="poster-close" id="noteModalClose" data-note-close aria-label="关闭">×</button>
+      </div>
+      <div class="poster-body">
+        <div class="poster-preview"><img id="notePosterImg" alt="前人便签卡预览" /></div>
+      </div>
+      <p class="poster-tip" id="notePosterTip">移动端也可以长按图片保存到相册</p>
+      <div class="poster-actions">
+        <a class="btn btn-primary poster-dl" id="notePosterDl" download>保存便签卡 PNG</a>
+        <button type="button" class="btn btn-ghost" id="notePosterShare" hidden>分享</button>
+        <button type="button" class="btn btn-ghost" id="notePosterNewTab">新窗口打开</button>
+      </div>
     </div>
   </div>
 
@@ -236,5 +272,6 @@
   <script defer src="js/inbox.js"></script>
   <script defer src="js/site.js"></script>
   <script defer src="js/atlas.js"></script>
+  <script defer src="js/notes.js"></script>
 </body>
 </html>

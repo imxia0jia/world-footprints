@@ -2,7 +2,7 @@
 /* ============================================================
    世界足迹 · 一键验收（工作流第 ① 层）
    用法：
-     node scripts/verify.mjs              语法检查（30 项：js 26 + data 4）+ 本地 E2E（190 项，含 §16 跨年接力 13 项、§17 印章工坊 12 项）
+     node scripts/verify.mjs              语法检查（31 项：js 27 + data 4）+ 本地 E2E（203 项，含 §16 跨年接力 13 项、§17 印章工坊 12 项、§18 前人便签 13 项）
      node scripts/verify.mjs --cloud      再加 云端 E2E（79 项）
      node scripts/verify.mjs --syntax     只做语法检查（最快，<2 秒）
      node scripts/verify.mjs --json       额外输出机器可读摘要
@@ -52,7 +52,7 @@ function syntaxCheck() {
   return { name: "语法检查（js + data）", total: files.length, ok: files.length - bad.length, bad };
 }
 
-/* ---------- 2. 本地 E2E（178 项，含 v2.5 §11 / v2.6 §12 / v2.7 §13 / v2.8 §14 / v2.9 §15 / v3.1 §16） ---------- */
+/* ---------- 2. 本地 E2E（203 项，含 v2.5 §11 / v2.6 §12 / v2.7 §13 / v2.8 §14 / v2.9 §15 / v3.1 §16 / v3.2 §17 / v3.3 §18） ---------- */
 function runLocal() {
   const script = path.join(ROOT, ".qa", "e2e-v2-local.js");
   if (!fs.existsSync(script)) return { name: "本地 E2E", available: false, why: "缺少 .qa/e2e-v2-local.js" };
@@ -62,12 +62,13 @@ function runLocal() {
   const total = Number((out.match(/"total":\s*(\d+)/) || [])[1] || -1);
   const errBlock = (out.match(/"errors":\s*\[([\s\S]*?)\n\s*\]/) || [])[1] || "";
   const errorCount = errBlock.trim() ? (errBlock.match(/"/g) || []).length / 2 : 0;
-  const ok = r.status === 0 && total > 0 && pass === total && errorCount === 0;
+  const abort = (out.match(/"error":\s*"([^"]*)"/) || [])[1] || "";
+  const ok = r.status === 0 && total > 0 && pass === total && errorCount === 0 && !abort;
   const failedIds = [];
   const re = /"([^"]+)":\s*\{\s*"ok":\s*false/g;
   let m;
   while ((m = re.exec(out))) failedIds.push(m[1]);
-  return { name: "本地 E2E（.qa/e2e-v2-local.js）", available: true, ok, pass, total, errorCount, failedIds, exit: r.status };
+  return { name: "本地 E2E（.qa/e2e-v2-local.js）", available: true, ok, pass, total, errorCount, failedIds, abort, exit: r.status };
 }
 
 /* ---------- 3. 云端 E2E（79 项，可选） ---------- */
@@ -99,7 +100,7 @@ if (!onlySyntax) {
   steps.push({ key: "local", ...s2 });
   if (!s2.available) console.log(paint(C.yellow, "–") + " " + s2.name + "：" + s2.why);
   else {
-    console.log((s2.ok ? paint(C.green, "✔") : paint(C.red, "✘")) + " 本地 E2E：" + s2.pass + "/" + s2.total + "，控制台错误 " + s2.errorCount + (s2.failedIds.length ? "\n    失败：" + s2.failedIds.join(" | ") : ""));
+    console.log((s2.ok ? paint(C.green, "✔") : paint(C.red, "✘")) + " 本地 E2E：" + s2.pass + "/" + s2.total + "，控制台错误 " + s2.errorCount + (s2.failedIds.length ? "\n    失败：" + s2.failedIds.join(" | ") : "") + (s2.abort ? "\n    中断：" + s2.abort : ""));
   }
 
   if (withCloud) {

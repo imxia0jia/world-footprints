@@ -483,6 +483,7 @@
         const img = row.photo_url || p.cover;
         const cmt = commentCountOf(row.id);
         const mood = row.mood ? "· " + esc(row.mood) : "";
+        const noteTag = row.message && row.kind !== "custom" ? '<span class="tl-note-tag">便签 · 留给下一位</span>' : "";
 
         return (
           '<article class="tl-item' + (row.kind === "custom" ? " tl-item--custom" : "") +
@@ -495,6 +496,7 @@
           '<div class="tl-body">' +
           '<span class="tl-chip">' + esc(formatDate(row.visit_date || row.created_at)) + "</span>" +
           '<span class="tl-place">' + esc(p.name) + (p.sub ? " · " + esc(p.sub) : "") + "</span>" +
+          noteTag +
           (row.message ? '<p class="tl-msg">' + esc(row.message) + "</p>" : "") +
           (row.mood ? '<div class="tl-tags"><span>' + esc(row.mood) + "</span></div>" : "") +
           "</div>" +

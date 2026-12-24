@@ -1,0 +1,350 @@
+/* ============================================================
+   给下一位旅人的便签 · notes.css（v3.3）
+   图鉴详情「前人便签」叠 / 便签卡 / 打卡提示 / 我的足迹小标
+   ============================================================ */
+
+/* ---------- 图鉴详情：前人便签 ---------- */
+.am-notes {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.am-notes-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.am-notes-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.am-notes-title span {
+  margin-left: 10px;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.am-notes-count {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.am-note-stage {
+  position: relative;
+  margin-top: 18px;
+}
+
+.am-note-stage.has-note::before,
+.am-note-stage.has-note::after {
+  content: "";
+  position: absolute;
+  inset: 8px 10px 0;
+  border-radius: 12px;
+  background: #e6d8b8;
+  z-index: 0;
+  transform: rotate(2deg);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.am-note-stage.has-note::after {
+  transform: rotate(-1.6deg);
+  background: #efe4c9;
+  opacity: 0.34;
+}
+
+.am-note-card {
+  position: relative;
+  z-index: 1;
+  padding: 30px 26px 20px;
+  border-radius: 12px;
+  background: linear-gradient(158deg, #faf4e4 0%, #efe4c9 100%);
+  color: #2b2218;
+  box-shadow: 0 22px 40px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transform: rotate(-0.8deg);
+}
+
+.am-note-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 76px;
+  height: 20px;
+  margin-left: -38px;
+  border-radius: 2px;
+  background: rgba(227, 181, 106, 0.72);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transform: rotate(-2.2deg);
+}
+
+.am-note-tape::before,
+.am-note-tape::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.am-note-tape::before {
+  left: 3px;
+}
+
+.am-note-tape::after {
+  right: 3px;
+}
+
+.am-note-stamp {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.6px solid rgba(181, 52, 42, 0.82);
+  border-radius: 50%;
+  color: #b5342a;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1;
+  transform: rotate(8deg);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.am-note-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(181, 52, 42, 0.4);
+  border-radius: 50%;
+}
+
+.am-note-quote {
+  position: relative;
+  margin: 0;
+  padding-right: 42px;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "FangSong", "STFangsong", serif;
+  font-size: 1.14rem;
+  line-height: 1.86;
+  letter-spacing: 0.02em;
+  color: #2b2218;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.am-note-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(160, 132, 84, 0.45);
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: #6f5b3c;
+}
+
+.am-note-who {
+  font-weight: 700;
+  color: #4b3a22;
+}
+
+.am-note-date {
+  letter-spacing: 0.04em;
+}
+
+.am-note-no {
+  margin-left: auto;
+  color: #a08454;
+  white-space: nowrap;
+}
+
+.am-note-card.is-flip {
+  animation: noteFlip 0.44s var(--ease) both;
+}
+
+.am-note-card.is-shake {
+  animation: noteShake 0.42s var(--ease) both;
+}
+
+@keyframes noteFlip {
+  0% {
+    opacity: 0;
+    transform: rotate(-0.8deg) translateY(10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-0.8deg) translateY(0) scale(1);
+  }
+}
+
+@keyframes noteShake {
+  0%,
+  100% {
+    transform: rotate(-0.8deg) translateX(0);
+  }
+  25% {
+    transform: rotate(-0.8deg) translateX(-4px);
+  }
+  75% {
+    transform: rotate(-0.8deg) translateX(4px);
+  }
+}
+
+.am-notes-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.am-notes-acts .btn {
+  min-width: 112px;
+  justify-content: center;
+  text-align: center;
+}
+
+.am-notes-acts .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.am-notes-empty {
+  margin-top: 14px;
+  padding: 18px 18px 16px;
+  border: 1px dashed rgba(227, 181, 106, 0.28);
+  border-radius: 12px;
+  background: rgba(227, 181, 106, 0.045);
+  text-align: center;
+}
+
+.am-notes-empty p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.am-note-first {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--gold);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(227, 181, 106, 0.45);
+}
+
+.am-note-first:hover {
+  color: #f6dfb2;
+  border-color: var(--gold);
+}
+
+/* ---------- 首页：打卡表单便签提示 ---------- */
+.ck-note-hint {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.ck-note-hint b {
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* ---------- 首页：发布完成横幅里的便签入口 ---------- */
+.detail-fresh .detail-fresh-note {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 0.73rem;
+  line-height: 1.7;
+  color: #f0d29b;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(240, 210, 155, 0.45);
+}
+
+.detail-fresh .detail-fresh-note:hover {
+  color: #fff0cf;
+  border-color: #f0d29b;
+}
+
+/* ---------- 我的足迹：时间线便签小标 ---------- */
+.tl-note-tag {
+  display: inline-block;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 1px 8px;
+  border: 1px solid rgba(227, 181, 106, 0.36);
+  border-radius: 999px;
+  background: rgba(227, 181, 106, 0.09);
+  color: var(--gold);
+  font-size: 0.62rem;
+  line-height: 1.65;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .am-note-quote {
+    padding-right: 36px;
+  }
+}
+
+@media (max-width: 620px) {
+  .am-notes {
+    margin-top: 24px;
+    padding-top: 18px;
+  }
+
+  .am-notes-title span {
+    display: inline;
+    margin-left: 8px;
+  }
+
+  .am-note-card {
+    padding: 28px 20px 18px;
+  }
+
+  .am-note-quote {
+    padding-right: 30px;
+    font-size: 1.06rem;
+    line-height: 1.82;
+  }
+
+  .am-note-no {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+
+  .am-notes-acts .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-note-card.is-flip,
+  .am-note-card.is-shake {
+    animation: none;
+  }
+}

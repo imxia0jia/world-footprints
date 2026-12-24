@@ -38,6 +38,7 @@
     detailId: null,
     detailFresh: false,
     freshStamp: null,
+    freshNote: null,
     justAdded: null,
     lightboxItems: [],
     lightboxIndex: 0,
@@ -684,9 +685,16 @@
           href = "passport.html";
           linkText = "翻开世界护照 →";
         }
+        let noteHTML = "";
+        if (state.freshNote && state.freshNote.lmId) {
+          const nt = state.freshNote.text.length > 18 ? state.freshNote.text.slice(0, 18) + "…" : state.freshNote.text;
+          noteHTML =
+            '<a class="detail-fresh-note" href="landmarks.html#' + encodeURIComponent(state.freshNote.lmId) +
+            '">已留给下一位：「' + esc(nt) + "」 · 去图鉴翻翻 →</a>";
+        }
         freshEl.innerHTML =
           '<span class="detail-fresh-mark">✓</span>' + seal +
-          "<span><strong>" + esc(title) + "</strong><em>" + esc(sub) + "</em></span>" +
+          "<span><strong>" + esc(title) + "</strong><em>" + esc(sub) + "</em>" + noteHTML + "</span>" +
           (href ? '<a class="detail-fresh-link" href="' + href + '">' + esc(linkText) + "</a>" : "");
         freshEl.hidden = false;
       } else {
@@ -1568,6 +1576,10 @@
       });
       const savedNick = (payload.nickname || "").trim();
       if (savedNick) localStorage.setItem(NICK_KEY, savedNick);
+
+      const noteText = String(payload.message || "").trim();
+      const noteLm = isCustom ? null : findLandmark(payload.landmark_id);
+      state.freshNote = noteLm && noteText ? { text: noteText, lmId: noteLm.id } : null;
 
       /* 四分支：新章 / 重复 / 自由地点 / 匿名 */
       if (anonymous) {

@@ -248,6 +248,7 @@
     if (amGuide) amGuide.href = "guides.html#" + encodeURIComponent(lm.id);
 
     renderStrip(lm);
+    if (window.WFNotes) window.WFNotes.show(lm, state.rows);
 
     const modal = $("#atlasModal");
     modal.classList.add("is-open");

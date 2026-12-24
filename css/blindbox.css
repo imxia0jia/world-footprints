@@ -1,0 +1,392 @@
+/* ============================================================
+   v3.4 · 「足迹盲盒 · 抽一张陌生人的车票」（css/blindbox.css）
+   首页今日一景之后的窄卡：登机牌式车票 + 换一张 / 去这里打卡 / 看攻略
+   ============================================================ */
+
+.blindbox-strip {
+  padding: clamp(22px, 3.4vw, 36px) 0 0;
+}
+.blindbox-strip[hidden] {
+  display: none;
+}
+
+.bb-card {
+  --bb-photo-w: clamp(170px, 23vw, 236px);
+  position: relative;
+  padding: clamp(16px, 2.4vw, 26px);
+  border: 1px solid rgba(227, 181, 106, 0.2);
+  border-radius: var(--radius, 20px);
+  background:
+    radial-gradient(620px 200px at 0% 0%, rgba(227, 181, 106, 0.13), transparent 72%),
+    linear-gradient(135deg, #101c2e 0%, #0b1422 54%, #0d1727 100%);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.92);
+}
+
+.bb-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.bb-head-main {
+  min-width: 0;
+}
+.bb-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--gold, #e3b56a);
+}
+.bb-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold, #e3b56a);
+  box-shadow: 0 0 0 4px rgba(227, 181, 106, 0.14);
+  flex: none;
+}
+.bb-title {
+  margin: 0;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 2vw, 1.62rem);
+  line-height: 1.25;
+  color: var(--ink, #e9eff8);
+  letter-spacing: 0.02em;
+}
+.bb-title em {
+  margin-left: 8px;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.78em;
+  color: #f0cf95;
+  letter-spacing: 0.03em;
+}
+.bb-sub {
+  margin: 0;
+  max-width: 34em;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted, #8794a8);
+  text-align: right;
+}
+
+/* ---------- 车票本体 ---------- */
+.bb-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--bb-photo-w) minmax(0, 1fr);
+  min-height: 196px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(243, 234, 214, 0.055), rgba(7, 12, 20, 0.5));
+  overflow: hidden;
+}
+.bb-ticket[hidden] {
+  display: none;
+}
+.bb-ticket.is-draw {
+  animation: bbTicketIn 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes bbTicketIn {
+  from {
+    opacity: 0.25;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bb-photo {
+  position: relative;
+  min-height: 196px;
+  background: #0b1320;
+  border-right: 1px dashed rgba(227, 181, 106, 0.34);
+}
+.bb-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bb-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 12, 20, 0) 58%, rgba(7, 12, 20, 0.58) 100%);
+  pointer-events: none;
+}
+
+/* 票根接缝上下的小缺口（半圆被车票 overflow:hidden 裁出） */
+.bb-notch {
+  position: absolute;
+  left: calc(var(--bb-photo-w) - 11px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #0c1524;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 2;
+  pointer-events: none;
+}
+.bb-notch-top {
+  top: -11px;
+}
+.bb-notch-bot {
+  bottom: -11px;
+}
+
+.bb-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 18px clamp(16px, 2.4vw, 28px);
+}
+.bb-topline {
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  padding-right: 84px;
+}
+.bb-place {
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-weight: 700;
+  font-size: clamp(1.12rem, 1.8vw, 1.42rem);
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: var(--ink, #e9eff8);
+}
+.bb-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid rgba(227, 181, 106, 0.3);
+  border-radius: 999px;
+  background: rgba(227, 181, 106, 0.1);
+  color: #f0cf95;
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.bb-mood[hidden] {
+  display: none;
+}
+.bb-meta {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: var(--gold, #e3b56a);
+  opacity: 0.86;
+}
+.bb-quote {
+  margin: 3px 0 1px;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: clamp(15px, 1.45vw, 17.5px);
+  line-height: 1.78;
+  color: #eef3fa;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.bb-quote.is-empty {
+  font-family: var(--font-sans, "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-size: 14px;
+  color: var(--muted, #8794a8);
+}
+.bb-by {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--muted, #8794a8);
+  overflow-wrap: anywhere;
+}
+.bb-by b {
+  color: var(--gold, #e3b56a);
+  font-variant-numeric: tabular-nums;
+}
+.bb-serial {
+  position: absolute;
+  top: 14px;
+  right: clamp(16px, 2.4vw, 28px);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  color: rgba(227, 181, 106, 0.58);
+  white-space: nowrap;
+}
+
+/* ---------- 按钮行 ---------- */
+.bb-acts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.bb-acts[hidden] {
+  display: none;
+}
+.bb-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bb-progress {
+  font-size: 12.5px;
+  color: var(--muted, #8794a8);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.bb-ctas {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.bb-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--gold, #e3b56a);
+  text-decoration: underline;
+  text-decoration-color: rgba(227, 181, 106, 0.4);
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  transition: color 0.25s, text-decoration-color 0.25s;
+}
+.bb-guide-link:hover,
+.bb-guide-link:focus-visible {
+  color: #f3d79e;
+  text-decoration-color: #f3d79e;
+}
+.bb-guide-link:focus-visible,
+.bb-card .btn:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+/* ---------- 抽完一轮 ---------- */
+.bb-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 34px 20px;
+  border: 1px dashed rgba(227, 181, 106, 0.32);
+  border-radius: 14px;
+  background: rgba(7, 12, 20, 0.36);
+  text-align: center;
+}
+.bb-done[hidden] {
+  display: none;
+}
+.bb-done-title {
+  margin: 0;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  color: var(--ink, #e9eff8);
+  letter-spacing: 0.03em;
+}
+.bb-done-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted, #8794a8);
+}
+.bb-done-acts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .bb-sub {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .bb-card {
+    --bb-photo-w: 100%;
+    padding: 15px;
+    border-radius: 18px;
+  }
+  .bb-head {
+    margin-bottom: 12px;
+  }
+  .bb-title em {
+    display: block;
+    margin: 3px 0 0;
+    font-size: 0.82em;
+  }
+  .bb-ticket {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .bb-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 8;
+    border-right: 0;
+    border-bottom: 1px dashed rgba(227, 181, 106, 0.3);
+  }
+  .bb-notch {
+    display: none;
+  }
+  .bb-body {
+    padding: 14px 14px 16px;
+    gap: 6px;
+  }
+  .bb-topline {
+    padding-right: 76px;
+  }
+  .bb-serial {
+    top: 14px;
+    right: 14px;
+    font-size: 9.5px;
+  }
+  .bb-quote {
+    font-size: 15px;
+    line-height: 1.72;
+  }
+  .bb-acts {
+    align-items: flex-start;
+  }
+  .bb-ctas {
+    gap: 12px;
+  }
+  .bb-done {
+    padding: 26px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-ticket.is-draw {
+    animation: none;
+  }
+}

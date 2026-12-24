@@ -2,7 +2,7 @@
 /* ============================================================
    世界足迹 · 一键验收（工作流第 ① 层）
    用法：
-     node scripts/verify.mjs              语法检查（31 项：js 27 + data 4）+ 本地 E2E（203 项，含 §16 跨年接力 13 项、§17 印章工坊 12 项、§18 前人便签 13 项）
+     node scripts/verify.mjs              语法检查（32 项：js 28 + data 4）+ 本地 E2E（214 项，含 §16 跨年接力 13 项、§17 印章工坊 12 项、§18 前人便签 13 项、§19 足迹盲盒 11 项）
      node scripts/verify.mjs --cloud      再加 云端 E2E（79 项）
      node scripts/verify.mjs --syntax     只做语法检查（最快，<2 秒）
      node scripts/verify.mjs --json       额外输出机器可读摘要
@@ -52,7 +52,7 @@ function syntaxCheck() {
   return { name: "语法检查（js + data）", total: files.length, ok: files.length - bad.length, bad };
 }
 
-/* ---------- 2. 本地 E2E（203 项，含 v2.5 §11 / v2.6 §12 / v2.7 §13 / v2.8 §14 / v2.9 §15 / v3.1 §16 / v3.2 §17 / v3.3 §18） ---------- */
+/* ---------- 2. 本地 E2E（214 项，含 v2.5 §11 / v2.6 §12 / v2.7 §13 / v2.8 §14 / v2.9 §15 / v3.1 §16 / v3.2 §17 / v3.3 §18 / v3.4 §19） ---------- */
 function runLocal() {
   const script = path.join(ROOT, ".qa", "e2e-v2-local.js");
   if (!fs.existsSync(script)) return { name: "本地 E2E", available: false, why: "缺少 .qa/e2e-v2-local.js" };
@@ -95,7 +95,7 @@ steps.push({ key: "syntax", ...s1 });
 console.log((s1.bad.length === 0 ? paint(C.green, "✔") : paint(C.red, "✘")) + " 语法检查：" + s1.ok + "/" + s1.total + (s1.bad.length ? "\n    " + s1.bad.join("\n    ") : ""));
 
 if (!onlySyntax) {
-  process.stdout.write(paint(C.dim, "… 正在跑本地 E2E（约 1 分钟）\n"));
+  process.stdout.write(paint(C.dim, "… 正在跑本地 E2E（约 3–4 分钟）\n"));
   const s2 = runLocal();
   steps.push({ key: "local", ...s2 });
   if (!s2.available) console.log(paint(C.yellow, "–") + " " + s2.name + "：" + s2.why);

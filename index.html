@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/v2.css" />
   <link rel="stylesheet" href="css/festival.css" />
   <link rel="stylesheet" href="css/notes.css" />
+  <link rel="stylesheet" href="css/blindbox.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -192,6 +193,59 @@
             <h3 id="dailyHotTitle">本周最热地标 <span>TOP 3</span></h3>
             <ol class="daily-hot-list" id="dailyHotList"></ol>
           </aside>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 足迹盲盒 · 抽一张陌生人的车票（v3.4，js/blindbox.js 渲染；默认 hidden，没有可用足迹时保持 hidden） ============ -->
+    <section class="blindbox-strip" id="blindbox" aria-labelledby="bbTitle" hidden>
+      <div class="container">
+        <article class="bb-card" id="bbCard" data-state="empty" data-id="" data-lm="">
+          <div class="bb-head">
+            <div class="bb-head-main">
+              <p class="bb-eyebrow"><span class="bb-eyebrow-dot" aria-hidden="true"></span>MYSTERY TICKET · 足迹盲盒</p>
+              <h2 class="bb-title" id="bbTitle">手气不错，<em>抽一张陌生人的车票</em></h2>
+            </div>
+            <p class="bb-sub">不用互关，也不用登录——抽一位陌生旅人的真实留影，看看他站在那里的那一刻。</p>
+          </div>
+
+          <div class="bb-ticket" id="bbTicket">
+            <div class="bb-photo">
+              <img id="bbImg" src="" alt="" loading="lazy" decoding="async" />
+            </div>
+            <i class="bb-notch bb-notch-top" aria-hidden="true"></i>
+            <i class="bb-notch bb-notch-bot" aria-hidden="true"></i>
+            <div class="bb-body">
+              <span class="bb-serial" id="bbSerial"></span>
+              <div class="bb-topline">
+                <span class="bb-place" id="bbPlace"></span>
+                <span class="bb-mood" id="bbMood" hidden></span>
+              </div>
+              <p class="bb-meta" id="bbMeta"></p>
+              <blockquote class="bb-quote" id="bbQuote" aria-live="polite"></blockquote>
+              <p class="bb-by" id="bbBy"></p>
+            </div>
+          </div>
+
+          <div class="bb-done" id="bbDone" hidden>
+            <p class="bb-done-title">今天的陌生人都看完了</p>
+            <p class="bb-done-sub">世界还很大，去足迹墙看更多陌生人的留影，或者再洗一轮车票。</p>
+            <div class="bb-done-acts">
+              <a class="btn btn-ghost btn-sm" href="wall.html">去足迹墙看更多 →</a>
+              <button type="button" class="btn btn-primary btn-sm" id="bbRestart">再抽一轮</button>
+            </div>
+          </div>
+
+          <div class="bb-acts" id="bbActs">
+            <div class="bb-left">
+              <button type="button" class="btn btn-ghost btn-sm" id="bbDraw">换一张</button>
+              <span class="bb-progress" id="bbProgress"></span>
+            </div>
+            <span class="bb-ctas">
+              <a class="bb-guide-link" id="bbGuide" href="guides.html">看攻略 →</a>
+              <a class="btn btn-primary btn-sm" id="bbCheckin" href="index.html#checkin">去这里打卡 →</a>
+            </span>
+          </div>
         </article>
       </div>
     </section>
@@ -521,6 +575,7 @@
   <script defer src="js/daily.js"></script>
   <script defer src="data/holidays.js"></script>
   <script defer src="js/festival.js"></script>
+  <script defer src="js/blindbox.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

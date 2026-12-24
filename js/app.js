@@ -159,6 +159,8 @@
     if (state.detailId) paintDetail(state.detailId);
     /* v2.3 今日一景 · 世界日历：用同一份 rows 刷新留影人数与本周最热 TOP3（本地演示 / 云端一致，失败不影响主流程） */
     try { if (window.WFDaily && typeof window.WFDaily.update === "function") window.WFDaily.update(state.rows); } catch (e) {}
+    /* v3.4 足迹盲盒：用同一份 rows 抽一张陌生人的车票（本地演示 / 云端一致，失败不影响主流程） */
+    try { if (window.WFBlindbox && typeof window.WFBlindbox.update === "function") window.WFBlindbox.update(state.rows); } catch (e) {}
 
     if (opts.initial && !state.mapReady) {
       const ok = window.WFMap.init(

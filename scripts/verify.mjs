@@ -2,7 +2,7 @@
 /* ============================================================
    世界足迹 · 一键验收（工作流第 ① 层）
    用法：
-     node scripts/verify.mjs              语法检查（29 项：js 25 + data 4）+ 本地 E2E（178 项）
+     node scripts/verify.mjs              语法检查（30 项：js 26 + data 4）+ 本地 E2E（190 项，含 §16 跨年接力 13 项、§17 印章工坊 12 项）
      node scripts/verify.mjs --cloud      再加 云端 E2E（79 项）
      node scripts/verify.mjs --syntax     只做语法检查（最快，<2 秒）
      node scripts/verify.mjs --json       额外输出机器可读摘要

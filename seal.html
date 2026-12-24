@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="印章工坊：把世界护照里的 24 枚汉字印章当成一副活字，挑 2–7 枚拼一个名字、一个暗号或一句只有你懂的话，还能生成一张 1080×1080 / 750×1334 的印章海报。" />
+  <meta name="theme-color" content="#070c14" />
+  <title>印章工坊 · 用 24 枚汉字印章拼一句 · 世界足迹</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c14' stroke='%23e3b56a' stroke-width='2'/%3E%3Cpath d='M32 18c-6 0-10 4.6-10 10.4 0 7.4 10 17.6 10 17.6s10-10.2 10-17.6C42 22.6 38 18 32 18z' fill='%23e3b56a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/shell.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/v2.css" />
+  <link rel="stylesheet" href="css/seal.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============ 左侧竖排导航（不新增主导航项；印章工坊从护照页与页脚进入） ============ -->
+  <aside class="rail" id="siteRail" aria-label="站点导航">
+    <a class="rail-logo" href="index.html" aria-label="世界足迹 首页"><span>足</span></a>
+
+    <nav class="rail-nav">
+      <a class="rail-item" href="index.html" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round"/></svg>
+        <span>首页</span>
+      </a>
+      <a class="rail-item" href="index.html#explore" data-nav="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.9 4.5-4.5 1.9 1.9-4.5z" stroke-linejoin="round"/></svg>
+        <span>地图</span>
+      </a>
+      <a class="rail-item" href="wall.html" data-nav="wall">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 14.6l4.2-3.6 3.4 2.9 3-2.5 6.4 5.1" stroke-linejoin="round"/><circle cx="8.6" cy="9.2" r="1.2"/></svg>
+        <span>足迹墙</span>
+      </a>
+      <a class="rail-item" href="landmarks.html" data-nav="atlas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4.8h9.2A2.6 2.6 0 0 1 16.8 7.4v12.2H7.6A2.6 2.6 0 0 1 5 17z" stroke-linejoin="round"/><path d="M5 17a2.6 2.6 0 0 1 2.6-2.6h9.2"/></svg>
+        <span>图鉴</span>
+      </a>
+      <a class="rail-item" href="guides.html" data-nav="guides">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 20V4" stroke-linecap="round"/><path d="M6 5.5h9.4l1.8 2.4-1.8 2.4H6" stroke-linejoin="round"/><path d="M6 12.6h6.2l1.4 2-1.4 2H6" stroke-linejoin="round"/></svg>
+        <span>攻略</span>
+      </a>
+      <a class="rail-item" href="passport.html" data-nav="passport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9.2 3.5v17"/><circle cx="14.2" cy="9" r="2.1"/><path d="M12.2 14.2h4" stroke-linecap="round"/></svg>
+        <span>护照</span>
+      </a>
+      <a class="rail-item" href="messages.html" data-nav="messages" aria-label="消息">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6.2A2.2 2.2 0 0 1 6.2 4h7.6A2.2 2.2 0 0 1 16 6.2v4.6A2.2 2.2 0 0 1 13.8 13H9.4l-3.6 2.8V13H6.2A2.2 2.2 0 0 1 4 10.8z" stroke-linejoin="round"/><path d="M16 9.4h1.8A2.2 2.2 0 0 1 20 11.6v4.2a2.2 2.2 0 0 1-2.2 2.2h-.8v2.2L13.6 18h-2.9a2.2 2.2 0 0 1-2.1-1.6" stroke-linejoin="round"/></svg>
+        <span>消息</span>
+        <span class="rail-badge" data-unread-badge hidden></span>
+      </a>
+      <a class="rail-item" href="me.html" data-nav="me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.4 7.2-5.4s6.3 1.8 7.2 5.4" stroke-linecap="round"/></svg>
+        <span>我的</span>
+      </a>
+    </nav>
+
+    <a class="rail-publish" href="index.html#checkin" aria-label="发布足迹">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+    </a>
+
+    <div class="rail-foot">
+      <a class="rail-item" href="about.html" data-nav="about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.6" stroke-linecap="round"/><circle cx="12" cy="8" r="0.95" fill="currentColor" stroke="none"/></svg>
+        <span>关于</span>
+      </a>
+      <button class="rail-me" type="button" id="railMe" aria-label="登录">
+        <span class="rail-avatar">登</span>
+        <span>登录</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="世界足迹 首页">
+        <span class="brand-stamp">足迹</span>
+        <span class="brand-text">
+          <strong>世界足迹</strong>
+          <small>WORLD FOOTPRINTS</small>
+        </span>
+      </a>
+
+      <form class="top-search" id="topSearch" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="m16.4 16.4 4 4" stroke-linecap="round"/></svg>
+        <input id="topSearchInput" type="search" placeholder="搜地点、昵称或那句话" aria-label="全站搜索" />
+        <kbd>Enter</kbd>
+      </form>
+
+      <div class="top-actions">
+        <a class="btn btn-primary btn-sm top-publish" href="index.html#checkin">发布足迹</a>
+        <div class="user-chip" id="userChip"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ 印章工坊（js/seal.js 渲染：章盘 / 印面 / 出处 / 海报） ============ -->
+  <main class="sw-page" id="swMain" data-phase="ready">
+    <section class="sw-hero">
+      <div class="sw-hero-glow" aria-hidden="true"></div>
+      <div class="container">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>SEAL WORKSHOP · 印章工坊</p>
+        <h1 class="sw-h1">用 24 枚印章，<span class="gold">拼一句只有你懂的话</span></h1>
+        <p class="sw-desc">
+          墙、宫、俑、山、陵、塔……这些原本躺在世界护照里的汉字，现在是一副活字。
+          <b>挑 2–7 枚</b>，拼一个名字、一个暗号，或者一句只说给某个人听的话——每一枚章，都来自一座真实的世界地标。
+        </p>
+        <div class="sw-steps" aria-label="怎么玩">
+          <span><b>①</b> 从章盘里挑字</span>
+          <span><b>②</b> 看它来自哪座地标</span>
+          <span><b>③</b> 生成一张印章海报</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sw-workshop" aria-labelledby="swWorkTitle">
+      <div class="container">
+        <h2 class="sr-only" id="swWorkTitle">印章工坊</h2>
+        <p class="sw-share-note" id="swShareNote" role="status" hidden></p>
+
+        <div class="sw-stage">
+          <div class="sw-paper" id="swPaper">
+            <div class="sw-paper-head">
+              <span>印面 · SEAL SHEET</span>
+              <span class="sw-count"><b id="swCount">0</b> / <span id="swLimit">7</span></span>
+            </div>
+
+            <div class="sw-compose" id="swCompose" aria-label="已选印章"></div>
+            <p class="sw-empty" id="swEmpty">这里还空着。点下面的任意一枚章，让它落进印面。</p>
+
+            <p class="sw-hint" id="swComposeHint" aria-live="polite">点下面的章，拼一句只有你懂的话（2–7 枚）</p>
+
+            <div class="sw-actions">
+              <button class="btn btn-primary btn-sm" type="button" id="swPosterSq" disabled>生成方形海报 1080</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="swPosterV" disabled>生成竖版海报 750×1334</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="swCopy" disabled>复制分享链接</button>
+              <button class="sw-edit-btn" type="button" id="swUndo" disabled>退一枚</button>
+              <button class="sw-edit-btn" type="button" id="swClear" disabled>全部取走</button>
+            </div>
+            <p class="sw-foot-sm">用世界足迹的 24 枚印章拼的 · 不写入任何数据，也不影响你的护照集章进度</p>
+          </div>
+
+          <aside class="sw-sources" aria-labelledby="swSrcTitle">
+            <div class="sw-src-head">
+              <p class="section-index">ORIGINS · 出处</p>
+              <h2 id="swSrcTitle">每一枚章，都来自一座地标</h2>
+            </div>
+            <ul class="sw-src-list" id="swSources"></ul>
+            <p class="sw-src-empty" id="swSrcEmpty">每选一枚章，这里会告诉你它来自哪座地标——比如「塔」，既是吉萨金字塔，也是埃菲尔铁塔。</p>
+            <div class="sw-samples" id="swSamples">
+              <span>不知道拼什么？试试</span>
+              <button type="button" class="sw-sample" data-sample="山海">山海</button>
+              <button type="button" class="sw-sample" data-sample="城墙">城墙</button>
+              <button type="button" class="sw-sample" data-sample="钟塔">钟塔</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="sw-tray-card">
+          <div class="sw-tray-head">
+            <div>
+              <p class="section-index">24 SEALS · 章盘</p>
+              <h2 id="swTrayTitle">二十四枚汉字，一副活字</h2>
+            </div>
+            <p class="sw-tray-note">同一枚可以重复选（比如「塔塔」）；再点一次印面上的章就能取下它。</p>
+          </div>
+          <div class="sw-tray" id="swTray" role="group" aria-label="24 枚印章章盘"></div>
+        </div>
+
+        <p class="sw-foot-note">
+          24 枚印章分别来自 24 处世界地标（「塔」同时属于吉萨金字塔与埃菲尔铁塔）。拼句只是玩：纯前端生成，离线可用，不登录也能拼。
+        </p>
+      </div>
+    </section>
+
+    <p class="sr-only" id="swLive" aria-live="polite"></p>
+  </main>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-stamp">足迹</span>
+        <div>
+          <strong>世界足迹 · World Footprints</strong>
+          <p>把走过的路，留在地图上。</p>
+          <p class="footer-tagline">一本会生长的世界留言簿 · The World Guestbook</p>
+          <nav class="footer-nav">
+            <a href="index.html">首页</a>
+            <a href="index.html#explore">地图探索</a>
+            <a href="landmarks.html">地标图鉴</a>
+            <a href="guides.html">世界攻略</a>
+            <a href="newyear.html">跨年接力</a>
+            <a href="wall.html">足迹墙</a>
+            <a href="me.html">我的足迹</a>
+            <a href="passport.html">世界护照</a>
+            <a href="seal.html" aria-current="page">印章工坊</a>
+            <a href="messages.html">旅人私信</a>
+            <a href="about.html">关于</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <p>技术栈：HTML5 · CSS3 · JavaScript · Leaflet · Supabase</p>
+        <p class="footer-mode">数据模式：<span id="modeBadge" class="mode-badge">检测中…</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+  </button>
+
+  <!-- ============ 印章海报弹层 ============ -->
+  <div class="poster-modal" id="swModal" hidden>
+    <div class="poster-dialog" role="dialog" aria-modal="true" aria-labelledby="swModalTitle">
+      <div class="poster-head">
+        <b id="swModalTitle">我的印章海报</b>
+        <button type="button" class="poster-close" id="swModalClose" aria-label="关闭">×</button>
+      </div>
+      <div class="poster-body">
+        <div class="poster-preview"><img id="swPosterImg" alt="印章拼句海报预览" /></div>
+      </div>
+      <p class="poster-tip" id="swPosterTip">移动端也可以长按图片保存到相册</p>
+      <div class="poster-actions">
+        <a class="btn btn-primary poster-dl" id="swPosterDl" download>保存海报 PNG</a>
+        <button type="button" class="btn btn-ghost" id="swPosterShare" hidden>分享</button>
+        <button type="button" class="btn btn-ghost" id="swPosterNewTab">新窗口打开</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="assets/vendor/supabase.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/client.js"></script>
+  <script defer src="data/landmarks.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/net.js"></script>
+  <script defer src="js/inbox.js"></script>
+  <script defer src="js/site.js"></script>
+  <script defer src="js/seal.js"></script>
+</body>
+</html>

@@ -705,6 +705,13 @@
 
   /* ---------- 启动 ---------- */
   async function boot() {
+    /* v3.2 印章工坊深链：passport.html?seal=山海 → seal.html?seal=山海 */
+    var q0 = params();
+    if (q0.has("seal")) {
+      var sv = q0.get("seal") || "";
+      location.replace("seal.html" + (sv ? "?seal=" + encodeURIComponent(sv) : ""));
+      return;
+    }
     /* 先确定数据模式（云端 / 本地演示）——与其它 6 页一致，老秦/找茬 P0-1 */
     var mode = "local";
     try {

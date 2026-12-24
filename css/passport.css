@@ -105,6 +105,22 @@
   font-size: 0.84rem;
 }
 
+.pp-gate-seal {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--gold);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(227, 181, 106, 0.45);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.pp-gate-seal:hover {
+  color: #f6dfb2;
+  border-color: var(--gold);
+}
+
 .pp-gate-anon {
   max-width: 520px;
   margin: 16px auto 0;

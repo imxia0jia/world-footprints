@@ -152,7 +152,7 @@ node e2e-v2-local.js
 > 当前实测（2026-12-24 · v3.2 验收口径）：`verify` 语法 **30/30**（js 26 + data 4；新增 `js/seal.js`）、本地 E2E **190/190**（§17 印章工坊新增 12 条：17.1–17.12；§16 跨年接力 13 条继续通过）、console error 0；截图 `.qa/shots-v32/`；打包：zip 8.42 MB / 152 文件（泄漏检查通过），桌面副本 152 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-24）。
 > 定时巡检：可用豆包「定时任务」每天固定时间跑一条：`cd 项目目录 && node scripts/healthcheck.mjs --quiet`，失败时让它把异常项发出来。
 > 前置：本机有 Node 20+；`.qa/node_modules`（playwright-core）与 Edge 浏览器（仅 E2E 需要）；云端巡检需要能访问 supabase.co。
-> 部署信息（2026-12-24）：GitHub 仓库 <https://github.com/imxia0jia/world-footprints> 已建好，GitHub Pages 已上线 <https://imxia0jia.github.io/world-footprints/>；v2.7（`a5b5bbc`）→ v2.8（`0fc5fd4`）→ v2.9 → v3.0 → v3.1（`05f8bbc`）→ v3.2 已推送，主分支 push 后由 GitHub Pages 自动发布（Vercel / Netlify 作为可选备用，尚未绑定）。
+> 部署信息（2026-12-24）：GitHub 仓库 <https://github.com/imxia0jia/world-footprints> 已建好，GitHub Pages 已上线 <https://imxia0jia.github.io/world-footprints/>；v2.7（`a5b5bbc`）→ v2.8（`0fc5fd4`）→ v2.9 → v3.0 → v3.1（`05f8bbc`）→ v3.2（`42fc89c`）已推送，主分支 push 后由 GitHub Pages 自动发布（Vercel / Netlify 作为可选备用，尚未绑定）。
 
 ---
 

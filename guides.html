@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="世界攻略：24 座世界地标的旅行攻略——几天合适、什么季节去、怎么到、怎么玩、怎么拍，还能按出行天数拼一组行程。" />
+  <meta name="description" content="世界攻略：24 座世界地标按六大洲、十八个国家分开整理——亚洲、欧洲、非洲、北美洲、南美洲、大洋洲逐个进入，按国家找景点攻略，还能按出行天数拼一组行程。" />
   <meta name="theme-color" content="#070c14" />
   <title>世界攻略 · 世界留言簿 · 世界足迹</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c14' stroke='%23e3b56a' stroke-width='2'/%3E%3Cpath d='M32 18c-6 0-10 4.6-10 10.4 0 7.4 10 17.6 10 17.6s10-10.2 10-17.6C42 22.6 38 18 32 18z' fill='%23e3b56a'/%3E%3C/svg%3E" />
@@ -101,10 +101,10 @@
     <section class="gd-hero">
       <div class="gd-hero-glow" aria-hidden="true"></div>
       <div class="container">
-        <p class="eyebrow"><span class="eyebrow-dot"></span>GUIDEBOOK · 世界攻略 · 24 份</p>
-        <h1>去之前，<br />先把这一站<span class="gold">读薄</span></h1>
-        <p class="gd-hero-desc">
-          二十四座地标，二十四个<a class="gd-hero-inline" href="landmarks.html">图鉴里的地方</a>，每处一份攻略：待几天、什么季节去、怎么到、怎么玩、怎么拍；
+        <p class="eyebrow" id="gdHeroEyebrow"><span class="eyebrow-dot"></span>GUIDEBOOK · 世界攻略 · 6 大洲 24 份</p>
+        <h1 id="gdHeroTitle">先选一个大洲，<br />再把这一站<span class="gold">读薄</span></h1>
+        <p class="gd-hero-desc" id="gdHeroDesc">
+          二十四座地标，按六大洲、十八个国家收好。先挑一个洲进门，再按国家找到那一站——打开就是怎么去、怎么玩、怎么拍的一整份攻略。
           想连着走几站，就让下面的「行程拼盘」替你排一排。
         </p>
         <p class="gd-notice" id="gdNotice" role="note">
@@ -114,21 +114,89 @@
 
         <div class="gd-figures" id="gdFigures">
           <div><b id="gdTotal">24</b><span>份攻略</span></div>
-          <div><b id="gdDaysSum">—</b><span>合计建议天数</span></div>
-          <div><b id="gdNorth">6</b><span>个大洲</span></div>
+          <div><b id="gdDaysSum">—</b><span id="gdDaysLabel">合计建议天数</span></div>
+          <div><b id="gdNorth">6</b><span id="gdNorthLabel">个大洲</span></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 行程拼盘（小创意） ============ -->
+    <!-- ============ 面包屑（大洲页 / 全部索引页） ============ -->
+    <nav class="gd-crumb" id="gdBreadcrumb" aria-label="面包屑导航" hidden>
+      <div class="container">
+        <a class="gd-crumb-home" href="guides.html"><span aria-hidden="true">←</span> 全部大洲</a>
+        <span class="gd-crumb-sep" aria-hidden="true">/</span>
+        <span class="gd-crumb-cur" id="gdCrumbCur" aria-current="page">亚洲</span>
+      </div>
+    </nav>
+
+    <!-- ============ 大洲入口（默认视图） ============ -->
+    <section class="gd-hub" id="gdHub" aria-labelledby="gdHubTitle">
+      <div class="container">
+        <div class="gd-sec-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>SIX CONTINENTS · 六大洲</p>
+            <h2 id="gdHubTitle">从一个洲开始，<span class="gold">往国家里找</span></h2>
+          </div>
+          <p class="gd-sec-lead">每张大洲卡里，地标按国家分组收好；点进去，再看那一站的完整攻略。</p>
+        </div>
+        <div class="gd-cont-grid" id="gdContGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 大洲切换 + 搜索（吸顶） ============ -->
+    <section class="gd-bar-wrap" id="gdBarWrap" aria-label="筛选与搜索">
+      <div class="container gd-bar" id="gdBar">
+        <p class="gd-bar-hint" id="gdBarHint">或者，直接搜一座地标</p>
+        <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="按大洲切换攻略"></div>
+        <label class="gd-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="m16.4 16.4 4 4" stroke-linecap="round"/></svg>
+          <input id="gdSearch" type="search" placeholder="搜地标名或国家，比如：吴哥窟 / 日本" aria-label="搜攻略：地标名或国家" autocomplete="off" />
+          <button type="button" class="gd-search-clear" id="gdSearchClear" aria-label="清空搜索" hidden>×</button>
+        </label>
+      </div>
+    </section>
+
+    <!-- ============ 攻略卡片 / 总目录 ============ -->
+    <section class="gd-main" id="gdMain" aria-labelledby="gdListTitle">
+      <div class="container">
+        <div class="gd-list-head">
+          <div class="gd-list-heading">
+            <p class="section-index" id="gdListEyebrow">FULL INDEX · 攻略总目录</p>
+            <h2 id="gdListTitle" class="gd-list-title">24 份攻略总目录</h2>
+          </div>
+          <div class="gd-list-tools">
+            <p class="gd-count" id="gdCount" aria-live="polite"></p>
+            <a class="gd-all-link" id="gdAllLink" href="guides.html?c=all">用卡片看全部 24 份 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="gd-country-chips" id="gdCountryChips" role="navigation" aria-label="跳到国家分组" hidden></div>
+        <!-- 无 JS 降级（QA P3-1）：大洲入口、攻略卡、国家分组、筛选、搜索与行程拼盘都由 js/guides.js 在浏览器端渲染 -->
+        <noscript>
+          <div class="gd-noscript" style="margin:6px 0 22px;padding:16px 18px;border:1px solid rgba(227,181,106,.34);border-left:3px solid #e3b56a;border-radius:12px;background:rgba(227,181,106,.08);color:#e9eff8;line-height:1.95">
+            <b>需要启用 JavaScript 才能查看六大洲、24 份世界攻略。</b><br />
+            大洲入口、按国家分组的攻略卡、搜索与「行程拼盘」都在浏览器端实时生成；当前浏览器禁用了脚本，所以下方列表暂时是空的。
+            可以先到 <a href="landmarks.html" style="color:#e3b56a;text-decoration:underline">地标图鉴</a> 看看 24 处地标，或回 <a href="index.html" style="color:#e3b56a;text-decoration:underline">地图首页</a> 逛逛；启用 JavaScript 后再回来就好。
+          </div>
+        </noscript>
+        <div class="gd-grid" id="gdGrid"></div>
+        <div class="gd-none" id="gdNone" hidden>
+          <span class="gd-none-mark" aria-hidden="true">?</span>
+          <p class="gd-none-title">没有找到匹配的攻略</p>
+          <p class="gd-none-sub" id="gdNoneSub">换个关键词（地标名或国家），或者回到全部 24 份攻略看看。</p>
+          <button type="button" class="btn btn-ghost btn-sm" id="gdReset">看全部 24 份攻略</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 行程拼盘（按当前大洲自动收窄） ============ -->
     <section class="gd-planner" id="planner" aria-labelledby="gdPlannerTitle">
       <div class="container">
         <div class="gd-planner-card">
           <div class="gd-planner-head">
             <div class="gd-planner-intro">
-              <p class="section-index">TRIP PLATTER · 行程拼盘</p>
+              <p class="section-index" id="gdPlannerEyebrow">TRIP PLATTER · 行程拼盘</p>
               <h2 id="gdPlannerTitle">给我几天，<br />拼一组想去的</h2>
-              <p class="gd-planner-sub">
+              <p class="gd-planner-sub" id="gdPlannerSub">
                 按每份攻略里的「建议天数」做装箱：<b>同一大洲优先连排</b>、不重复、尽量刚好用满你给的天数。同一组天数每次得到的结果是固定的，不满意就「换一组」。
               </p>
             </div>
@@ -145,43 +213,6 @@
 
           <div class="gd-planner-out" id="gdPlannerOut" aria-live="polite"></div>
           <p class="gd-planner-sum" id="gdPlannerSum" aria-live="polite"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 大洲筛选 + 搜索 ============ -->
-    <section class="gd-bar-wrap" aria-label="筛选与搜索">
-      <div class="container gd-bar">
-        <div class="gd-tabs" id="gdTabs" role="tablist" aria-label="按大洲筛选攻略"></div>
-        <label class="gd-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="m16.4 16.4 4 4" stroke-linecap="round"/></svg>
-          <input id="gdSearch" type="search" placeholder="搜地标名或国家，比如：吴哥窟 / 日本" aria-label="搜攻略：地标名或国家" autocomplete="off" />
-          <button type="button" class="gd-search-clear" id="gdSearchClear" aria-label="清空搜索" hidden>×</button>
-        </label>
-      </div>
-    </section>
-
-    <!-- ============ 攻略卡片网格 ============ -->
-    <section class="gd-main" id="gdMain" aria-labelledby="gdListTitle">
-      <div class="container">
-        <div class="gd-list-head">
-          <h2 id="gdListTitle" class="gd-list-title">攻略卡片</h2>
-          <p class="gd-count" id="gdCount" aria-live="polite"></p>
-        </div>
-        <!-- 无 JS 降级（QA P3-1）：24 张攻略卡、筛选、搜索与行程拼盘都由 js/guides.js 在浏览器端渲染 -->
-        <noscript>
-          <div class="gd-noscript" style="margin:6px 0 22px;padding:16px 18px;border:1px solid rgba(227,181,106,.34);border-left:3px solid #e3b56a;border-radius:12px;background:rgba(227,181,106,.08);color:#e9eff8;line-height:1.95">
-            <b>需要启用 JavaScript 才能查看 24 份世界攻略。</b><br />
-            攻略卡片、大洲筛选、搜索与「行程拼盘」都在浏览器端实时生成；当前浏览器禁用了脚本，所以下方列表暂时是空的。
-            可以先到 <a href="landmarks.html" style="color:#e3b56a;text-decoration:underline">地标图鉴</a> 看看 24 处地标，或回 <a href="index.html" style="color:#e3b56a;text-decoration:underline">地图首页</a> 逛逛；启用 JavaScript 后再回来就好。
-          </div>
-        </noscript>
-        <div class="gd-grid" id="gdGrid"></div>
-        <div class="gd-none" id="gdNone" hidden>
-          <span class="gd-none-mark" aria-hidden="true">?</span>
-          <p class="gd-none-title">没有找到匹配的攻略</p>
-          <p class="gd-none-sub">换个关键词（地标名或国家），或者切回「全部」大洲看看。</p>
-          <button type="button" class="btn btn-ghost btn-sm" id="gdReset">看全部 24 份攻略</button>
         </div>
       </div>
     </section>

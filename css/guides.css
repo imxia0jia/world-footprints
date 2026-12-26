@@ -12,7 +12,7 @@
 .gd-hero {
   position: relative;
   overflow: hidden;
-  padding: 148px 0 46px;
+  padding: 124px 0 34px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -33,9 +33,10 @@
 }
 
 .gd-hero h1 {
-  margin: 20px 0 22px;
-  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  margin: 16px 0 18px;
+  font-size: clamp(2.05rem, 4.2vw, 3.35rem);
   line-height: 1.26;
+  text-wrap: balance;
 }
 
 .gd-hero h1 .gold {
@@ -106,7 +107,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 46px;
-  margin-top: 34px;
+  margin-top: 26px;
 }
 
 .gd-figures > div {
@@ -1159,6 +1160,14 @@
     padding: 100px 0 32px;
   }
 
+  /* v3.7 走查：全球 .gold 默认 white-space:nowrap，大洲页 h1 的金色口号（最长 15 字）在 390 下会被 hero 裁掉；
+     窄屏把口号当整体换到下一行再平衡断行，避免把「目的地」这类词从中间拆开 */
+  .gd-hero h1 .gold {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+  }
+
   .gd-figures {
     gap: 26px;
     margin-top: 26px;
@@ -1278,5 +1287,912 @@
 
   .gd-modal {
     transition: none;
+  }
+}
+
+/* ============================================================
+   v3.7 · 攻略 2.0：大洲入口 → 大洲页（按国家分组）→ 单份攻略弹层
+   ============================================================ */
+
+/* ---------- 面包屑 ---------- */
+.gd-crumb {
+  border-bottom: 1px solid var(--line);
+  background: rgba(7, 12, 20, 0.55);
+}
+
+.gd-crumb .container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.gd-crumb-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  text-decoration: none;
+  transition: color 0.25s;
+}
+
+.gd-crumb-home:hover,
+.gd-crumb-home:focus-visible {
+  color: #f3d79e;
+}
+
+.gd-crumb-home:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.gd-crumb-sep {
+  opacity: 0.45;
+}
+
+.gd-crumb-cur {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 大洲入口 ---------- */
+.gd-hub {
+  padding: 42px 0 12px;
+}
+
+.gd-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.gd-sec-head h2 {
+  margin: 10px 0 0;
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+
+.gd-sec-head h2 .gold,
+.gd-planner-intro h2 .gold {
+  color: var(--gold);
+}
+
+.gd-sec-lead {
+  max-width: 390px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.9;
+}
+
+.gd-cont-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.gd-cont-card {
+  --cont-accent: var(--gold);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(168deg, rgba(18, 30, 48, 0.96), rgba(10, 17, 29, 0.98));
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.35s var(--ease), border-color 0.35s, box-shadow 0.35s;
+}
+
+.gd-cont-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.gd-cont-card:hover,
+.gd-cont-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: var(--line-strong);
+  box-shadow: 0 28px 56px -32px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(227, 181, 106, 0.08);
+}
+
+.gd-cont-mosaic {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  height: 168px;
+  background: rgba(7, 12, 20, 0.85);
+  overflow: hidden;
+}
+
+.gd-cont-mosaic.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gd-cont-tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1b2c44, #0c1524);
+}
+
+.gd-cont-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.88) brightness(0.82);
+  transition: transform 0.8s var(--ease), filter 0.5s;
+}
+
+.gd-cont-card:hover .gd-cont-tile img,
+.gd-cont-card:focus-visible .gd-cont-tile img {
+  transform: scale(1.07);
+  filter: saturate(1.05) brightness(0.94);
+}
+
+.gd-cont-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: rgba(227, 181, 106, 0.55);
+}
+
+.gd-cont-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 9, 16, 0.42) 0%, rgba(5, 9, 16, 0) 38%, rgba(5, 9, 16, 0.86) 100%);
+  pointer-events: none;
+}
+
+.gd-cont-index {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border: 1px solid rgba(227, 181, 106, 0.28);
+  border-radius: 999px;
+  background: rgba(6, 11, 19, 0.58);
+  color: var(--gold);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(6px);
+}
+
+.gd-cont-badge {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  color: var(--cont-accent);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.gd-cont-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+  padding: 20px 20px 18px;
+}
+
+.gd-cont-body::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 36px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--cont-accent);
+  opacity: 0.85;
+}
+
+.gd-cont-kicker {
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  color: var(--cont-accent);
+  opacity: 0.92;
+}
+
+.gd-cont-name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.gd-cont-name b {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.gd-cont-desc {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  line-height: 1.85;
+  min-height: 5.55em;
+}
+
+.gd-cont-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+.gd-cont-meta b {
+  margin-right: 2px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-cont-preview {
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gd-cont-go {
+  margin-top: auto;
+  padding-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  color: var(--cont-accent);
+  transition: gap 0.25s, letter-spacing 0.25s;
+}
+
+.gd-cont-card:hover .gd-cont-go,
+.gd-cont-card:focus-visible .gd-cont-go {
+  gap: 10px;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- 筛选条：大洲入口只留搜索 ---------- */
+.gd-bar-hint {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+}
+
+.gd-bar-wrap.is-hub .gd-search {
+  flex: 0 1 420px;
+  margin-left: auto;
+}
+
+.gd-tab {
+  text-decoration: none;
+}
+
+.gd-tab:visited {
+  color: var(--ink-soft);
+}
+
+.gd-tab.is-on:visited {
+  color: #1a1206;
+}
+
+/* ---------- 列表头 + 全目录入口 ---------- */
+.gd-list-heading {
+  min-width: 0;
+}
+
+.gd-list-heading .section-index {
+  margin: 0 0 8px;
+}
+
+.gd-list-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.gd-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid rgba(227, 181, 106, 0.34);
+  border-radius: 999px;
+  background: rgba(227, 181, 106, 0.06);
+  color: var(--gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.25s, border-color 0.25s, gap 0.25s;
+}
+
+.gd-all-link:hover,
+.gd-all-link:focus-visible {
+  gap: 9px;
+  border-color: var(--gold);
+  background: rgba(227, 181, 106, 0.14);
+}
+
+.gd-all-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ---------- 24 份总目录（大洲入口下方） ---------- */
+.gd-grid.is-directory,
+.gd-grid.is-grouped {
+  display: block;
+}
+
+.gd-directory {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px 16px;
+}
+
+.gd-dir-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(168deg, rgba(18, 30, 48, 0.62), rgba(10, 17, 29, 0.78));
+}
+
+.gd-dir-head a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+}
+
+.gd-dir-head a:hover b,
+.gd-dir-head a:focus-visible b {
+  color: var(--gold);
+}
+
+.gd-dir-head a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.gd-dir-no {
+  flex: 0 0 auto;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-dir-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gd-dir-title b {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.gd-dir-title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.62rem;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gd-dir-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid rgba(227, 181, 106, 0.32);
+  border-radius: 999px;
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-dir-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gd-dir-item {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.gd-dir-item:hover,
+.gd-dir-item:focus-visible {
+  background: rgba(227, 181, 106, 0.1);
+  color: var(--ink);
+}
+
+.gd-dir-item:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.gd-dir-item-no {
+  flex: 0 0 auto;
+  width: 18px;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-dir-item-name {
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gd-dir-item-country {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 0.64rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.gd-dir-go {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-decoration: none;
+  opacity: 0.86;
+  transition: opacity 0.25s;
+}
+
+.gd-dir-go:hover,
+.gd-dir-go:focus-visible {
+  opacity: 1;
+}
+
+/* ---------- 大洲页：国家跳转 chips ---------- */
+.gd-country-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.gd-country-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s, background 0.25s, border-color 0.25s;
+}
+
+.gd-country-chip em {
+  font-style: normal;
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-country-chip:hover,
+.gd-country-chip.is-on {
+  color: var(--ink);
+  border-color: rgba(227, 181, 106, 0.55);
+  background: rgba(227, 181, 106, 0.1);
+}
+
+.gd-country-chip.is-on em,
+.gd-country-chip:hover em {
+  color: var(--gold);
+}
+
+.gd-country-chip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ---------- 大洲页：按国家分组 ---------- */
+.gd-country-group {
+  scroll-margin-top: 150px;
+}
+
+.gd-country-group + .gd-country-group {
+  margin-top: 34px;
+}
+
+.gd-country-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
+.gd-country-name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gd-country-no {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-country-name h3 {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.gd-country-name em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.gd-country-meta {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-country-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 22px;
+}
+
+/* 单一国家只有 1 处地标：两列“国家小橱窗” + 横版攻略卡，避免整页空行 */
+.gd-country-singles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 34px;
+}
+
+.gd-country-singles:first-child {
+  margin-top: 0;
+}
+
+.gd-country-group.is-single {
+  margin-top: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(168deg, rgba(18, 30, 48, 0.55), rgba(10, 17, 29, 0.72));
+}
+
+.gd-country-group.is-single .gd-country-head {
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.gd-country-group.is-single .gd-country-name h3 {
+  font-size: 1.12rem;
+}
+
+.gd-country-group.is-single .gd-country-meta {
+  font-size: 0.72rem;
+}
+
+.gd-country-group.is-single .gd-country-grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.gd-country-group.is-single .gd-card-btn {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.gd-country-group.is-single .gd-card-cover {
+  flex: 0 0 42%;
+  aspect-ratio: auto;
+  min-height: 212px;
+}
+
+.gd-country-group.is-single .gd-card-body {
+  gap: 6px;
+  padding: 14px 15px;
+}
+
+.gd-country-group.is-single .gd-card-title b {
+  font-size: 1.06rem;
+}
+
+.gd-country-group.is-single .gd-card-hook {
+  font-size: 0.86rem;
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gd-country-group.is-single .gd-card-season {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gd-country-group.is-single .gd-card-season-k {
+  display: none;
+}
+
+.gd-country-group.is-single .gd-card-more {
+  padding-top: 4px;
+  font-size: 0.76rem;
+}
+
+.gd-country-group.is-single .gd-card-no {
+  top: 10px;
+  left: 10px;
+  padding: 3px 8px;
+  font-size: 0.62rem;
+}
+
+.gd-country-group.is-single .gd-card-stamp {
+  right: 10px;
+  bottom: 10px;
+  width: 36px;
+  height: 36px;
+  font-size: 1rem;
+}
+
+.gd-country-group.is-single .gd-card-days {
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+  font-size: 0.7rem;
+}
+
+/* ---------- v3.7 响应式 ---------- */
+@media (max-width: 1100px) {
+  .gd-directory {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .gd-cont-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .gd-hub {
+    padding-top: 32px;
+  }
+
+  .gd-sec-head {
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .gd-sec-lead {
+    max-width: none;
+  }
+
+  .gd-bar-wrap.is-hub .gd-search {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+
+  .gd-list-tools {
+    justify-content: flex-start;
+  }
+
+  .gd-directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+
+  .gd-country-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+  }
+
+  .gd-country-singles {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .gd-country-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    margin-bottom: 20px;
+    scrollbar-width: none;
+  }
+
+  .gd-country-chips::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .gd-cont-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .gd-cont-mosaic {
+    height: 156px;
+  }
+}
+
+@media (max-width: 520px) {
+  .gd-directory {
+    grid-template-columns: 1fr;
+  }
+
+  .gd-country-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gd-country-group.is-single {
+    padding: 14px;
+  }
+
+  .gd-country-group.is-single .gd-card-btn {
+    flex-direction: column;
+  }
+
+  .gd-country-group.is-single .gd-card-cover {
+    flex: none;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+
+  .gd-country-group.is-single .gd-card-body {
+    gap: 8px;
+    padding: 16px 18px;
+  }
+
+  .gd-country-group.is-single .gd-card-hook,
+  .gd-country-group.is-single .gd-card-season {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .gd-country-group.is-single .gd-card-season-k {
+    display: inline-block;
+  }
+
+  .gd-country-group.is-single .gd-card-more {
+    padding-top: 8px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-cont-card,
+  .gd-cont-tile img,
+  .gd-cont-go,
+  .gd-all-link,
+  .gd-dir-item,
+  .gd-country-chip {
+    transition: none;
+  }
+
+  .gd-cont-card:hover,
+  .gd-cont-card:focus-visible {
+    transform: none;
+  }
+
+  .gd-cont-card:hover .gd-cont-tile img,
+  .gd-cont-card:focus-visible .gd-cont-tile img {
+    transform: none;
   }
 }

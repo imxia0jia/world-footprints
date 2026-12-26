@@ -1,23 +1,73 @@
 /* ============================================================
-   v2.6 · 「世界攻略」页面逻辑（js/guides.js）
+   v3.7 · 「世界攻略」页面逻辑（js/guides.js）
    ------------------------------------------------------------
+   导航：大洲入口（guides.html）→ 大洲页（guides.html?c=asia，按国家分组）→ 单份攻略弹层（#<id> 深链）
+         guides.html?c=all 保留 24 份攻略卡片的全部索引视图
    数据：data/landmarks.js（LANDMARKS：id / name / en / country / continent / cover / stamp …）
          data/guides.js（GUIDES[<id>]：hook / days / season / transport / highlights[3] / tips[3] / photo / route / nearby）
-   功能：24 张攻略卡片 + 大洲筛选（计数动态）+ 关键词搜索（名称 / 英文名 / 国家）
+   功能：6 张大洲入口卡 + 各大洲按国家分组卡片（国家 chip 可跳转）
+         关键词搜索（名称 / 英文名 / 国家，在大洲页自动收窄到本洲）
          攻略详情弹层（Esc 关、焦点圈定 / 归还、aria-modal、可分享的 #<id> 深链）
          「行程拼盘」：按 GUIDES[id].days 做确定性装箱（同一大洲优先连排、不重复、尽量刚好用满天数）
+         大洲页里拼盘只从本洲攻略里挑；大洲入口 / 全部索引页仍是全站 24 份
    安全：注入的每个字段一律 esc() 后才拼进 HTML；封面走 WFNet.safeMediaUrl 协议白名单；不信任任何数据里的 HTML
    降级：纯前端，本地演示 / 云端模式都能完整使用；不依赖登录态
-   测试钩子：window.WFGuides = { state, items, filtered, planTrip, openGuide, closeGuide, render, refresh, … }
+   测试钩子：window.WFGuides = { state, items, filtered, planTrip, openGuide, closeGuide, setView, render, refresh, … }
    ============================================================ */
 window.WFGuides = (function () {
   "use strict";
 
   var CONTINENTS = ["全部", "亚洲", "欧洲", "非洲", "北美洲", "南美洲", "大洋洲"];
+  var CONTINENT_META = [
+    {
+      zh: "亚洲", slug: "asia", en: "Asia",
+      slogan: "九处目的地，按国家慢慢读",
+      desc: "从中国的四座古建，到日本的雪顶与清水舞台，再到印度、柬埔寨与阿联酋——九份攻略按五个国家收好，先挑一个国家，再翻开具体那一站。",
+      picks: ["great-wall", "fuji", "angkor-wat"], accent: "#e3b56a"
+    },
+    {
+      zh: "欧洲", slug: "europe", en: "Europe",
+      slogan: "七座旧大陆，按国家换着读",
+      desc: "意大利的斗兽场、法国的铁塔、希腊的白墙、冰岛的极光……七个国家，七份攻略，按国家排成一册旧大陆旅行手册。",
+      picks: ["colosseum", "eiffel", "iceland-aurora"], accent: "#8fb8ec"
+    },
+    {
+      zh: "非洲", slug: "africa", en: "Africa",
+      slogan: "两处奇景，一处听沙一处听雷",
+      desc: "埃及的金字塔与赞比亚的维多利亚瀑布——非洲只有两站，却一边是四千五百年的石头，一边是雷霆般的水雾。",
+      picks: ["pyramids", "victoria-falls"], accent: "#e6a15f"
+    },
+    {
+      zh: "北美洲", slug: "north-america", en: "North America",
+      slogan: "两处辽阔，都在同一个国家",
+      desc: "美国的自由女神像与大峡谷，一份在港口，一份在高原，两份攻略放进同一个国家。",
+      picks: ["liberty", "grand-canyon"], accent: "#ec8b79"
+    },
+    {
+      zh: "南美洲", slug: "south-america", en: "South America",
+      slogan: "两处秘境，一座在山脊一座在海湾",
+      desc: "秘鲁的马丘比丘与巴西的里约基督像，一处建在两千四百米山脊，一处张开双臂抱住整座海湾。",
+      picks: ["machu-picchu", "christ-redeemer"], accent: "#84d3a0"
+    },
+    {
+      zh: "大洋洲", slug: "oceania", en: "Oceania",
+      slogan: "两处蔚蓝，都在同一片海",
+      desc: "澳大利亚的悉尼歌剧院与大堡礁，一处是人工的白帆，一处是自然的珊瑚海，两份攻略收在同一面国旗下。",
+      picks: ["sydney", "great-barrier-reef"], accent: "#5ad2c4"
+    }
+  ];
+  var COUNTRY_EN = {
+    "中国": "China", "日本": "Japan", "印度": "India", "柬埔寨": "Cambodia", "阿联酋": "UAE",
+    "意大利": "Italy", "法国": "France", "希腊": "Greece", "英国": "United Kingdom", "西班牙": "Spain", "德国": "Germany", "冰岛": "Iceland",
+    "埃及": "Egypt", "赞比亚": "Zambia",
+    "美国": "United States", "秘鲁": "Peru", "巴西": "Brazil",
+    "澳大利亚": "Australia"
+  };
   var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   var EPS = 1e-9;
 
   var state = {
+    view: "hub", /* hub = 大洲入口；continent = 大洲页；all = 全部攻略索引 */
     active: "全部",
     keyword: "",
     current: null, /* 当前打开的攻略 id */
@@ -32,6 +82,12 @@ window.WFGuides = (function () {
 
   function $(sel, root) {
     return (root || document).querySelector(sel);
+  }
+  function setText(el, txt) {
+    if (el && el.textContent !== txt) el.textContent = txt;
+  }
+  function setHTML(el, html) {
+    if (el && el.innerHTML !== html) el.innerHTML = html;
   }
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
@@ -48,6 +104,59 @@ window.WFGuides = (function () {
   }
   function guidesMap() {
     return window.GUIDES && typeof window.GUIDES === "object" ? window.GUIDES : {};
+  }
+  function contMeta(zh) {
+    for (var i = 0; i < CONTINENT_META.length; i++) if (CONTINENT_META[i].zh === zh) return CONTINENT_META[i];
+    return null;
+  }
+  function contMetaBySlug(slug) {
+    var s = String(slug || "").toLowerCase();
+    for (var i = 0; i < CONTINENT_META.length; i++) if (CONTINENT_META[i].slug === s) return CONTINENT_META[i];
+    return null;
+  }
+
+  /* ---------- 视图解析与地址栏同步 ---------- */
+  function queryParams() {
+    try { return new URLSearchParams(location.search); } catch (e) { return null; }
+  }
+  function viewFromLocation() {
+    var qs = queryParams();
+    var raw = qs ? String(qs.get("c") || "").trim() : "";
+    if (!raw) return { view: "hub", active: "全部" };
+    var low = raw.toLowerCase();
+    if (low === "all" || raw === "全部") return { view: "all", active: "全部" };
+    var m = contMetaBySlug(low) || contMeta(raw);
+    if (m) return { view: "continent", active: m.zh };
+    return { view: "hub", active: "全部" };
+  }
+  function viewUrl(view, active, keepHash) {
+    var base = location.pathname;
+    var qs = queryParams();
+    var extra = "";
+    if (qs) {
+      qs.delete("c");
+      if (view === "continent") {
+        var m = contMeta(active);
+        if (m) qs.set("c", m.slug);
+      } else if (view === "all") {
+        qs.set("c", "all");
+      }
+      var q = qs.toString();
+      extra = q ? "?" + q : "";
+    } else if (view === "continent") {
+      var m2 = contMeta(active);
+      extra = "?c=" + encodeURIComponent(m2 ? m2.slug : "all");
+    } else if (view === "all") {
+      extra = "?c=all";
+    }
+    return base + extra + (keepHash && location.hash ? location.hash : "");
+  }
+  function syncUrl(mode, keepHash) {
+    var url = viewUrl(state.view, state.active, keepHash);
+    try {
+      if (mode === "push") history.pushState(null, "", url);
+      else history.replaceState(null, "", url);
+    } catch (e) {}
   }
 
   /* LANDMARKS × GUIDES 配对（没有攻略的地标不进列表；24 条应一一对应） */
@@ -81,6 +190,27 @@ window.WFGuides = (function () {
   function dayTag(n) {
     return "建议 " + daysText(n) + " 天";
   }
+  function sumDays(list) {
+    var sum = 0;
+    list.forEach(function (it) { sum += Number(it.g.days) || 0; });
+    return sum;
+  }
+  function groupByCountry(list) {
+    var groups = [];
+    var map = {};
+    list.forEach(function (it) {
+      var c = String(it.lm.country || "—");
+      if (!map[c]) {
+        map[c] = { country: c, items: [] };
+        groups.push(map[c]);
+      }
+      map[c].items.push(it);
+    });
+    return groups;
+  }
+  function countryCount(list) {
+    return groupByCountry(list).length;
+  }
 
   /* ---------- 筛选（大洲 + 关键词：名称 / 英文名 / 国家） ---------- */
   function filtered() {
@@ -103,6 +233,53 @@ window.WFGuides = (function () {
     return counts;
   }
 
+  /* ================= 大洲入口卡 ================= */
+  function continentCardHTML(m, idx) {
+    var list = items().filter(function (it) { return it.lm.continent === m.zh; });
+    var picks = (m.picks || []).map(byId).filter(Boolean);
+    if (!picks.length) picks = list.slice(0, 3);
+    var tiles = picks.slice(0, 3).map(function (it) {
+      var cover = safeUrl(it.lm.cover);
+      return (
+        '<span class="gd-cont-tile">' +
+          (cover
+            ? '<img src="' + esc(cover) + '" alt="" loading="lazy" decoding="async" />'
+            : '<span class="gd-cont-fallback" aria-hidden="true">' + esc(it.lm.stamp || "游") + "</span>") +
+        "</span>"
+      );
+    }).join("");
+    var preview = list.slice(0, 3).map(function (it) { return it.lm.name; }).join(" · ") + (list.length > 3 ? " 等" : "");
+    return (
+      '<a class="gd-cont-card" href="guides.html?c=' + esc(m.slug) + '" data-cont-slug="' + esc(m.slug) + '" data-continent="' + esc(m.zh) + '" style="--cont-accent:' + esc(m.accent || "#e3b56a") + '">' +
+        '<span class="gd-cont-mosaic' + (tiles && picks.length < 3 ? " is-two" : "") + '" aria-hidden="true">' +
+          tiles +
+          '<span class="gd-cont-shade"></span>' +
+          '<span class="gd-cont-index">' + String(idx + 1).padStart(2, "0") + " / 06</span>" +
+          '<span class="gd-cont-badge">' + esc(m.en) + "</span>" +
+        "</span>" +
+        '<span class="gd-cont-body">' +
+          '<span class="gd-cont-kicker">' + esc(m.en.toUpperCase()) + "</span>" +
+          '<span class="gd-cont-name"><b>' + esc(m.zh) + "</b></span>" +
+          '<span class="gd-cont-desc">' + esc(m.desc) + "</span>" +
+          '<span class="gd-cont-meta">' +
+            "<span><b>" + list.length + "</b> 份攻略</span>" +
+            "<span><b>" + countryCount(list) + "</b> 个国家</span>" +
+            "<span><b>" + esc(daysText(sumDays(list))) + "</b> 天</span>" +
+          "</span>" +
+          '<span class="gd-cont-preview">' + esc(preview) + "</span>" +
+          '<span class="gd-cont-go">进入' + esc(m.zh) + ' <span aria-hidden="true">→</span></span>' +
+        "</span>" +
+      "</a>"
+    );
+  }
+
+  function renderHub() {
+    var box = $("#gdContGrid");
+    if (!box) return;
+    if (!box.childNodes.length) box.innerHTML = CONTINENT_META.map(continentCardHTML).join("");
+  }
+
+  /* ---------- 大洲切换 tab（链接式，支持新标签打开；点击时无刷新切换） ---------- */
   function renderTabs() {
     var box = $("#gdTabs");
     if (!box) return;
@@ -110,10 +287,12 @@ window.WFGuides = (function () {
     box.innerHTML = CONTINENTS.map(function (c) {
       var n = counts[c] || 0;
       var on = state.active === c;
+      var target = c === "全部" ? "all" : contMeta(c).slug;
+      var href = "guides.html?c=" + target;
       return (
-        '<button type="button" class="gd-tab' + (on ? " is-on" : "") + '" role="tab" aria-selected="' + (on ? "true" : "false") + '" data-cont="' + esc(c) + '">' +
+        '<a class="gd-tab' + (on ? " is-on" : "") + '" role="tab" aria-selected="' + (on ? "true" : "false") + '" data-cont="' + esc(c) + '" href="' + esc(href) + '">' +
           esc(c) + '<span class="gd-tab-n" aria-hidden="true">' + n + "</span>" +
-        "</button>"
+        "</a>"
       );
     }).join("");
   }
@@ -143,44 +322,234 @@ window.WFGuides = (function () {
     );
   }
 
+  /* ================= 大洲入口的 24 份总目录 ================= */
+  function directoryHTML() {
+    return (
+      '<div class="gd-directory">' +
+        CONTINENT_META.map(function (m, i) {
+          var list = items().filter(function (it) { return it.lm.continent === m.zh; });
+          return (
+            '<section class="gd-dir-col" data-dir-cont="' + esc(m.zh) + '" aria-label="' + esc(m.zh) + '攻略目录">' +
+              '<header class="gd-dir-head">' +
+                '<a href="guides.html?c=' + esc(m.slug) + '" aria-label="进入' + esc(m.zh) + '">' +
+                  '<span class="gd-dir-no" aria-hidden="true">' + String(i + 1).padStart(2, "0") + "</span>" +
+                  '<span class="gd-dir-title"><b>' + esc(m.zh) + '</b><em>' + esc(m.en) + "</em></span>" +
+                  '<span class="gd-dir-count" aria-hidden="true">' + list.length + "</span>" +
+                "</a>" +
+              "</header>" +
+              '<ul class="gd-dir-list">' +
+                list.map(function (it) {
+                  var num = String(landmarks().indexOf(it.lm) + 1).padStart(2, "0");
+                  return (
+                    '<li><button type="button" class="gd-dir-item" data-open-guide="' + esc(it.lm.id) + '" aria-label="打开 ' + esc(it.lm.name) + " 的攻略（" + esc(it.lm.country) + "）\">" +
+                      '<span class="gd-dir-item-no" aria-hidden="true">' + num + "</span>" +
+                      '<span class="gd-dir-item-name">' + esc(it.lm.name) + "</span>" +
+                      '<span class="gd-dir-item-country">' + esc(it.lm.country) + "</span>" +
+                    "</button></li>"
+                  );
+                }).join("") +
+              "</ul>" +
+              '<a class="gd-dir-go" href="guides.html?c=' + esc(m.slug) + '">进入' + esc(m.zh) + ' <span aria-hidden="true">→</span></a>' +
+            "</section>"
+          );
+        }).join("") +
+      "</div>"
+    );
+  }
+
+  /* ================= 大洲页：按国家分组 ================= */
+  function groupedHTML(list) {
+    var groups = groupByCountry(list);
+    var multi = [], singles = [];
+    groups.forEach(function (gr, i) {
+      gr.idx = i + 1;
+      if (gr.items.length === 1) singles.push(gr);
+      else multi.push(gr);
+    });
+    function head(gr) {
+      var en = COUNTRY_EN[gr.country] || "";
+      return (
+        '<header class="gd-country-head">' +
+          '<div class="gd-country-name">' +
+            '<span class="gd-country-no" aria-hidden="true">' + String(gr.idx).padStart(2, "0") + "</span>" +
+            "<h3>" + esc(gr.country) + "</h3>" +
+            (en ? "<em>" + esc(en) + "</em>" : "") +
+          "</div>" +
+          '<p class="gd-country-meta">' + gr.items.length + " 份攻略 · 建议 " + esc(daysText(sumDays(gr.items))) + " 天</p>" +
+        "</header>"
+      );
+    }
+    var out = multi.map(function (gr) {
+      return (
+        '<section class="gd-country-group" data-country="' + esc(gr.country) + '" data-country-idx="' + gr.idx + '" data-count="' + gr.items.length + '" aria-label="' + esc(gr.country) + '">' +
+          head(gr) +
+          '<div class="gd-country-grid">' + gr.items.map(cardHTML).join("") + "</div>" +
+        "</section>"
+      );
+    }).join("");
+    if (singles.length) {
+      out += (
+        '<div class="gd-country-singles">' +
+          singles.map(function (gr) {
+            return (
+              '<section class="gd-country-group is-single" data-country="' + esc(gr.country) + '" data-country-idx="' + gr.idx + '" data-count="1" aria-label="' + esc(gr.country) + '">' +
+                head(gr) +
+                '<div class="gd-country-grid">' + cardHTML(gr.items[0]) + "</div>" +
+              "</section>"
+            );
+          }).join("") +
+        "</div>"
+      );
+    }
+    return out;
+  }
+
+  function countryChipsHTML(list) {
+    return groupByCountry(list).map(function (gr, i) {
+      return (
+        '<button type="button" class="gd-country-chip" data-country-jump="' + (i + 1) + '" data-country="' + esc(gr.country) + '" aria-label="跳到' + esc(gr.country) + "，" + gr.items.length + " 份攻略\">" +
+          "<span>" + esc(gr.country) + '</span><em aria-hidden="true">' + gr.items.length + "</em>" +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  /* ---------- 顶部 hero / 面包屑 / 栏位显隐随视图变化 ---------- */
+  function renderChrome() {
+    var kw = String(state.keyword || "").trim();
+    var hub = state.view === "hub";
+    var meta = state.view === "continent" ? contMeta(state.active) : null;
+    var all = items();
+    var total = all.length;
+    var hubEl = $("#gdHub");
+    if (hubEl) hubEl.hidden = !(hub && !kw);
+    var crumb = $("#gdBreadcrumb");
+    if (crumb) crumb.hidden = hub;
+    var tabs = $("#gdTabs");
+    if (tabs) tabs.hidden = hub;
+    var hint = $("#gdBarHint");
+    if (hint) hint.hidden = !hub;
+    var bar = $("#gdBarWrap");
+    if (bar) bar.classList.toggle("is-hub", hub);
+    var allLink = $("#gdAllLink");
+    if (allLink) allLink.hidden = !(hub && !kw);
+    renderHub();
+
+    var eyebrow = $("#gdHeroEyebrow"), title = $("#gdHeroTitle"), desc = $("#gdHeroDesc");
+    var crumbCur = $("#gdCrumbCur");
+    var docTitle = "世界攻略 · 世界留言簿 · 世界足迹";
+    if (hub) {
+      setHTML(eyebrow, '<span class="eyebrow-dot"></span>GUIDEBOOK · 世界攻略 · ' + CONTINENT_META.length + " 大洲 " + total + " 份");
+      setHTML(title, '先选一个大洲，<br />再把这一站<span class="gold">读薄</span>');
+      setHTML(desc, "二十四座地标，二十四个<a class=\"gd-hero-inline\" href=\"landmarks.html\">图鉴里的地方</a>，按六大洲、" + countryCount(all) + " 个国家收好。先挑一个洲进门，再按国家找到那一站——打开就是怎么去、怎么玩、怎么拍的一整份攻略。想连着走几站，就让下面的「行程拼盘」替你排一排。");
+    } else if (meta) {
+      var list = all.filter(function (it) { return it.lm.continent === meta.zh; });
+      setHTML(eyebrow, '<span class="eyebrow-dot"></span>GUIDEBOOK · ' + esc(meta.zh) + "攻略 · " + list.length + " 份");
+      setHTML(title, esc(meta.zh) + ' · <span class="gold">' + esc(meta.slogan) + "</span>");
+      setHTML(desc, esc(meta.desc));
+      setText(crumbCur, meta.zh);
+      docTitle = meta.zh + "攻略 · " + list.length + " 份 · 世界攻略 · 世界足迹";
+    } else {
+      setHTML(eyebrow, '<span class="eyebrow-dot"></span>GUIDEBOOK · 全部攻略 · ' + total + " 份");
+      setHTML(title, "全部 " + total + ' 份攻略，<br /><span class="gold">一次翻完</span>');
+      setHTML(desc, "二十四份攻略一次摊开，还是按大洲筛选或搜地标、国家；点开任意一张卡片，就是完整攻略。想连着走几站，也可以让下面的「行程拼盘」替你排一排。");
+      setText(crumbCur, "全部攻略");
+      docTitle = "全部攻略 · " + total + " 份 · 世界足迹";
+    }
+    if (document.title !== docTitle) document.title = docTitle;
+
+    var search = $("#gdSearch");
+    if (search) {
+      var ph = meta ? "在" + meta.zh + "里搜地标或国家" : "搜地标名或国家，比如：吴哥窟 / 日本";
+      if (search.getAttribute("placeholder") !== ph) search.setAttribute("placeholder", ph);
+    }
+  }
+
   function renderGrid() {
     var grid = $("#gdGrid");
     if (!grid) return;
+    var none = $("#gdNone"), noneSub = $("#gdNoneSub"), reset = $("#gdReset");
+    var countEl = $("#gdCount"), clear = $("#gdSearchClear"), chips = $("#gdCountryChips");
+    var kw = String(state.keyword || "").trim();
+    var isSearch = !!kw;
     var all = items();
     var list = filtered();
-    grid.innerHTML = list.map(cardHTML).join("");
+    var meta = state.view === "continent" ? contMeta(state.active) : null;
+    if (clear) clear.hidden = !kw;
+
+    if (state.view === "hub" && !isSearch) {
+      grid.className = "gd-grid is-directory";
+      grid.innerHTML = directoryHTML();
+      grid.hidden = false;
+      if (none) none.hidden = true;
+      if (chips) { chips.hidden = true; chips.innerHTML = ""; }
+      setText($("#gdListEyebrow"), "FULL INDEX · 攻略总目录");
+      setText($("#gdListTitle"), all.length + " 份攻略总目录");
+      if (countEl) countEl.textContent = CONTINENT_META.length + " 大洲 · " + countryCount(all) + " 个国家 · " + all.length + " 份攻略";
+      if (reset) reset.textContent = "看全部 " + all.length + " 份攻略";
+      return;
+    }
+
+    var grouped = state.view === "continent" && !isSearch;
+    if (grouped) {
+      grid.className = "gd-grid is-grouped";
+      grid.innerHTML = groupedHTML(list);
+      if (chips) {
+        chips.hidden = list.length === 0;
+        chips.innerHTML = countryChipsHTML(list);
+      }
+    } else {
+      grid.className = "gd-grid is-cards";
+      grid.innerHTML = list.map(cardHTML).join("");
+      if (chips) { chips.hidden = true; chips.innerHTML = ""; }
+    }
     grid.hidden = list.length === 0;
-    var none = $("#gdNone");
     if (none) none.hidden = list.length > 0;
-    var isFiltered = state.active !== "全部" || String(state.keyword || "").trim() !== "";
-    var countEl = $("#gdCount");
-    if (countEl) countEl.textContent = isFiltered ? "找到 " + list.length + " 份攻略（共 " + all.length + " 份）" : "共 " + all.length + " 份攻略";
-    var clear = $("#gdSearchClear");
-    if (clear) clear.hidden = !String(state.keyword || "").trim();
-    var reset = $("#gdReset");
-    if (reset) reset.textContent = "看全部 " + all.length + " 份攻略";
+
+    if (meta && !isSearch) {
+      setText($("#gdListEyebrow"), "CONTINENT · " + meta.en.toUpperCase());
+      setText($("#gdListTitle"), meta.zh + "的 " + list.length + " 份攻略");
+      if (countEl) countEl.textContent = groupByCountry(list).length + " 个国家 · " + list.length + " 份攻略 · 建议 " + daysText(sumDays(list)) + " 天";
+      if (reset) reset.textContent = "看" + meta.zh + "全部 " + list.length + " 份攻略";
+      if (noneSub) setText(noneSub, "换个关键词（地标名或国家），或者回到" + meta.zh + "全部 " + list.length + " 份攻略看看。");
+      return;
+    }
+
+    var baseList = meta ? all.filter(function (it) { return it.lm.continent === meta.zh; }) : all;
+    if (isSearch) {
+      setText($("#gdListEyebrow"), meta ? "SEARCH · " + meta.en.toUpperCase() : "SEARCH · 搜索结果");
+      setText($("#gdListTitle"), meta ? "在" + meta.zh + "里搜索" : "搜索结果");
+      if (countEl) countEl.textContent = "找到 " + list.length + " 份攻略（共 " + baseList.length + " 份）";
+      if (reset) reset.textContent = meta ? "看" + meta.zh + "全部 " + baseList.length + " 份攻略" : "看全部 " + all.length + " 份攻略";
+      if (noneSub) setText(noneSub, meta ? "换个关键词，或者回到" + meta.zh + "全部 " + baseList.length + " 份攻略看看。" : "换个关键词（地标名或国家），或者回到全部 " + all.length + " 份攻略看看。");
+    } else {
+      setText($("#gdListEyebrow"), "ALL GUIDES · 全部攻略");
+      setText($("#gdListTitle"), "全部 " + all.length + " 份攻略");
+      if (countEl) countEl.textContent = "共 " + all.length + " 份攻略 · " + countryCount(all) + " 个国家";
+      if (reset) reset.textContent = "看全部 " + all.length + " 份攻略";
+      if (noneSub) setText(noneSub, "换个关键词（地标名或国家），或者回到全部 " + all.length + " 份攻略看看。");
+    }
   }
 
   function renderFigures() {
     var all = items();
+    var scope = state.view === "continent" ? state.active : null;
+    var list = scope ? all.filter(function (it) { return it.lm.continent === scope; }) : all;
     var totalEl = $("#gdTotal");
-    if (totalEl) totalEl.textContent = String(all.length);
+    if (totalEl) totalEl.textContent = String(list.length);
     var sumEl = $("#gdDaysSum");
-    if (sumEl) {
-      var sum = 0;
-      all.forEach(function (it) { sum += Number(it.g.days) || 0; });
-      sumEl.textContent = daysText(sum);
-    }
+    if (sumEl) sumEl.textContent = daysText(sumDays(list));
+    var daysLabel = $("#gdDaysLabel");
+    if (daysLabel) daysLabel.textContent = scope ? "本洲建议天数" : "合计建议天数";
     var northEl = $("#gdNorth");
-    if (northEl) {
-      var set = {};
-      all.forEach(function (it) { set[String(it.lm.continent || "")] = 1; });
-      northEl.textContent = String(Object.keys(set).length);
-    }
+    if (northEl) northEl.textContent = String(scope ? countryCount(list) : CONTINENT_META.length);
+    var northLabel = $("#gdNorthLabel");
+    if (northLabel) northLabel.textContent = scope ? "个国家" : "个大洲";
   }
 
   /* ================= 行程拼盘：确定性装箱（纯函数） =================
    - 池子 = items()（LANDMARKS 顺序）；第 round 组把池子轮换 round*5 位作起点（「换一组」= round+1，确定性可复现）
+   - 可选第 3 个参数 continent：只在该洲攻略里装箱（大洲页使用）；不传则池子为全部 24 份
    - 每步：在「未选过 && 建议天数 ≤ 剩余天数」的候选里，
        ① 同一大洲优先连排（有上一站时先看同大洲候选；没有就跨洲）
        ② 能刚好填满剩余天数的优先，其次建议天数大的优先，再同则按池中顺序
@@ -191,12 +560,19 @@ window.WFGuides = (function () {
     var k = ((n % arr.length) + arr.length) % arr.length;
     return arr.slice(k).concat(arr.slice(0, k));
   }
-
-  function planTrip(days, round) {
+  function currentScope() {
+    return state.view === "continent" ? state.active : null;
+  }
+  function scopedItems(scope) {
+    var all = items();
+    if (!scope || scope === "全部") return all;
+    return all.filter(function (it) { return it.lm.continent === scope; });
+  }
+  function planTrip(days, round, continent) {
     var budget = Number(days);
     round = Math.max(0, Math.floor(Number(round) || 0));
     if (!isFinite(budget) || budget <= 0) return { days: 0, round: round, used: 0, full: false, items: [], ids: [] };
-    var all = items();
+    var all = scopedItems(continent);
     var pool = rotate(all, round * 5);
     var picked = [];
     var taken = {};
@@ -239,6 +615,14 @@ window.WFGuides = (function () {
     var sumEl = $("#gdPlannerSum");
     var chips = $("#gdDaysChips");
     if (!out) return;
+    var scope = currentScope();
+    var meta = scope ? contMeta(scope) : null;
+    var pool = scopedItems(scope);
+    setText($("#gdPlannerEyebrow"), meta ? "TRIP PLATTER · " + meta.zh + "行程拼盘" : "TRIP PLATTER · 行程拼盘");
+    setHTML($("#gdPlannerTitle"), meta ? '给我几天，<br />拼一组<span class="gold">' + esc(meta.zh) + "</span>行程" : "给我几天，<br />拼一组想去的");
+    setHTML($("#gdPlannerSub"), meta
+      ? "只从<b>" + esc(meta.zh) + "</b>的 " + pool.length + " 份攻略里装箱：<b>同一国家优先连排</b>、不重复、尽量刚好用满你给的天数。同一组天数结果固定，不满意就「换一组」。"
+      : "按每份攻略里的「建议天数」做装箱：<b>同一大洲优先连排</b>、不重复、尽量刚好用满你给的天数。同一组天数每次得到的结果是固定的，不满意就「换一组」。");
     if (chips) {
       Array.prototype.forEach.call(chips.querySelectorAll(".gd-day-chip"), function (b) {
         var on = Number(b.getAttribute("data-days")) === Number(state.planDays);
@@ -246,10 +630,10 @@ window.WFGuides = (function () {
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
     }
-    var plan = planTrip(state.planDays, state.planRound);
+    var plan = planTrip(state.planDays, state.planRound, scope);
     state.plan = plan;
     if (!plan.items.length) {
-      out.innerHTML = '<p class="gd-plan-empty">这组天数暂时拼不出行程，换一个天数试试。</p>';
+      out.innerHTML = '<p class="gd-plan-empty">' + (meta ? "这组天数在" + esc(meta.zh) + "里暂时拼不出行程，换一个天数试试。" : "这组天数暂时拼不出行程，换一个天数试试。") + "</p>";
       if (sumEl) sumEl.textContent = "";
       return;
     }
@@ -285,11 +669,12 @@ window.WFGuides = (function () {
 
   /* 「换一组」：确定性轮换到下一组；若结果与当前完全相同就继续轮（最多转一圈） */
   function nextPlan() {
-    var total = Math.max(1, items().length);
+    var scope = currentScope();
+    var total = Math.max(1, scopedItems(scope).length);
     var cur = state.plan && state.plan.ids ? state.plan.ids.join(",") : "";
     for (var k = 0; k < total; k++) {
       state.planRound = (state.planRound + 1) % total;
-      var p = planTrip(state.planDays, state.planRound);
+      var p = planTrip(state.planDays, state.planRound, scope);
       if (p.ids.join(",") !== cur) break;
     }
     renderPlanner();
@@ -336,7 +721,7 @@ window.WFGuides = (function () {
   }
 
   function focusCardOf(id) {
-    var btns = document.querySelectorAll(".gd-card-btn[data-open-guide]");
+    var btns = document.querySelectorAll("#gdGrid [data-open-guide]");
     for (var i = 0; i < btns.length; i++) {
       if (btns[i].getAttribute("data-open-guide") === id) return btns[i];
     }
@@ -356,7 +741,8 @@ window.WFGuides = (function () {
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-locked");
-    try { history.replaceState(null, "", "#" + encodeURIComponent(it.lm.id)); } catch (e) {}
+    var hashBase = location.pathname + location.search;
+    try { history.replaceState(null, "", hashBase + "#" + encodeURIComponent(it.lm.id)); } catch (e) {}
     var closeBtn = $("#gdmClose");
     var focusClose = function () {
       if (!closeBtn) return;
@@ -395,15 +781,68 @@ window.WFGuides = (function () {
     if (!raw) return false;
     var id = raw;
     try { id = decodeURIComponent(raw); } catch (e) { id = raw; }
-    if (!byId(id)) return false;
-    return openGuide(id, { fromHash: true });
+    var it = byId(id);
+    if (!it) return false;
+    /* 当前视图里找不到这张卡的入口（例如在亚洲页深链欧洲地标）→ 切到全部索引，保证关闭后焦点有归处 */
+    if (!focusCardOf(it.lm.id)) {
+      state.view = "all";
+      state.active = "全部";
+      state.keyword = "";
+      var s = $("#gdSearch");
+      if (s) s.value = "";
+      syncUrl("replace", true);
+      render();
+    }
+    return openGuide(it.lm.id, { fromHash: true });
   }
 
   function render() {
+    renderChrome();
     renderFigures();
     renderTabs();
     renderGrid();
     renderPlanner();
+  }
+
+  /* 切换视图：cont = "hub" | "全部" | "asia" | "亚洲" | "欧洲" … */
+  function setView(cont, opts) {
+    opts = opts || {};
+    var target;
+    if (!cont || cont === "hub") target = { view: "hub", active: "全部" };
+    else if (cont === "全部" || cont === "all") target = { view: "all", active: "全部" };
+    else {
+      var m = contMeta(cont) || contMetaBySlug(cont);
+      if (!m) return false;
+      target = { view: "continent", active: m.zh };
+    }
+    var changed = state.view !== target.view || state.active !== target.active;
+    state.view = target.view;
+    state.active = target.active;
+    if (!opts.keepKeyword) {
+      state.keyword = "";
+      var s = $("#gdSearch");
+      if (s) s.value = "";
+    }
+    clearTimeout(searchTimer);
+    if (opts.history !== false && changed) syncUrl(opts.replace ? "replace" : "push", false);
+    state.planRound = 0;
+    render();
+    if (opts.scroll && changed) {
+      var main = $("#gdMain");
+      if (main && typeof window.scrollY === "number" && window.scrollY > main.offsetTop) {
+        var top = Math.max(0, main.offsetTop - 110);
+        try { window.scrollTo({ top: top, behavior: "smooth" }); } catch (e) { window.scrollTo(0, top); }
+      }
+    }
+    return true;
+  }
+
+  function applyKeyword() {
+    renderChrome();
+    renderGrid();
+    var kw = String(state.keyword || "").trim();
+    var live = $("#gdLive");
+    if (live) live.textContent = kw ? "搜索：" + kw + "，找到 " + filtered().length + " 份攻略" : "已清空搜索";
   }
 
   /* ---------- 事件绑定（只绑一次） ---------- */
@@ -414,15 +853,16 @@ window.WFGuides = (function () {
     var tabs = $("#gdTabs");
     if (tabs) {
       tabs.addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-cont]");
-        if (!btn) return;
-        var c = btn.getAttribute("data-cont");
+        var a = e.target.closest("[data-cont]");
+        if (!a) return;
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var c = a.getAttribute("data-cont");
         if (CONTINENTS.indexOf(c) === -1) return;
-        state.active = c;
-        renderTabs();
-        renderGrid();
-        var live = $("#gdLive");
-        if (live) live.textContent = "已筛选：" + c + "，" + filtered().length + " 份攻略";
+        e.preventDefault();
+        if (setView(c === "全部" ? "all" : c, { scroll: true })) {
+          var live = $("#gdLive");
+          if (live) live.textContent = "已切换到：" + c + "，" + filtered().length + " 份攻略";
+        }
       });
     }
 
@@ -432,7 +872,7 @@ window.WFGuides = (function () {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
           state.keyword = search.value || "";
-          renderGrid();
+          applyKeyword();
         }, 120);
       });
       search.addEventListener("keydown", function (e) {
@@ -440,7 +880,8 @@ window.WFGuides = (function () {
           e.stopPropagation();
           search.value = "";
           state.keyword = "";
-          renderGrid();
+          clearTimeout(searchTimer);
+          applyKeyword();
         }
       });
     }
@@ -450,7 +891,8 @@ window.WFGuides = (function () {
       clear.addEventListener("click", function () {
         if (search) { search.value = ""; try { search.focus(); } catch (e) {} }
         state.keyword = "";
-        renderGrid();
+        clearTimeout(searchTimer);
+        applyKeyword();
       });
     }
 
@@ -458,11 +900,27 @@ window.WFGuides = (function () {
     if (reset) {
       reset.addEventListener("click", function () {
         state.keyword = "";
-        state.active = "全部";
         if (search) search.value = "";
-        renderTabs();
-        renderGrid();
+        clearTimeout(searchTimer);
+        applyKeyword();
         if (search) { try { search.focus(); } catch (e) {} }
+      });
+    }
+
+    var chips = $("#gdCountryChips");
+    if (chips) {
+      chips.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-country-jump]");
+        if (!btn) return;
+        var idx = btn.getAttribute("data-country-jump");
+        var target = document.querySelector('#gdGrid .gd-country-group[data-country-idx="' + idx + '"]');
+        if (!target) return;
+        Array.prototype.forEach.call(chips.querySelectorAll(".gd-country-chip"), function (b) {
+          b.classList.toggle("is-on", b === btn);
+        });
+        try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e2) { try { target.scrollIntoView(); } catch (e3) {} }
+        var live = $("#gdLive");
+        if (live) live.textContent = "已跳到国家分组：" + btn.getAttribute("data-country") + "，看该国的攻略卡片。";
       });
     }
 
@@ -475,9 +933,9 @@ window.WFGuides = (function () {
       });
     }
 
-    var chips = $("#gdDaysChips");
-    if (chips) {
-      chips.addEventListener("click", function (e) {
+    var dayChips = $("#gdDaysChips");
+    if (dayChips) {
+      dayChips.addEventListener("click", function (e) {
         var btn = e.target.closest("[data-days]");
         if (!btn) return;
         var d = Number(btn.getAttribute("data-days"));
@@ -537,11 +995,33 @@ window.WFGuides = (function () {
       if (location.hash) openFromHash();
       else closeGuide();
     });
+
+    window.addEventListener("popstate", function () {
+      var v = viewFromLocation();
+      state.view = v.view;
+      state.active = v.active;
+      state.keyword = "";
+      clearTimeout(searchTimer);
+      var s = $("#gdSearch");
+      if (s) s.value = "";
+      state.planRound = 0;
+      render();
+    });
   }
 
   function boot() {
     if (booted) return;
     booted = true;
+    var v = viewFromLocation();
+    state.view = v.view;
+    state.active = v.active;
+    /* 中文参数或未知参数统一成规范 slug（不新增历史记录） */
+    var qs = queryParams();
+    var raw = qs ? String(qs.get("c") || "").trim() : "";
+    if (raw) {
+      var canonical = state.view === "all" ? "all" : state.view === "continent" && contMeta(state.active) ? contMeta(state.active).slug : "";
+      if (raw !== canonical) syncUrl("replace", true);
+    }
     bind();
     render();
     /* guides.html#<landmark-id> 深链：直接打开这份攻略 */
@@ -557,12 +1037,16 @@ window.WFGuides = (function () {
   return {
     state: state,
     CONTINENTS: CONTINENTS,
+    CONTINENT_META: CONTINENT_META,
     items: items,
     byId: byId,
     filtered: filtered,
     continentCounts: continentCounts,
+    groupByCountry: groupByCountry,
     planTrip: planTrip,
     nextPlan: nextPlan,
+    setView: setView,
+    viewFromLocation: viewFromLocation,
     render: render,
     refresh: render,
     renderPlanner: renderPlanner,

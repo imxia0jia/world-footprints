@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/auth.css" />
   <link rel="stylesheet" href="css/v2.css" />
   <link rel="stylesheet" href="css/notes.css" />
+  <link rel="stylesheet" href="css/worldstamp.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -188,6 +189,9 @@
             <p class="me-map-note">金色是经典地标，青色是自由地点；点地图上的光点可以直接跳到那一条。</p>
           </div>
 
+          <!-- 我的邮票（v3.5，js/worldstamp.js 渲染；默认 hidden） -->
+          <section class="ws-shelf-wrap" id="meStamps" aria-label="我的邮票" hidden></section>
+
           <!-- 时间线 -->
           <div class="tl-head">
             <p class="section-index">TIMELINE</p>
@@ -253,6 +257,7 @@
   <script defer src="js/inbox.js"></script>
   <script defer src="js/site.js"></script>
   <script defer src="js/stamp.js"></script>
+  <script defer src="js/worldstamp.js"></script>
   <script defer src="js/me.js"></script>
 </body>
 </html>

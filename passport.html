@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/auth.css" />
   <link rel="stylesheet" href="css/passport.css" />
   <link rel="stylesheet" href="css/v2.css" />
+  <link rel="stylesheet" href="css/worldstamp.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -448,6 +449,9 @@
           <div class="pp-complete-stamp" aria-hidden="true">COMPLETE 24/24</div>
         </div>
 
+        <!-- 我的邮票（v3.5，js/worldstamp.js 渲染；默认 hidden） -->
+        <section class="ws-passport-shelf" id="ppStamps" aria-label="我的邮票" hidden></section>
+
         <!-- 自由地点脚注（customCount > 0 时显示） -->
         <p class="pp-footnote" id="ppFootnote" hidden>
           <span>另有 <b id="ppFootnoteCount">0</b> 张自由地点留影，不算印章，但都收在你的足迹地图里。</span>
@@ -530,6 +534,7 @@
   <script defer src="js/site.js"></script>
   <script defer src="js/match.js"></script>
   <script defer src="js/stamp.js"></script>
+  <script defer src="js/worldstamp.js"></script>
   <script defer src="js/poster.js"></script>
   <script defer src="js/passport.js"></script>
 </body>

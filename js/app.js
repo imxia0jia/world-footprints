@@ -39,6 +39,7 @@
     detailFresh: false,
     freshStamp: null,
     freshNote: null,
+    freshRow: null,
     justAdded: null,
     lightboxItems: [],
     lightboxIndex: 0,
@@ -694,9 +695,14 @@
             '<a class="detail-fresh-note" href="landmarks.html#' + encodeURIComponent(state.freshNote.lmId) +
             '">已留给下一位：「' + esc(nt) + "」 · 去图鉴翻翻 →</a>";
         }
+        let stampBtn = "";
+        if (state.freshRow && String(state.freshRow.id) === String(row.id) && window.WFStamps) {
+          stampBtn = '<button class="detail-fresh-stamp" type="button" data-ws-open="' + esc(row.id) + '">领取这张邮票 →</button>';
+        }
         freshEl.innerHTML =
           '<span class="detail-fresh-mark">✓</span>' + seal +
           "<span><strong>" + esc(title) + "</strong><em>" + esc(sub) + "</em>" + noteHTML + "</span>" +
+          stampBtn +
           (href ? '<a class="detail-fresh-link" href="' + href + '">' + esc(linkText) + "</a>" : "");
         freshEl.hidden = false;
       } else {
@@ -806,6 +812,7 @@
       freshEl.innerHTML = state.freshDefaultHTML;
     }
     state.freshStamp = null;
+    state.freshRow = null;
     if (!document.querySelector(".modal.is-open, .lightbox.is-open")) {
       document.body.classList.remove("is-locked");
     }
@@ -1576,6 +1583,7 @@
         clientId: payload.client_id,
         onStage: stageUI
       });
+      state.freshRow = newRow || null;
       const savedNick = (payload.nickname || "").trim();
       if (savedNick) localStorage.setItem(NICK_KEY, savedNick);
 
@@ -1753,6 +1761,16 @@
   /* ================= 事件绑定 ================= */
   function bindGlobalClicks() {
     document.addEventListener("click", function (e) {
+      const stampBtn = e.target.closest("[data-ws-open]");
+      if (stampBtn) {
+        e.preventDefault();
+        const opened = window.WFStamps && window.WFStamps.openById
+          ? window.WFStamps.openById(stampBtn.getAttribute("data-ws-open"), state.rows, { opener: stampBtn })
+          : false;
+        if (!opened) toast("没有找到这张留影的邮票");
+        return;
+      }
+
       const checkinBtn = e.target.closest("[data-checkin]");
       if (checkinBtn) {
         openCheckin(checkinBtn.getAttribute("data-place"));

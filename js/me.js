@@ -246,6 +246,7 @@
     renderPassportCard();
     renderMsgBtn();
     renderTimeline();
+    renderStamps();
     renderMap();
 
     /* 把结果区带到视野里（缓存先画 → 云端刷新时不再二次滚动） */
@@ -509,6 +510,17 @@
         );
       })
       .join("");
+  }
+
+  function renderStamps() {
+    const box = $("#meStamps");
+    if (!box) return;
+    if (!window.WFStamps || !window.WFStamps.mount) {
+      box.hidden = true;
+      return;
+    }
+    const ok = window.WFStamps.mount(box, state.view, { nick: state.nick, limit: 12, source: "me" });
+    box.hidden = !ok;
   }
 
   /* ================= 专属地图 ================= */

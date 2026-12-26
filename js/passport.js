@@ -436,6 +436,17 @@
       }
     }
 
+    /* v3.5 我的邮票：护照页底部横架（只读派生，不改 24 格） */
+    var stampsBox = $("#ppStamps");
+    if (stampsBox) {
+      if (window.WFStamps && window.WFStamps.mount) {
+        var okStamps = window.WFStamps.mount(stampsBox, state.rows, { nick: state.nick, limit: 12, source: "passport" });
+        stampsBox.hidden = !okStamps;
+      } else {
+        stampsBox.hidden = true;
+      }
+    }
+
     /* 完成纪念链接 */
     var meLink = $("#ppFinishMeLink");
     if (meLink) meLink.href = "me.html?nick=" + encodeURIComponent(state.nick);

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/notes.css" />
   <link rel="stylesheet" href="css/worldstamp.css" />
   <link rel="stylesheet" href="css/blindbox.css" />
+  <link rel="stylesheet" href="css/timeletter.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -196,6 +197,11 @@
           </aside>
         </article>
       </div>
+    </section>
+
+    <!-- ============ 那年今日 · 给一年后的自己（v3.6，js/timeletter.js 渲染；默认 hidden，脚本挂载后显示） ============ -->
+    <section class="timeletter-strip" id="timeLetter" aria-label="那年今日 · 给一年后的自己" hidden>
+      <div class="container" id="timeLetterMount"></div>
     </section>
 
     <!-- ============ 足迹盲盒 · 抽一张陌生人的车票（v3.4，js/blindbox.js 渲染；默认 hidden，没有可用足迹时保持 hidden） ============ -->
@@ -578,6 +584,7 @@
   <script defer src="data/holidays.js"></script>
   <script defer src="js/festival.js"></script>
   <script defer src="js/blindbox.js"></script>
+  <script defer src="js/timeletter.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

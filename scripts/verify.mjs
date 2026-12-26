@@ -2,7 +2,7 @@
 /* ============================================================
    世界足迹 · 一键验收（工作流第 ① 层）
    用法：
-     node scripts/verify.mjs              语法检查（33 项：js 29 + data 4）+ 本地 E2E（226 项，含 §16 跨年接力 13 项、§17 印章工坊 12 项、§18 前人便签 13 项、§19 足迹盲盒 11 项、§20 世界邮票 12 项）
+     node scripts/verify.mjs              语法检查（34 项：js 30 + data 4）+ 本地 E2E（240 项，含 §16 跨年接力 13 项、§17 印章工坊 12 项、§18 前人便签 13 项、§19 足迹盲盒 11 项、§20 世界邮票 12 项、§21 那年今日 14 项）
      node scripts/verify.mjs --cloud      再加 云端 E2E（79 项）
      node scripts/verify.mjs --syntax     只做语法检查（最快，<2 秒）
      node scripts/verify.mjs --json       额外输出机器可读摘要
@@ -52,7 +52,7 @@ function syntaxCheck() {
   return { name: "语法检查（js + data）", total: files.length, ok: files.length - bad.length, bad };
 }
 
-/* ---------- 2. 本地 E2E（226 项，含 v2.5 §11 / v2.6 §12 / v2.7 §13 / v2.8 §14 / v2.9 §15 / v3.1 §16 / v3.2 §17 / v3.3 §18 / v3.4 §19 / v3.5 §20） ---------- */
+/* ---------- 2. 本地 E2E（240 项，含 v2.5 §11 / v2.6 §12 / v2.7 §13 / v2.8 §14 / v2.9 §15 / v3.1 §16 / v3.2 §17 / v3.3 §18 / v3.4 §19 / v3.5 §20 / v3.6 §21） ---------- */
 function runLocal() {
   const script = path.join(ROOT, ".qa", "e2e-v2-local.js");
   if (!fs.existsSync(script)) return { name: "本地 E2E", available: false, why: "缺少 .qa/e2e-v2-local.js" };

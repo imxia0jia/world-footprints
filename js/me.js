@@ -247,6 +247,7 @@
     renderMsgBtn();
     renderTimeline();
     renderStamps();
+    renderTimeLetter();
     renderMap();
 
     /* 把结果区带到视野里（缓存先画 → 云端刷新时不再二次滚动） */
@@ -520,6 +521,17 @@
       return;
     }
     const ok = window.WFStamps.mount(box, state.view, { nick: state.nick, limit: 12, source: "me" });
+    box.hidden = !ok;
+  }
+
+  function renderTimeLetter() {
+    const box = $("#meTimeLetter");
+    if (!box) return;
+    if (!window.WFTimeLetter || !window.WFTimeLetter.mountMe) {
+      box.hidden = true;
+      return;
+    }
+    const ok = window.WFTimeLetter.mountMe(box, state.view, { nick: state.nick, source: "me" });
     box.hidden = !ok;
   }
 

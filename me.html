@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/v2.css" />
   <link rel="stylesheet" href="css/notes.css" />
   <link rel="stylesheet" href="css/worldstamp.css" />
+  <link rel="stylesheet" href="css/timeletter.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -183,6 +184,9 @@
             <div><dt id="stLikes">0</dt><dd>个赞</dd></div>
           </dl>
 
+          <!-- 我与过去的自己（v3.6，js/timeletter.js 渲染；默认 hidden） -->
+          <section class="tml-me" id="meTimeLetter" aria-label="我与过去的自己" hidden></section>
+
           <!-- 只属于这个人的地图 -->
           <div class="me-map-wrap">
             <div id="meMap" class="me-map" role="application" aria-label="这个人的足迹地图"></div>
@@ -258,6 +262,7 @@
   <script defer src="js/site.js"></script>
   <script defer src="js/stamp.js"></script>
   <script defer src="js/worldstamp.js"></script>
+  <script defer src="js/timeletter.js"></script>
   <script defer src="js/me.js"></script>
 </body>
 </html>

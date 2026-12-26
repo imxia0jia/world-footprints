@@ -162,6 +162,13 @@
     try { if (window.WFDaily && typeof window.WFDaily.update === "function") window.WFDaily.update(state.rows); } catch (e) {}
     /* v3.4 足迹盲盒：用同一份 rows 抽一张陌生人的车票（本地演示 / 云端一致，失败不影响主流程） */
     try { if (window.WFBlindbox && typeof window.WFBlindbox.update === "function") window.WFBlindbox.update(state.rows); } catch (e) {}
+    /* v3.6 那年今日 · 给一年后的自己：用同一份 rows 匹配同月同日的旧留言（失败不影响主流程） */
+    try {
+      if (window.WFTimeLetter && typeof window.WFTimeLetter.mountHome === "function") {
+        const tlMount = document.getElementById("timeLetterMount");
+        if (tlMount) window.WFTimeLetter.mountHome(tlMount, state.rows);
+      }
+    } catch (e) {}
 
     if (opts.initial && !state.mapReady) {
       const ok = window.WFMap.init(

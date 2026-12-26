@@ -243,9 +243,9 @@
         ? lm.lat.toFixed(2) + "°, " + lm.lng.toFixed(2) + "°"
         : "—";
     $("#amCheckin").href = "index.html?lm=" + encodeURIComponent(lm.id) + "#checkin";
-    /* v2.6：攻略入口 → guides.html#<地标 id> 直接打开这份攻略 */
+    /* v3.8：攻略入口 → guide.html?lm=<地标 id> 直达这份单站攻略页 */
     const amGuide = $("#amGuide");
-    if (amGuide) amGuide.href = "guides.html#" + encodeURIComponent(lm.id);
+    if (amGuide) amGuide.href = "guide.html?lm=" + encodeURIComponent(lm.id);
 
     renderStrip(lm);
     if (window.WFNotes) window.WFNotes.show(lm, state.rows);

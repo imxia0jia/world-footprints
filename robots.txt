@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://imxia0jia.github.io/world-footprints/sitemap.xml

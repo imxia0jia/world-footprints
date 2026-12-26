@@ -140,9 +140,9 @@ window.WFDaily = (function () {
     var hot = $("#dailyHot");
     if (state.rows) renderHot(state.rows);
     else if (hot) { hot.hidden = true; if (card) card.classList.remove("has-hot"); }
-    /* v2.6：CTA 旁的「看攻略 →」直达 guides.html#<今日地标 id> */
+    /* v3.8：CTA 旁的「看攻略 →」直达 guide.html?lm=<今日地标 id> 单站攻略页 */
     var guideEl = $("#dailyGuide");
-    if (guideEl) guideEl.setAttribute("href", "guides.html#" + encodeURIComponent(lm.id));
+    if (guideEl) guideEl.setAttribute("href", "guide.html?lm=" + encodeURIComponent(lm.id));
     sec.hidden = false;
   }
 

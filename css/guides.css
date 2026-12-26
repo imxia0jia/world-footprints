@@ -2196,3 +2196,49 @@
     transform: none;
   }
 }
+/* ============================================================
+   v3.8 · 入口迁移到单站攻略页 guide.html?lm=<id>
+   ------------------------------------------------------------
+   卡片 / 目录 / 拼盘主链全部改成真链接（可新标签打开、可分享、可收录）；
+   卡片右上角保留「速览」小按钮，继续打开弹层做快捷预览。
+   ============================================================ */
+.gd-card-peek {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(6, 11, 19, 0.68);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+
+.gd-card-peek:hover,
+.gd-card-peek:focus-visible {
+  border-color: var(--line-strong);
+  background: rgba(227, 181, 106, 0.18);
+  color: var(--gold);
+}
+
+.gd-card-peek:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.gd-card-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+  border-radius: 20px;
+}
+
+a.gd-plan-item,
+a.gd-dir-item {
+  text-decoration: none;
+}

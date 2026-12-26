@@ -441,7 +441,7 @@
     if (progressEl) progressEl.textContent = "第 " + state.draws + " / " + state.pool.length + " 张";
 
     var guideEl = byId("bbGuide");
-    if (guideEl) guideEl.setAttribute("href", "guides.html#" + encodeURIComponent(lm.id));
+    if (guideEl) guideEl.setAttribute("href", "guide.html?lm=" + encodeURIComponent(lm.id));
 
     var checkinEl = byId("bbCheckin");
     if (checkinEl) {

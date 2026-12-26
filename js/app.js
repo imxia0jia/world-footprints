@@ -647,13 +647,13 @@
     const msgEl = $("#detailMsg");
     msgEl.textContent = row.message || "（只留了一张照片，没说话）";
 
-    /* v2.6：地标足迹 → 「看这份攻略」直达 guides.html#<地标 id>；自由地点没有攻略，隐藏 */
+    /* v3.8：地标足迹 → 「看这份攻略」直达单站攻略页 guide.html?lm=<地标 id>；自由地点没有攻略，隐藏 */
     const guideEl = $("#detailGuide");
     if (guideEl) {
       const lmGuide = row.kind !== "custom" && row.landmark_id ? findLandmark(row.landmark_id) : null;
       if (lmGuide) {
         guideEl.hidden = false;
-        guideEl.setAttribute("href", "guides.html#" + encodeURIComponent(lmGuide.id));
+        guideEl.setAttribute("href", "guide.html?lm=" + encodeURIComponent(lmGuide.id));
       } else {
         guideEl.hidden = true;
         guideEl.setAttribute("href", "guides.html");

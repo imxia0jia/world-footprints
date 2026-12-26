@@ -313,7 +313,7 @@ window.WFReport = (function () {
         cover: c.lm.cover || "assets/img/" + c.lm.id + ".jpg",
         visitors: c.visitors,
         heat: c.heat,
-        guideHref: "guides.html#" + c.lm.id,
+        guideHref: "guide.html?lm=" + encodeURIComponent(c.lm.id),
         checkinHref: "index.html?lm=" + encodeURIComponent(c.lm.id) + "#checkin"
       };
     });

@@ -1,7 +1,8 @@
 /* ============================================================
-   v3.7 · 「世界攻略」页面逻辑（js/guides.js）
+   v3.7–v3.8 · 「世界攻略」页面逻辑（js/guides.js）
    ------------------------------------------------------------
-   导航：大洲入口（guides.html）→ 大洲页（guides.html?c=asia，按国家分组）→ 单份攻略弹层（#<id> 深链）
+   导航：大洲入口（guides.html）→ 大洲页（guides.html?c=asia，按国家分组）→ 卡片 / 总目录 / 拼盘步骤真链到
+         单站攻略页（guide.html?lm=<id>）；「速览」按钮与旧 guides.html#<id> 深链仍打开快捷预览弹层
          guides.html?c=all 保留 24 份攻略卡片的全部索引视图
    数据：data/landmarks.js（LANDMARKS：id / name / en / country / continent / cover / stamp …）
          data/guides.js（GUIDES[<id>]：hook / days / season / transport / highlights[3] / tips[3] / photo / route / nearby）
@@ -113,6 +114,9 @@ window.WFGuides = (function () {
     var s = String(slug || "").toLowerCase();
     for (var i = 0; i < CONTINENT_META.length; i++) if (CONTINENT_META[i].slug === s) return CONTINENT_META[i];
     return null;
+  }
+  function guideHref(id) {
+    return "guide.html?lm=" + encodeURIComponent(id);
   }
 
   /* ---------- 视图解析与地址栏同步 ---------- */
@@ -302,7 +306,7 @@ window.WFGuides = (function () {
     var cover = safeUrl(lm.cover);
     return (
       '<article class="gd-card" data-guide="' + esc(lm.id) + '" data-continent="' + esc(lm.continent) + '">' +
-        '<button type="button" class="gd-card-btn" data-open-guide="' + esc(lm.id) + '" aria-label="打开 ' + esc(lm.name) + " 的攻略（" + esc(lm.country) + "，" + esc(dayTag(g.days)) + '）">' +
+        '<a class="gd-card-btn" href="' + esc(guideHref(lm.id)) + '" data-guide-link="' + esc(lm.id) + '" aria-label="打开 ' + esc(lm.name) + " 的完整攻略（" + esc(lm.country) + "，" + esc(dayTag(g.days)) + '）">' +
           '<span class="gd-card-cover">' +
             (cover ? '<img src="' + esc(cover) + '" alt="' + esc(lm.name) + '" loading="lazy" decoding="async" />' : '<span class="gd-card-nocover" aria-hidden="true">' + esc(lm.stamp || "游") + "</span>") +
             '<span class="gd-card-shade" aria-hidden="true"></span>' +
@@ -317,7 +321,8 @@ window.WFGuides = (function () {
             '<span class="gd-card-season"><span class="gd-card-season-k">最佳季节</span><span>' + esc(g.season) + "</span></span>" +
             '<span class="gd-card-more">翻开攻略 <span aria-hidden="true">→</span></span>' +
           "</span>" +
-        "</button>" +
+        "</a>" +
+        '<button type="button" class="gd-card-peek" data-open-guide="' + esc(lm.id) + '" aria-label="速览 ' + esc(lm.name) + ' 的攻略（弹层预览）">速览</button>' +
       "</article>"
     );
   }
@@ -341,11 +346,11 @@ window.WFGuides = (function () {
                 list.map(function (it) {
                   var num = String(landmarks().indexOf(it.lm) + 1).padStart(2, "0");
                   return (
-                    '<li><button type="button" class="gd-dir-item" data-open-guide="' + esc(it.lm.id) + '" aria-label="打开 ' + esc(it.lm.name) + " 的攻略（" + esc(it.lm.country) + "）\">" +
+                    '<li><a class="gd-dir-item" href="' + esc(guideHref(it.lm.id)) + '" data-guide-link="' + esc(it.lm.id) + '" aria-label="打开 ' + esc(it.lm.name) + " 的完整攻略（" + esc(it.lm.country) + "）\">" +
                       '<span class="gd-dir-item-no" aria-hidden="true">' + num + "</span>" +
                       '<span class="gd-dir-item-name">' + esc(it.lm.name) + "</span>" +
                       '<span class="gd-dir-item-country">' + esc(it.lm.country) + "</span>" +
-                    "</button></li>"
+                    "</a></li>"
                   );
                 }).join("") +
               "</ul>" +
@@ -643,14 +648,14 @@ window.WFGuides = (function () {
         var lm = it.lm, g = it.g;
         return (
           '<li class="gd-plan-step" data-id="' + esc(lm.id) + '" data-days="' + esc(daysText(g.days)) + '">' +
-            '<button type="button" class="gd-plan-item" data-open-guide="' + esc(lm.id) + '" aria-label="第 ' + (i + 1) + ' 站 ' + esc(lm.name) + "，打开攻略\">" +
+            '<a class="gd-plan-item" href="' + esc(guideHref(lm.id)) + '" data-guide-link="' + esc(lm.id) + '" aria-label="第 ' + (i + 1) + ' 站 ' + esc(lm.name) + "，打开完整攻略\">" +
               '<span class="gd-plan-no" aria-hidden="true">' + (i + 1) + "</span>" +
               '<span class="gd-plan-main">' +
                 '<span class="gd-plan-name">' + esc(lm.name) + "</span>" +
                 '<span class="gd-plan-meta">' + esc(lm.country) + " · " + esc(lm.continent) + "</span>" +
               "</span>" +
               '<span class="gd-plan-days">' + esc(dayTag(g.days)) + "</span>" +
-            "</button>" +
+            "</a>" +
             (i < plan.items.length - 1 ? '<span class="gd-plan-arrow" aria-hidden="true">→</span>' : "") +
           "</li>"
         );
@@ -712,7 +717,8 @@ window.WFGuides = (function () {
         '<section class="gdm-sec"><h3><span>06</span>顺路去</h3><p>' + esc(g.nearby) + "</p></section>" +
         '<p class="gdm-notice"><span aria-hidden="true">※</span> 出行前请以官方最新公告为准（开放时间 / 预约 / 门票以景区官方发布为准）。</p>' +
         '<div class="gdm-actions">' +
-          '<a class="btn btn-primary" id="gdmCheckin" href="index.html?lm=' + encodeURIComponent(lm.id) + '#checkin">去打卡 →</a>' +
+          '<a class="btn btn-primary" id="gdmFull" href="' + esc(guideHref(lm.id)) + '">打开完整攻略页 →</a>' +
+          '<a class="btn btn-ghost" id="gdmCheckin" href="index.html?lm=' + encodeURIComponent(lm.id) + '#checkin">去打卡 →</a>' +
           '<a class="btn btn-ghost" id="gdmAtlas" href="landmarks.html#' + encodeURIComponent(lm.id) + '">看地标详情 →</a>' +
           '<button type="button" class="btn btn-ghost" id="gdmCloseBtn" data-gd-close>收起攻略</button>' +
         "</div>" +
@@ -721,9 +727,13 @@ window.WFGuides = (function () {
   }
 
   function focusCardOf(id) {
+    var links = document.querySelectorAll("#gdGrid [data-guide-link]");
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].getAttribute("data-guide-link") === id) return links[i];
+    }
     var btns = document.querySelectorAll("#gdGrid [data-open-guide]");
-    for (var i = 0; i < btns.length; i++) {
-      if (btns[i].getAttribute("data-open-guide") === id) return btns[i];
+    for (var j = 0; j < btns.length; j++) {
+      if (btns[j].getAttribute("data-open-guide") === id) return btns[j];
     }
     return null;
   }

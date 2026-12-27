@@ -28,7 +28,9 @@
     loadingTimer: null,
     ribbonTimer: null,
     modalOpener: null,
-    finishOpener: null
+    finishOpener: null,
+    wantParallel: false,
+    parallelOpened: false
   };
 
   function params() {
@@ -223,6 +225,20 @@
     return !!(state.me && state.nick && state.nick.toLowerCase() === String(state.me.nickname || "").trim().toLowerCase());
   }
 
+  function openParallel(trigger) {
+    if (!window.WFParallel || !state.me || isSelf() || !state.nick) return false;
+    var meNick = String(state.me.nickname || "").trim();
+    var myRows = (state.rows || []).filter(function (r) { return String(r.nickname || "").trim() === meNick; });
+    var theirRows = (state.rows || []).filter(function (r) { return String(r.nickname || "").trim() === state.nick; });
+    return window.WFParallel.open({
+      meNick: meNick,
+      themNick: state.nick,
+      myRows: myRows,
+      theirRows: theirRows,
+      opener: trigger || $("#ppParallelBtn")
+    });
+  }
+
   function renderView() {
     var gate = $("#ppGate"), view = $("#ppView"), err = $("#ppErrorWrap");
     if (gate) gate.hidden = true;
@@ -310,6 +326,19 @@
         msgBtn.hidden = true;
         msgBtn.setAttribute("href", "messages.html");
       }
+    }
+    /* v3.10 同路人双色平行地图：仅「已登录 + 看别人的护照」露出 */
+    var parallelBtn = $("#ppParallelBtn");
+    if (parallelBtn) {
+      var canParallel = !!(state.me && !self && window.WFParallel);
+      parallelBtn.hidden = !canParallel;
+      parallelBtn.disabled = !canParallel;
+    }
+    if (state.wantParallel && !state.parallelOpened && state.me && !self && window.WFParallel) {
+      state.parallelOpened = true;
+      setTimeout(function () {
+        if (state.me && !isSelf() && state.nick && window.WFParallel) openParallel($("#ppParallelBtn"));
+      }, 120);
     }
 
     /* 进度卡 */
@@ -712,6 +741,11 @@
         }
       });
     }
+
+    var parallelBtn = $("#ppParallelBtn");
+    if (parallelBtn) {
+      parallelBtn.addEventListener("click", function () { openParallel(parallelBtn); });
+    }
   }
 
   /* ---------- 启动 ---------- */
@@ -735,6 +769,7 @@
     var p = params();
     state.requestedNick = (p.get("nick") || "").trim();
     state.stampParam = (p.get("stamp") || "").trim();
+    state.wantParallel = p.get("parallel") === "1";
 
     /* 先等登录态就绪（最多 2.5s） */
     var me = null;

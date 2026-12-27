@@ -291,7 +291,10 @@
           '<span class="soul-pct" aria-label="足迹重合度 ' + u.pct + '%"><b>' + u.pct + "</b>% 重合</span>" +
         "</div>" +
         '<p class="soul-common">你们都去过：<span class="soul-chips">' + chips + "</span></p>" +
-        '<button type="button" class="soul-follow" data-soul-follow="' + esc(u.nick) + '" aria-label="关注 ' + esc(u.nick) + '">+ 关注</button>' +
+        '<div class="soul-actions">' +
+          '<button type="button" class="soul-follow" data-soul-follow="' + esc(u.nick) + '" aria-label="关注 ' + esc(u.nick) + '">+ 关注</button>' +
+          '<a class="soul-parallel" href="passport.html?nick=' + encodeURIComponent(u.nick) + '&parallel=1" aria-label="查看与 ' + esc(u.nick) + ' 的双色平行地图">看平行地图 →</a>' +
+        "</div>" +
       "</article>"
     );
   }

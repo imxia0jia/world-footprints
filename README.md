@@ -28,6 +28,7 @@
 > **v3.7 追加（第 1 步）**：**世界攻略 · 先选大洲，再按国家读**（改 `guides.html` / `js/guides.js` / `css/guides.css`）：`guides.html` 默认变为 6 张「大洲入口卡」+ 24 份攻略总目录；点某洲进入 `guides.html?c=asia` 这类大洲页，正文按国家分组（多国地标用卡片网格、单国收进两列横版橱窗，顶部国家 chips 可跳转），hero / 统计 / 搜索框 / 行程拼盘都随本洲收窄；`guides.html?c=all` 保留 24 张卡片全部索引；`#<id>` 深链、Esc 关闭焦点归还与 `?c=` 参数全兼容；不新增页面 / 导航项 / 数据表 / 请求。
 > **v3.8 追加（第 2 步）**：**单站攻略页 `guide.html?lm=<id>`**（新增 `guide.html` / `css/guide.css` / `js/guide.js`，外加 `sitemap.xml` / `robots.txt`）——每座地标一份可单独分享、可被搜索收录的攻略页：面包屑 hero + 4:5 封面 + 3 项速览 + 吸顶 6 章导航（怎么去 / 亮点玩法 / 实用贴士 / 怎么拍 / 推荐路线 / 顺路去）+ 左侧 6 张章节卡 + sticky 档案 / 接着排侧栏 + 同洲上一站 / 下一站 + 同国优先的相关 4 卡 + 一键复制本页链接 + `TouristAttraction` / `BreadcrumbList` JSON-LD；大洲页卡片主按钮、24 份总目录、拼盘步骤、弹层「打开完整攻略页 →」以及首页 / 图鉴 / 盲盒 / 年鉴的「看攻略」全部迁到新页面，卡片右上角「速览」与旧 `guides.html#<id>` 深链继续兼容打开弹层；无 `?lm=` / 无效 id 有空态与 `noindex,follow`；`sitemap.xml` 收录 27 个地址（含 24 个单站页），`robots.txt` 指向 sitemap。
 > **v3.9 追加**：**单站攻略分享海报**（新增 `js/guideposter.js`，接入 `guide.html` / `js/guide.js` / `css/guide.css`）——24 座地标每站可生成一张 **1080×1440 Canvas 攻略海报**（封面 / 品牌与 `GUIDE No.xx / 24` 胶囊 / 地标印章 / 大标题 + 英文斜体 + 金色 hook / 建议天数·最佳季节·图鉴机位 3 项速览 / 6 张摘要卡 01 怎么去·02 亮点玩法·03 实用贴士·04 怎么拍·05 推荐路线·06 顺路去 / 公开网址页脚）；单站页 hero「去这里打卡」后与文末各新增「生成攻略海报」按钮，弹层 `#gqPosterModal` 预览并可**下载 PNG**（`世界攻略-<地名>.png`）、**系统分享**（环境支持时显示）、**复制本页链接**（2.2 秒「已复制 ✓」）；Esc / 遮罩 / 关闭按钮关闭并归还焦点，390 窄屏单栏可滚动；纯前端 Canvas、零新表、零新请求，不改旧攻略弹层。
+> **v3.10 追加**：**同路人 · 双色平行地图 + 同路人证书**（新增 `js/parallel.js` / `css/parallel.css`，接入 `passport.html` / `js/passport.js` / `follows.html` / `js/follows.js`）——护照页看别人时 `#ppParallelBtn`「看平行地图 →」与关注页同路人卡 `.soul-parallel` 深链 `?parallel=1` 进入 `#ppParallelModal`：Leaflet 暗色地图上 **金 = 我 / 青 = TA / 双色光圈 = 重合**，右侧重合度、判词三档、共同坐标 chips；可「复制平行地图分享链接」或生成 **1080×1440 纯 Canvas 同路人证书**（顶栏证书标题 / 双方姓名 / 24 地标地图面板与共同点连线 / 重合度 / 判词 / 共同坐标 / 编号与日期页脚），证书弹层支持下载 PNG（`同路人证书-<我>-与-<TA>.png`）与系统分享；自己看自己无入口；Esc 逐层关闭、焦点归还、XSS 全转义；纯前端、零新表、零新请求。
 
 ---
 
@@ -37,7 +38,8 @@
 
 | 页面 | 作用 |
 | --- | --- |
-| `passport.html` | **世界护照**：24 格印章（6×4；米白纸页 + 朱砂圆环）、进度条、六大洲 chips、下一枚、集满证书（COMPLETE 24/24）、集章海报；**v3.5** 24 格下方新增「我的邮票」邮票架（新→旧、默认 12 枚 + 展开全部，点开预览 / 下载 `wf-stamp-{id}.png`）；`?nick=阿柚` 看别人的，`?nick=…&stamp=地标id` 一次性落章 |
+| `passport.html` | **世界护照**：24 格印章（6×4；米白纸页 + 朱砂圆环）、进度条、六大洲 chips、下一枚、集满证书（COMPLETE 24/24）、集章海报；**v3.5** 24 格下方新增「我的邮票」邮票架（新→旧、默认 12 枚 + 展开全部，点开预览 / 下载 `wf-stamp-{id}.png`）；**v3.10** 看别人时操作区新增「看平行地图 →」（`#ppParallelBtn`）与 `?nick=<TA>&parallel=1` 自动展开双色平行地图；`?nick=阿柚` 看别人的，`?nick=…&stamp=地标id` 一次性落章 |
+| `follows.html` | **关注列表（v2；v3.10 同路人入口）**：关注 / 粉丝 / 互相关注三个名单、就地关注取关、发消息入口；同路人卡新增「看平行地图 →」链接直达 `passport.html?nick=<TA>&parallel=1` |
 | `messages.html` | **旅人私信**：只有**互相关注**的好友能互发；双栏（最近对话 / 好友）→ 聊天气泡、乐观发送、失败重试、已读、**当前会话 3s 轮询（页签隐藏自动暂停，失败退避）**、列表/未读约 15s 刷新、发送 600ms 频繁保护、`?with=用户id` 深链、窄屏单栏；**v2.4 已接 Supabase Realtime**（`WFStore.subscribeMessages`，`messages` 表本来就在 `supabase_realtime` 发布，RLS 只投递收发双方）：新消息秒级上屏（`id` / `client_id` 去重）、底部自动滚动否则提示「有新消息 ↓」、自动标已读、`#msgLive` 无障碍播报、非当前会话左栏实时更新；3s 轮询保留兜底，断线 / 本地演示静默降级；**v2.5 已读秒回**：`subscribeMessages` 增 `onUpdate`，对方标已读后发送方气泡「送达」秒变「已读」（实测约 1s） |
 | `guides.html` | **世界攻略（v2.6；v3.7 大洲入口改版；v3.8 入口迁到单站页）**：默认先选大洲——6 张大洲入口卡（亚洲 9 / 欧洲 7 / 非洲 2 / 北美洲 2 / 南美洲 2 / 大洋洲 2）+ 24 份总目录；`?c=<slug>` 进入大洲页按国家分组（多国地标卡片网格 + 单国横版橱窗 + 国家 chips）+ 本洲搜索；`?c=all` 全部 24 张卡索引；**卡片主按钮 / 总目录 / 拼盘步骤 / 弹层首位按钮均直达 `guide.html?lm=<id>`**，卡片右上角「速览」按钮与旧 `#<id>` 深链继续打开单份攻略弹层（怎么去 / 亮点×3 / 贴士×3 / 拍照 / 路线 / 顺路 + `#gdmFull` / 看地标详情 / 去打卡 / 关闭，Esc 关闭焦点归还）、**行程拼盘**（2/3/5/7 天；大洲页只拼本洲、入口 / 全部页拼全站，同大洲优先连排、不重复、尽量用满、可「换一组」）、空态与首屏「出行前请以官方最新公告为准」 |
 | `guide.html` | **单站攻略页（v3.8，`?lm=<id>`；v3.9 攻略海报）**：24 座地标各一份独立可分享 / 可收录攻略页——面包屑 hero（世界攻略 / 洲 / 国家 / 地名）、4:5 封面、3 项速览、吸顶 6 章导航（怎么去 / 亮点玩法 / 实用贴士 / 怎么拍 / 推荐路线 / 顺路去）、6 张章节卡、sticky 档案与接着排侧栏、同洲上一站 / 下一站、同国优先相关 4 卡、一键复制本页链接、`TouristAttraction` + `BreadcrumbList` JSON-LD 与完整 OG/Twitter/canonical；无 `?lm=` / 无效 id 显示空态；不加载 `js/guides.js`；v3.9 hero 与文末新增「生成攻略海报」→ 1080×1440 Canvas 海报弹层（下载 PNG / 系统分享 / 复制本页链接） |
@@ -60,6 +62,7 @@
 - **单站攻略分享海报（v3.9）**：新增 `js/guideposter.js`（`window.WFGuidePoster`），接入 `guide.html` / `js/guide.js` / `css/guide.css`——每站可生成 **1080×1440** 攻略海报：顶部 610px 封面（受控封面裁切，无图 / 加载失败回退主题渐变 + 大印章）、品牌与 `GUIDE No.xx / 24` 胶囊、右上圆形汉字印章、大标题 + 英文斜体 + 金色 hook、3 项横排速览（建议天数 / 最佳季节 / 图鉴机位）、2 列×3 行 6 张摘要卡（01 怎么去 / 02 亮点玩法前 2 条 / 03 实用贴士前 2 条 / 04 怎么拍 + 机位 / 05 推荐路线 / 06 顺路去）、页脚公开网址 `imxia0jia.github.io/world-footprints/guide.html?lm=<id>`；单站页 hero「去这里打卡」后 `#gqPoster` 与文末 `#gqPosterEnd` 两个「生成攻略海报」按钮；弹层 `#gqPosterModal`（z-index 3200）左预览右信息（标题 / 国家·洲·建议天数 / 图鉴编号·国家·大洲·最佳季节 / `下载海报 PNG` / 可选 `分享海报` / `复制本页链接` / `先不发了`），下载名 `世界攻略-<地名>.png`；Esc / 遮罩 / 关闭按钮关闭、焦点归还触发按钮、blob URL 回收、body 锁滚动；复制链接 2.2 秒「已复制 ✓」+ `#gqLive` 播报；封面走协议白名单、弹层文本全 `esc()`；纯前端 Canvas、零新表、零新请求；详见 `docs/世界攻略-v3.9.md`
 - **世界攻略 · 大洲入口改版（v3.7 第 1 步）**：`guides.html` 默认先选大洲——6 张入口卡（拼图封面 + 份数 / 国家 / 天数 + 代表地标）→ 24 份总目录（按大洲 6 列）；`guides.html?c=asia` 等 6 个大洲页按国家分组（多国地标卡片网格、单国横版橱窗、国家 chips 平滑跳转），hero / 统计 / 搜索 / 行程拼盘都随本洲收窄；`guides.html?c=all` 保留 24 张卡片全部索引；`#<id>` 深链、Esc 焦点归还与 `?c=` 参数全兼容；详见 `docs/世界攻略-v3.7.md`（v3.8 已把入口迁到单站攻略页）
 - **同路人 · 足迹重合度（v2.3）**：护照页 / 关注页按 Jaccard 相似度展示两人的足迹重合度与共同地标（`js/match.js` 纯函数，仅计有 `landmark_id` 的足迹，零新表）
+- **同路人 · 双色平行地图 + 同路人证书（v3.10）**：新增 `js/parallel.js`（`window.WFParallel`）+ `css/parallel.css`，接入 `passport.html` / `js/passport.js` / `follows.html` / `js/follows.js`——护照页看别人时 `#ppParallelBtn`「看平行地图 →」或关注页同路人卡 `.soul-parallel` 深链 `?parallel=1` 打开 `#ppParallelModal`：Leaflet 暗色世界地图上金点 = 我、青点 = TA、双色光圈 + 地名标签 = 重合，`fitBounds` 自动收框（390 窄屏 zoom 1 全部入框）；右侧显示 `NN%`、三档判词、共同坐标 chips（0 重合空态「还没有共同坐标」）与「生成同路人证书」「复制平行地图分享链接」「先不看了」；证书 `#ppCertModal` 为 **1080×1440** 纯 Canvas（深蓝星点底、双金边、双方姓名、24 地标地图面板与共同点虚线、重合度 / 判词 / 共同坐标、`PARALLEL No.xxxx · 日期` 页脚），标签自动避让，支持下载 `同路人证书-<我>-与-<TA>.png` 与系统分享；自己看自己无入口；Esc 先关证书再关地图、焦点逐层归还、`body.is-locked` 正确释放、blob URL 回收；全部文本 `esc()` 转义；纯前端 Canvas + Leaflet、零新表、零新请求；详见 `docs/同路人平行地图-v3.10.md`
 - **此刻在线（v2.5）**：首页首屏显示「N 位旅人在线」（`#nowOnline` / `#nowOnlineNum`）；`store.js` / `net.js` 新增 `subscribePresence`（channel `wf:online`，统计有非空 meta 的连接数），本地模式或断线自动保持 hidden；真机 2 人在线、关页 3 秒内回落
 - **世界攻略 + 行程拼盘（v2.6）**：`guides.html` + `css/guides.css` + `js/guides.js`（`window.WFGuides`）+ `data/guides.js`（24 个地标各 9 字段）；24 张攻略卡 + 大洲 chips（全部 24 · 亚洲 9 · 欧洲 7 · 非洲 2 · 北美洲 2 · 南美洲 2 · 大洋洲 2）+ 搜索（地标名/国家）；详情弹层含怎么去 / 亮点×3 / 贴士×3 / 拍照 / 路线 / 顺路 + 「看地标详情」「去打卡」，支持 `guides.html#<id>` 深链、Esc 关闭、焦点圈定/归还与 `aria-modal`；行程拼盘按 `days` 确定性装箱（2/3/5/7 天，同大洲优先连排、不重复、尽量用满、可「换一组」）；不写票价与精确开放时间，首屏提示「出行前请以官方最新公告为准」；全站 `rail-nav` 加「攻略」，index 今日一景旁、图鉴入口与 `app.js` 详情弹窗均有攻略入口
 - **2026 旅人年鉴（v2.7）**：新增 `report.html` + `css/report.css` + `js/report.js`（`window.WFReport`），把既有足迹数据**纯派生**为可逐屏翻开的年度报告（**零新 SQL、零新表、零新请求**，本地/云端均可用）：封面 Hero（`WORLD FOOTPRINTS · ANNUAL REPORT` / `2026` + `旅人年鉴`）→ 第一章数字（盖章 N/24、足迹、大洲 N/6、自由地点、获赞/回话）→ 第二章大洲（六格固定顺序）→ 第三章月份（1–12 月热力 + 高峰月）→ 第四章年度高光（获赞+评论最高足迹，展示封面/message/地点/日期）→ 第五章同路人（Jaccard TOP3）→ 第六章下一站（排除累计已盖章 TOP3，带「看攻略」「去打卡」，集满 24 显示「24 枚已集满」）→ 结尾年度关键词 + 750×1334 Canvas 海报弹层（`#rpPosterModal`，下载 PNG / 复制年鉴链接，Esc/遮罩关闭与焦点归还）；支持 `report.html?nick=<昵称>` 看别人、未登录门页（「登录后翻开你的 2026 旅人年鉴」+ 阿柚快捷入口）、查无此人/匿名空态、0 足迹六档空态；入口：头像菜单「2026 年鉴」、`me.html` 护照旁「翻开我的 2026 年鉴 →」、`passport.html` 操作区（自己 / `?nick=` 两种态）；不改 rail 主导航项数量；文案见 `docs/旅人年鉴-v2.7-文案.md`，需求见 `docs/旅人年鉴-v2.7-PRD.md`。**验收（2026-12-22）**：`node scripts/verify.mjs` 全绿 —— 语法 24/24（js 22 + data 2）、本地 E2E 140/140（新增 §13 共 21 条）、console error 0；截图见 `.qa/shots-v27/`（7 张：report 桌面首屏 / 中段 / 海报弹层 / 390 窄屏 / 门页 / 查无此人 / 空态）；注：PRD 示例数字按真实种子数据校正为「盖章 2/24、亚洲 1:欧洲 1（并列取先 → 东方漫游者）」；QA `docs/回归报告-v2.7-找茬.md`（结论：通过，P1/P2 已关闭；2 个 P2 已修，P3 备忘）；视觉走查 `docs/视觉走查-v2.7-青墨.md`（无 P1、整体可用；P2 三项与 P3 一项已修，其余 P3 建议未改）；打包：zip 8.50 MB / 164 文件（泄漏检查通过），桌面副本 164 文件（`node scripts/pack.mjs --sync-desktop`，2026-12-23）。
@@ -77,7 +80,7 @@
   护照页「生成我的集章海报」→ Canvas 750×1334 纯绘制（不加载外域图片，离线也能生成；v2.6 起 24 枚章按 6×4 排布）→ 弹层预览 + 下载 PNG + 系统分享
 - **世界留言簿（D1）**：全站 9 个页面的 `<title>`、meta、首屏 eyebrow、关于页新增「为什么叫世界留言簿」小节、全站页脚副标统一
 
-### 版本日志（v2.0 → v3.9）
+### 版本日志（v2.0 → v3.10）
 
 - **v2.0**：世界护照（原 12 枚章）+ 好友私信（互关才能聊）+ 此刻世界滚动条 + 个人足迹路线/六大洲 + 旅人称号/集章海报 + 「世界留言簿」D1 概念包装
 - **v2.1**：Storage 删除策略 `photos_delete_own`；删足迹同步清 Storage 图片/视频/封面
@@ -101,6 +104,7 @@
 - **v3.7（2026-12-26，第 1 步）**：**世界攻略 · 先选大洲，再按国家读**——改 `guides.html` / `js/guides.js` / `css/guides.css`：`guides.html` 默认变为 6 张「大洲入口卡」（拼图封面 + 份数 / 国家 / 天数 + 代表地标）+ 24 份攻略总目录；点某洲进入 `guides.html?c=asia` 等大洲页，按国家分组（多国地标卡片网格、单国收进两列横版橱窗、顶部国家 chips 平滑跳转），hero / 统计 / 搜索框 / 行程拼盘只算本洲；`guides.html?c=all` 保留 24 张卡片全部索引；`#<id>` 深链、Esc 焦点归还与 `?c=` 参数全兼容（跨洲深链兜底切 `?c=all`、中文 `?c=亚洲` 规范成 slug、支持浏览器后退）；不新增页面 / 导航项 / 数据表 / 请求；单地标独立攻略页 `guide.html?lm=<id>` 留待第 2 步；验收：语法 **34/34**、本地 E2E **243/243**（§12 22 条含 12.7–12.20 v3.7 大洲导航断言）、console error 0；视觉走查修复 390 大洲页金色标题被裁切、目录矮列空面板、入口卡描述不齐与 hero 收紧；详见 `docs/世界攻略-v3.7.md`。
 - **v3.8（2026-12-26，第 2 步）**：**单站攻略页 `guide.html?lm=<id>`**——新增 `guide.html` / `css/guide.css` / `js/guide.js`（`window.WFGuide`，24 项 `LANDMARKS × GUIDES` 配对）：hero 面包屑 + 中英文名 + hook + 3 动作 + 3 速览 + 4:5 封面、吸顶 6 章导航（怎么去 / 亮点玩法 / 实用贴士 / 怎么拍 / 推荐路线 / 顺路去，scroll spy + `aria-current`）、6 张章节卡、sticky 档案与接着排、同洲上一站 / 下一站（非循环，边缘占位）、同国优先相关 4 卡、一键复制本页链接（clipboard → `execCommand` 回退，2.2 秒恢复，`#gqLive` 播报）、`TouristAttraction` + `BreadcrumbList` JSON-LD、完整 description / canonical / og / twitter 动态写入、无 `?lm=` / 无效 id 空态（`noindex,follow`、canonical 回 `guides.html`）；`js/guides.js` 卡片主按钮 / 目录 / 拼盘步骤 / 弹层 `#gdmFull` 与 `js/app.js` / `atlas.js` / `blindbox.js` / `daily.js` / `report.js` 全站「看攻略」全部迁到 `guide.html?lm=<id>`，卡片右上角「速览」与旧 `guides.html#<id>` 深链继续兼容弹层；新增 `sitemap.xml`（27 URL）与 `robots.txt`；验收：语法 **35/35**（js 31 + data 4）、本地 E2E **254/254**（§12 23 条含 12.15b；新增 §22 单站攻略页 10 条 22.1–22.10）、console error 0；E2E 抓到并修 `section.gq-chapter` 的 `scroll-margin-top` 被全局 `section[id]` 76px 盖住的问题；详见 `docs/世界攻略-v3.8.md`。
 - **v3.9（2026-12-27）**：**单站攻略分享海报**——新增 `js/guideposter.js`（`window.WFGuidePoster`），改 `guide.html` / `js/guide.js` / `css/guide.css`：1080×1440 纯 Canvas 海报（封面 610px / 品牌与 `GUIDE No.xx / 24` 胶囊 / 圆形汉字印章 / 大标题 + 英文斜体 + 金色 hook / 3 项速览 / 6 张摘要卡 / 页脚公开网址）；单站页 hero 与文末各增「生成攻略海报」按钮；弹层 `#gqPosterModal` 预览 + 下载 PNG（`世界攻略-<地名>.png`）+ 可选系统分享 + 复制本页链接（2.2 秒「已复制 ✓」+ `#gqLive`）；Esc / 遮罩 / 关闭按钮关闭并归还焦点、blob URL 回收、封面协议白名单、弹层文本全 `esc()`；390 窄屏单栏可滚动、按钮均在屏内；不改旧攻略弹层；验收：语法 **36/36**（js 32 + data 4）、本地 E2E **261/261**（新增 §23 攻略海报 7 条 23.1–23.7）、console error 0；详见 `docs/世界攻略-v3.9.md`。
+- **v3.10（2026-12-27）**：**同路人 · 双色平行地图 + 同路人证书**（创意总监提案「创意 10」）——新增 `js/parallel.js`（`window.WFParallel`）/ `css/parallel.css`，改 `passport.html` / `js/passport.js` / `follows.html` / `js/follows.js`：护照页看别人 `#ppParallelBtn`「看平行地图 →」、关注页同路人卡 `.soul-parallel` 深链 `?parallel=1` → `#ppParallelModal`；Leaflet 暗色地图（Esri Dark Gray，`minZoom 1 / maxZoom 5`）金 = 我、青 = TA、双色光圈 + 地名标签 = 重合，`fitBounds` 自动收框、390 窄屏全部入框并隐藏 zoom 控件；右侧重合度 `NN%`、0/1/≥2 三档判词、共同坐标 chips 与 0 重合空态、生成证书 / 复制分享链接 / 关闭；`#ppCertModal` 预览 1080×1440 纯 Canvas 同路人证书（深蓝星点、双金边、双方姓名、24 地标地图面板 + 共同点虚线 + 标签避让、重合度 / 判词 / 共同坐标、`PARALLEL No.xxxx` 页脚），下载 `同路人证书-<我>-与-<TA>.png`、可选系统分享；Esc 逐层关闭 + 焦点归还、body 锁释放、blob URL 回收、文本全 `esc()`；自己看自己无入口；纯前端零后端；验收：语法 **37/37**（js 33 + data 4）、本地 E2E **269/269**（新增 §24 同路人双色平行地图 8 条 24.1–24.8，§9.5 加强同路人卡入口断言）、console error 0；详见 `docs/同路人平行地图-v3.10.md`。
 
 ### Supabase 接入顺序（重要）
 
@@ -156,7 +160,7 @@ node e2e-v2-local.js
 覆盖：本地模式启动、导航与红点、注册 A → 发布新章 → 四分支提示条 → `?stamp=` 落章 + `replaceState` →
 24 格状态/下一枚/称号 → 护照详情弹层 → 集章海报生成（6×4 排布）→ 个人页大洲徽标/路线开关/护照摘要卡 →
 图鉴/墙/关注/关于页文案与 `#guestbook` 小节 → 注册 B + 互关 → 私信发送 → 未读红点 → 已读清除 → 移动端单栏 →
-关注页「发消息」入口 → 阿柚 2/24 护照 → v2.5 §11 已读秒回 / 此刻在线 → v2.6 §12（v3.7 大洲入口 + v3.8 单站攻略页入口 23 条：12.7 入口 6 卡 + 总目录 / 12.8 rail / 12.9 点亚洲入口按国家分组 / 12.10 国家 chip 跳转 / 12.11 欧洲与全部 tab / 12.12 入口搜索 / 12.13 亚洲页搜索 / 12.14 三种深链与弹层 `#gdmFull` / 12.15 速览弹层保留 query 与焦点归还 / 12.15b 卡片主链直达 guide.html?lm=great-wall + 24 目录与拼盘步骤真链接 / 12.16 拼盘纯函数含六大洲 / 12.17 拼盘 UI / 12.18 刷新与后退 / 12.19 XSS / 12.20 390 窄屏全流程）→ v2.7 §13 旅人年鉴 21 条（13.0–13.13）→ v2.8 §14 世界节日 14 条（14.1–14.11 + 14.4b/14.5b/14.6b）→ v2.9 §15 站长后台 11 条（15.1–15.8）→ v3.1 §16 世界跨年接力 13 条 → v3.2 §17 印章工坊 12 条 → v3.3 §18 前人便签 13 条（18.1–18.13）→ v3.4 §19 足迹盲盒 11 条（19.1–19.11）→ v3.5 §20 世界邮票 12 条（20.1–20.12）→ v3.6 §21 那年今日 14 条（21.1–21.14）→ v3.8 §22 单站攻略页 10 条（22.1–22.10：sitemap/robots、24 份全量 sweep、长城页内容、SEO/JSON-LD、复制链接、吸顶导航+scroll spy、上下站跳转、空态与大小写、XSS、390 窄屏）→ v3.9 §23 攻略海报 7 条（23.1–23.7：入口 / 脚本与六段摘要、真实生成弹层 1080×1440 PNG、弹层复制链接、Esc 与焦点归还、24 份全量 drawPoster / buildPoster、XSS 与封面白名单、390 窄屏）。共 **261 项全部通过**（语法检查 **36/36**：js 32 + data 4，另计），无控制台/pageerror。
+关注页「发消息」入口 → 阿柚 2/24 护照 → v2.5 §11 已读秒回 / 此刻在线 → v2.6 §12（v3.7 大洲入口 + v3.8 单站攻略页入口 23 条：12.7 入口 6 卡 + 总目录 / 12.8 rail / 12.9 点亚洲入口按国家分组 / 12.10 国家 chip 跳转 / 12.11 欧洲与全部 tab / 12.12 入口搜索 / 12.13 亚洲页搜索 / 12.14 三种深链与弹层 `#gdmFull` / 12.15 速览弹层保留 query 与焦点归还 / 12.15b 卡片主链直达 guide.html?lm=great-wall + 24 目录与拼盘步骤真链接 / 12.16 拼盘纯函数含六大洲 / 12.17 拼盘 UI / 12.18 刷新与后退 / 12.19 XSS / 12.20 390 窄屏全流程）→ v2.7 §13 旅人年鉴 21 条（13.0–13.13）→ v2.8 §14 世界节日 14 条（14.1–14.11 + 14.4b/14.5b/14.6b）→ v2.9 §15 站长后台 11 条（15.1–15.8）→ v3.1 §16 世界跨年接力 13 条 → v3.2 §17 印章工坊 12 条 → v3.3 §18 前人便签 13 条（18.1–18.13）→ v3.4 §19 足迹盲盒 11 条（19.1–19.11）→ v3.5 §20 世界邮票 12 条（20.1–20.12）→ v3.6 §21 那年今日 14 条（21.1–21.14）→ v3.8 §22 单站攻略页 10 条（22.1–22.10：sitemap/robots、24 份全量 sweep、长城页内容、SEO/JSON-LD、复制链接、吸顶导航+scroll spy、上下站跳转、空态与大小写、XSS、390 窄屏）→ v3.9 §23 攻略海报 7 条（23.1–23.7：入口 / 脚本与六段摘要、真实生成弹层 1080×1440 PNG、弹层复制链接、Esc 与焦点归还、24 份全量 drawPoster / buildPoster、XSS 与封面白名单、390 窄屏）→ v3.10 §24 同路人双色平行地图 8 条（24.1–24.8：入口与纯函数 / 真实数据弹层与动态断言 / 复制分享链接 / 1080×1440 证书与 Esc 逐层关闭 / 深链 `?parallel=1` / 自己看自己 + 0 重合证书 / XSS 与转义 / 390 窄屏全流程）。共 **269 项全部通过**（语法检查 **37/37**：js 33 + data 4，另计），无控制台/pageerror。
 截图留档：`.qa/v2-index.png`、`.qa/v2-passport.png`、`.qa/v2-messages.png`、`.qa/v2-poster.png`。
 
 ### 自动化工作流（一键脚本 · `scripts/`）
@@ -165,14 +169,14 @@ node e2e-v2-local.js
 
 | 命令 | 做什么 | 耗时 |
 | --- | --- | --- |
-| `node scripts/verify.mjs` | **一键验收**：语法检查（v3.9 验收口径共 36 个文件：js 32 + data 4）→ 本地 E2E 261 项（含 §12 v3.7–v3.8 攻略入口 23 项、§14 v2.8 14 条、§15 v2.9 11 条、§16 v3.1 跨年接力 13 条、§17 v3.2 印章工坊 12 条、§18 v3.3 前人便签 13 条、§19 v3.4 足迹盲盒 11 条、§20 v3.5 世界邮票 12 条、§21 v3.6 那年今日 14 条、§22 v3.8 单站攻略页 10 条、§23 v3.9 攻略海报 7 条）→ 结论。退出码 0=全过 / 1=有失败；E2E 若中途异常会显示「中断」原因 | ≈4 分钟 |
+| `node scripts/verify.mjs` | **一键验收**：语法检查（v3.10 验收口径共 37 个文件：js 33 + data 4）→ 本地 E2E 269 项（含 §12 v3.7–v3.8 攻略入口 23 项、§14 v2.8 14 条、§15 v2.9 11 条、§16 v3.1 跨年接力 13 条、§17 v3.2 印章工坊 12 条、§18 v3.3 前人便签 13 条、§19 v3.4 足迹盲盒 11 条、§20 v3.5 世界邮票 12 条、§21 v3.6 那年今日 14 条、§22 v3.8 单站攻略页 10 条、§23 v3.9 攻略海报 7 条、§24 v3.10 同路人双色平行地图 8 条）→ 结论。退出码 0=全过 / 1=有失败；E2E 若中途异常会显示「中断」原因 | ≈4 分钟 |
 | `node scripts/verify.mjs --cloud` | 再加云端 E2E 79 项（真实 Supabase，会写/删测试数据；最近一次 v2 阶段结果 77 PASS / 0 FAIL / 2 SKIP，v2.6–v2.9 未重跑；跑完云端残留 `[QA]` 私信，清理 SQL：`delete from public.messages where content like '[QA]%';`） | 3–5 分钟 |
 | `node scripts/verify.mjs --syntax` | 只做语法检查 | <2 秒 |
 | `node scripts/pack.mjs` | **一键打包**：生成 `../世界足迹-期末作业.zip`（自动排除 `.qa` / `scripts` / `*.zip`），并检查无开发文件泄漏 | ≈5 秒 |
-| `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹`；打包：zip 8.57 MB / 173 文件（泄漏检查通过），桌面副本 173 文件 / 10.96 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-27） | ≈8 秒 |
+| `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹`；打包：zip 8.59 MB / 176 文件（泄漏检查通过），桌面副本 176 文件 / 11.04 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-27） | ≈8 秒 |
 | `node scripts/healthcheck.mjs` | **云端巡检**：Supabase 可达、5 张公开表行数、4 条演示足迹齐全、演示照片 HTTP 200、messages/profiles 匿名不可读（RLS 生效）、Confirm email 已关闭（`mailer_autoconfirm=true`）；正常 exit 0 / 异常 exit 1。加 `--quiet` 只输出一行结论 | ≈10 秒 |
 
-> 当前实测（2026-12-27 · v3.9 验收口径）：`verify` 语法 **36/36**（js 32 + data 4）、本地 E2E **261/261**（§12 攻略入口 23 条含 12.15b；§22 单站攻略页 10 条；§23 攻略海报 7 条；§16 跨年接力 13 条、§17 印章工坊 12 条、§18 前人便签 13 条、§19 足迹盲盒 11 条、§20 世界邮票 12 条、§21 那年今日 14 条继续通过）、console error 0；截图 `.qa/shots-v39/`（海报成图 3 张 + 桌面 / 窄屏截图）；打包：zip 8.57 MB / 173 文件（泄漏检查通过），桌面副本 173 文件 / 10.96 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-27）。
+> 当前实测（2026-12-27 · v3.10 验收口径）：`verify` 语法 **37/37**（js 33 + data 4）、本地 E2E **269/269**（§24 同路人双色平行地图 8 条；§12 攻略入口 23 条含 12.15b；§22 单站攻略页 10 条；§23 攻略海报 7 条；其余 §16–§21 继续通过）、console error 0；视觉探针 `.qa/probe-parallel-v310.js`（50% 三重合 + 0% 两套数据，桌面 / 390，`errors=[]`）；截图 `.qa/shots-v310/`（桌面 / 390 地图与证书弹层、1080×1440 证书成图、E2E §24 截图）；打包：zip 8.59 MB / 176 文件（泄漏检查通过），桌面副本 176 文件 / 11.04 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-27）。
 > 定时巡检：可用豆包「定时任务」每天固定时间跑一条：`cd 项目目录 && node scripts/healthcheck.mjs --quiet`，失败时让它把异常项发出来。
 > 前置：本机有 Node 20+；`.qa/node_modules`（playwright-core）与 Edge 浏览器（仅 E2E 需要）；云端巡检需要能访问 supabase.co。
 > 部署信息（2026-12-27）：GitHub 仓库 <https://github.com/imxia0jia/world-footprints> 已建好，GitHub Pages 已上线 <https://imxia0jia.github.io/world-footprints/>；v2.7（`a5b5bbc`）→ v2.8（`0fc5fd4`）→ v2.9 → v3.0 → v3.1（`05f8bbc`）→ v3.2（`42fc89c`）→ v3.3（`85f821f`）→ v3.4（`ef7e76f`）→ v3.5（`0248668`）→ v3.6（`cd942e3`）→ v3.7 第 1 步（`81ed3ad`）→ v3.8（`dd32a57`）→ v3.9（`bf87e7e`）已推送，主分支 push 后由 GitHub Pages 自动发布（Vercel / Netlify 作为可选备用，尚未绑定）。
@@ -334,9 +338,9 @@ world-footprints/
 ├── report.html             # 2026 旅人年鉴（v2.7）：七章年度报告、年度关键词、750×1334 海报
 ├── admin.html              # 站长后台（v2.9，仅管理员）：三态、概览 6 卡、足迹/评论/用户三 tab、删除确认弹层（noindex,nofollow）
 ├── me.html                 # 我的足迹：按昵称查询、统计、专属地图、时间线、灯箱
-├── follows.html            # 关注列表：关注 / 粉丝 / 互相关注、就地管理、跳个人页
+├── follows.html            # 关注列表：关注 / 粉丝 / 互相关注、就地管理、跳个人页、同路人「看平行地图 →」（v3.10）
 ├── about.html              # 关于页：缘起 / 初心 / 为什么叫世界留言簿 / 我们相信 / 邀你同行 / 关于这个站
-├── passport.html           # 世界护照（v2）：24 枚汉字印章（6×4）、六大洲、下一枚、集满证书、集章海报
+├── passport.html           # 世界护照（v2；v3.10 双色平行地图入口）：24 枚汉字印章（6×4）、六大洲、下一枚、集满证书、集章海报、看别人时的「看平行地图 →」
 ├── messages.html           # 旅人私信（v2）：互关好友聊天、最近对话、未读、移动端单栏、已读秒回（v2.5）
 ├── css/
 │   ├── style.css           # 全站样式：设计变量、布局、地图、评论区、动画、响应式
@@ -348,6 +352,7 @@ world-footprints/
 │   ├── follows.css         # 关注列表专属：数字标签、名单行、缩略图、空状态
 │   ├── about.css           # 关于页专属：首屏、缘起排版、理念卡、引言带、邀请区
 │   ├── passport.css        # 世界护照专属（含详情弹层新章提示条）
+│   ├── parallel.css        # 同路人双色平行地图专属（v3.10：入口按钮、地图弹层与三色标记、证书弹层、响应式）
 │   ├── messages.css        # 旅人私信专属
 │   ├── guides.css          # 世界攻略专属（v3.7–v3.8：大洲入口卡、面包屑、国家分组 / 单国橱窗、国家 chips、攻略弹层、速览按钮、行程拼盘）
 │   ├── guide.css           # 单站攻略页专属（v3.8–v3.9：hero、吸顶 6 章导航、两栏章节卡、sticky 侧栏、pager、相关卡、空态、海报按钮与海报弹层、响应式）
@@ -369,7 +374,8 @@ world-footprints/
 │   ├── me.js               # 个人页：按昵称聚合、统计、专属地图、时间线、灯箱、路线/大洲徽标
 │   ├── follows.js          # 关注列表：三个名单、关注/取关、互相关注判定、发消息入口
 │   ├── stamp.js            # 世界护照派生：collect / sealHTML / 称号 titleFor（纯前端派生，零新表）
-│   ├── passport.js         # 世界护照页控制器：门页、24 格（6×4）、落章、详情弹层、集满证书
+│   ├── passport.js         # 世界护照页控制器：门页、24 格（6×4）、落章、详情弹层、集满证书；v3.10 看别人时挂「看平行地图」入口与 ?parallel=1 深链
+│   ├── parallel.js         # 同路人双色平行地图（v3.10，window.WFParallel）：compute / verdict / Leaflet 双色地图弹层 / 1080×1440 证书 Canvas / 下载分享 / 复制链接
 │   ├── inbox.js            # 未读红点：轮询 unreadCount、同步所有 [data-unread-badge]
 │   ├── messages.js         # 旅人私信页控制器：列表/气泡/乐观发送/轮询/已读/已读秒回/重试/移动单栏
 │   ├── guides.js           # 世界攻略页控制器（v3.7–v3.8，window.WFGuides）：?c= 大洲路由、6 张入口卡、按国家分组、搜索、速览弹层、按洲行程拼盘、主链到 guide.html
@@ -395,7 +401,7 @@ world-footprints/
 │   ├── schema-v2.9-admin.sql    # v2.9 增量：admins 表 / is_admin() / 管理员删除 RLS / admin RPC
 │   ├── cleanup-test-data.sql # 测试数据清理脚本（先 SELECT 预览，DELETE 默认注释）
 │   └── 手动执行说明.md      # v2 / v2.1 / v2.3 SQL 手动执行 / 核对 / Dashboard 配置 / 回滚步骤
-├── docs/                   # README 用的预览截图 + PRD / 视觉交付 / 视觉走查 / 文案包 / 回归报告（含 v2.6 / v2.7 / v2.8 / v2.9 找茬）/ 视觉走查-v2.7-青墨 / 视觉走查-v2.8-青墨 / 视觉走查-v2.9-青墨 / 图片来源-v2.6 / 地标扩容文案-v2.6 / 旅人年鉴-v2.7-PRD / 旅人年鉴-v2.7-文案 / 世界节日-v2.8-PRD / 世界节日-v2.8-文案与日期 / 站长后台-v2.9-PRD / 那年今日-v3.6 / 世界攻略-v3.7 / 世界攻略-v3.8 / 世界攻略-v3.9
+├── docs/                   # README 用的预览截图 + PRD / 视觉交付 / 视觉走查 / 文案包 / 回归报告（含 v2.6 / v2.7 / v2.8 / v2.9 找茬）/ 视觉走查-v2.7-青墨 / 视觉走查-v2.8-青墨 / 视觉走查-v2.9-青墨 / 图片来源-v2.6 / 地标扩容文案-v2.6 / 旅人年鉴-v2.7-PRD / 旅人年鉴-v2.7-文案 / 世界节日-v2.8-PRD / 世界节日-v2.8-文案与日期 / 站长后台-v2.9-PRD / 那年今日-v3.6 / 世界攻略-v3.7 / 世界攻略-v3.8 / 世界攻略-v3.9 / 同路人平行地图-v3.10
 └── README.md
 ```
 
@@ -457,6 +463,14 @@ world-footprints/
 - **分享与 SEO**：`#gqShare` 复制规范地址（clipboard → `execCommand` 回退），按钮短暂「已复制 ✓」并播报 `#gqLive`；动态写入 `title`、description、`robots=index,follow`、canonical、og / twitter、JSON-LD（`TouristAttraction` + 3 级 `BreadcrumbList`，`<` 转义 `\u003c`）；无 `?lm=` / 无效 id 显示空态（`noindex,follow`、canonical=`guides.html`、3 个回退入口）；`?lm=Great-Wall` 自动规范为小写 id
 - **站点地图**：`sitemap.xml` 27 个地址（首页 / 攻略入口 / 图鉴 + 24 个 `guide.html?lm=<id>`），`robots.txt` 指向 sitemap
 - **攻略分享海报（v3.9）**：hero「去这里打卡」后与文末各有一枚「生成攻略海报」按钮（`#gqPoster` / `#gqPosterEnd`，`data-gq-poster="<id>"`）；点击后异步加载封面并绘制 1080×1440 Canvas 海报 → 弹层 `#gqPosterModal` 预览；右侧 3 行事实（图鉴编号 / 国家·大洲 / 最佳季节）+ 4 个动作：`下载海报 PNG`（`世界攻略-<地名>.png`）、`分享海报`（`navigator.canShare({files})` 支持时显示）、`复制本页链接`（clipboard → `execCommand` 回退，按钮 2.2 秒「已复制 ✓」）、`先不发了`；海报含封面（无图或加载失败回退主题渐变 + 大印章）、品牌胶囊、地标印章、标题 / 英文斜体 / hook、建议天数 / 最佳季节 / 图鉴机位 3 项速览、6 张摘要卡（01 怎么去 / 02 亮点玩法①② / 03 实用贴士①② / 04 怎么拍 + 机位 / 05 推荐路线 / 06 顺路去）与公开网址页脚；Esc / 遮罩 / 关闭按钮关闭、焦点回到触发按钮、`body.is-locked` 解除、blob URL 回收；390×844 下 hero 主按钮与海报按钮各占整行、复制与图鉴并排，弹层单栏可滚动
+
+**同路人双色平行地图（passport.html 看别人 / follows.html 同路人卡，v3.10）**
+
+- **两个入口**：护照页看别人时 `#ppHolderAction` 露出 `#ppParallelBtn`「看平行地图 →」（自己看自己 / 未登录隐藏）；关注页同路人卡 `.soul-parallel` 链接直达 `passport.html?nick=<TA>&parallel=1`，进页自动展开弹层；深链关闭后用 `replaceState` 去掉 `parallel` 参数
+- **双色平行地图弹层 `#ppParallelModal`**：左侧 Leaflet 暗色地图（Esri Dark Gray Base + Reference，本地 vendored），金点 = 我的足迹、青点 = TA 的足迹、双色光圈 + 地名标签 = 重合坐标；`fitBounds(padding 46, maxZoom 4)` 自动收框，`minZoom=1` 保证 390 窄屏边缘地标也入框；无 Leaflet 显示 `#ppParMapFallback` 兜底文案
+- **右栏信息**：双方昵称（我 × TA）、大号重合度 `NN%`、三档判词（0 / 1 / ≥2）、计数「共同坐标 N 个 · 我的足迹 N 个地标 · TA 的足迹 N 个地标」、共同坐标 chips（0 重合显示「还没有共同坐标 —— 下一次在同一个地方见。」）、提示与 3 个动作：「生成同路人证书」「复制平行地图分享链接」「先不看了」
+- **同路人证书 `#ppCertModal`**：1080×1440 纯 Canvas——深蓝渐变星点底 + 双金圆角边框、`WORLD FOOTPRINTS` /「同路人证书」/ 副题、`我 × TA` 姓名、地图面板（24 地标淡点 + 经纬网 + 共同点虚线连线 + 金 / 青 / 双色光圈 + 标签避让）、大号重合度 / 判词 / 共同坐标、引言、`PARALLEL No.<4位十六进制> · YYYY.MM.DD` 页脚；下载 `同路人证书-<我>-与-<TA>.png`，`navigator.canShare({files})` 支持时多一个「分享证书」
+- **交互与无障碍**：弹层焦点圈定、打开锁 `body.is-locked`、Esc 先关证书再关地图并逐层归还焦点、关闭回收 blob URL；`navigator.clipboard` 失败回退 `execCommand`，按钮 2.2 秒「已复制 ✓」+ `#ppParLive` 播报；所有昵称 / 地名 / 标签 `esc()` 转义；XSS 用例 0 恶意节点；`prefers-reduced-motion` 降级；详见 `docs/同路人平行地图-v3.10.md`
 
 **我的足迹（me.html）**
 
@@ -547,6 +561,7 @@ world-footprints/
 - 每人一行：头像首字、昵称（互相关注带青色小标）、留影数 / 收到的赞 / 粉丝数、最近三张缩略图、关注按钮
 - 「已关注」再点一下取关，条目当场从名单里消失；粉丝列表里可以回关，回关后自动变「互相关注」
 - 点名字直接跳到 `me.html?nick=…` 看他的路线
+- **同路人卡（v3.10）**：「同路人」卡片的动作区 `.soul-actions` 增加「看平行地图 →」链接（`.soul-parallel`），直达 `passport.html?nick=<TA>&parallel=1`，打开后就是金 / 青双色平行地图与同路人证书
 - 未登录时给登录引导；三个名单各配了不同的空状态文案
 - 入口有三个：顶栏头像下拉「我的关注」、足迹墙关注分区「管理关注」、看自己个人页时的「关注列表」按钮
 
@@ -728,6 +743,7 @@ world-footprints/
 
 17. **实时只做加速层**：`net.js` / `store.js` 的 Realtime 订阅都支持断线静默降级——此刻世界回到 30s 轮询、私信回到 3s 轮询；v2.5 给 `subscribeTable` / `subscribeMessages` 增 `onUpdate`（私信 `read_at` 变更只改那条气泡「送达」→「已读」），新增 `subscribePresence`（`wf:online`）统计首页在线人数，本地/断线自动隐藏，不伪造在线。
 18. **攻略与行程拼盘是纯数据驱动**：`data/guides.js` 只存稳定事实与体验建议（季节、交通方式、路线、拍照时段），不写易变的票价/精确开放时间；`js/guides.js` 用同一个 `days` 字段做确定性装箱（同大洲优先连排、不重复、尽量用满），所以「换一组」可复现，导出的详情字段统一 `esc()`、封面走 `WFNet.safeMediaUrl`。**v3.7** 起 `guides.html` 只用 `?c=` 一个 query 参数切换入口 / 大洲 / 全部三种视图，`planTrip(days, round, continent?)` 在保持旧调用全站池不变的前提下支持按洲收窄；**v3.8** 新增 `guide.html?lm=<id>`（`js/guide.js` / `css/guide.css`）：同样复用 `LANDMARKS × GUIDES` 配对，`?lm=` 路由支持大小写规范化与 `replaceState`，SEO / OG / canonical / JSON-LD 全部由 `applySeo()` 动态写入（JSON-LD `<` 转义），封面与所有链接走白名单与 `encodeURIComponent`；`guides.html` 的卡片 / 目录 / 拼盘 / 弹层主按钮改为真链到单站页，卡片速览按钮与旧 `#<id>` 深链继续保留弹层，大洲页 / 总目录 / 弹层 / 焦点归还都复用同一份数据，没有新增接口或表。**v3.9** 新增 `js/guideposter.js`（1080×1440 纯 Canvas）：`posterSections(it)` 从当前攻略派生 6 段摘要（亮点 / 贴士各取前 2 条），封面走 `WFNet.safeMediaUrl` 白名单并带 4.5s 超时，canvas 污染 / `toBlob` 失败自动无封面重绘；弹层动态创建 `#gqPosterModal`，文本全 `esc()`、`openFor(id, opener)` 记住触发按钮并在关闭时归还焦点，`navigator.canShare({files})` 不支持时隐藏系统分享，不新增数据、接口或表。
+19. **两个人的足迹如何画成一张地图（v3.10）**：`js/parallel.js` 复用 `WFMatch` 的口径，用 `landmarkSetOf()` 把双方足迹收敛为地标 id 集合，`compute(myRows, theirRows)` 求交集 / 差集 / 并集并按 `LANDMARKS` 顺序稳定排序；地图层只用 `LANDMARKS` 里带经纬度的经典地标落 `divIcon`（金 / 青 / 双色光圈），不引入新请求；证书层把同一份 `cmp` 投影到 1080×1440 Canvas 的固定经纬网面板，重合标签按 y 排序并向上做碰撞避让；两个叠层弹层共用一个 `state` 和 `WFUI.trapFocus`，Esc 逐层关闭且只在没有其它打开弹层时解锁 `body`；分享深链 `?nick=<TA>&parallel=1` 由 `passport.js` 的 `wantParallel / parallelOpened` 消费。零后端、零新表、零外部图片，离线也能出证书。
 ---
 
 ## 七、可以继续扩展的方向
@@ -737,6 +753,7 @@ world-footprints/
 - 自由地点按距离聚类（缩放时自动合并相近点）
 - 推荐算法加「已看过的降权」和「同城 / 同洲加权」，让推荐更像真的信息流
 - 关注列表支持搜索和批量取关，粉丝列表按「最近关注我的」排序
+- 同路人平行地图后续可加「同国 / 同洲推荐同路人」与 `?parallel=1&cert=1` 直达证书；若接入公开只读接口可只拉单账号地标集合减少首屏数据
 
 ---
 

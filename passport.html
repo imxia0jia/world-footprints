@@ -7,12 +7,14 @@
   <meta name="theme-color" content="#070c14" />
   <title>世界护照 · 世界留言簿 · 世界足迹</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c14' stroke='%23e3b56a' stroke-width='2'/%3E%3Cpath d='M32 18c-6 0-10 4.6-10 10.4 0 7.4 10 17.6 10 17.6s10-10.2 10-17.6C42 22.6 38 18 32 18z' fill='%23e3b56a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/vendor/leaflet.css" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/shell.css" />
   <link rel="stylesheet" href="css/auth.css" />
   <link rel="stylesheet" href="css/passport.css" />
   <link rel="stylesheet" href="css/v2.css" />
   <link rel="stylesheet" href="css/worldstamp.css" />
+  <link rel="stylesheet" href="css/parallel.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -239,6 +241,7 @@
             <a class="btn btn-ghost btn-sm" id="ppSwitchBtn" href="passport.html">换一个人看</a>
             <!-- v2.7 年鉴入口：自己的护照 → report.html；看别人 → report.html?nick=<昵称>（href 由 js/passport.js 按 self 切换） -->
             <a class="btn btn-ghost btn-sm" id="ppReportBtn" href="report.html">2026 年鉴 →</a>
+            <button class="btn btn-ghost btn-sm" type="button" id="ppParallelBtn" hidden>看平行地图 →</button>
             <a class="btn btn-primary btn-sm" id="ppBackMine" href="passport.html" hidden>回到我的护照 →</a>
             <a class="btn btn-ghost btn-sm" id="ppMsgBtn" href="messages.html" hidden>发消息 →</a>
           </div>
@@ -522,7 +525,8 @@
   <!-- ============ 轻提示 ============ -->
   <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
 
-  <!-- 脚本顺序（v2 §10.4；不引 Leaflet） -->
+  <!-- 脚本顺序（v2 §10.4；v3.10 为同路人双色平行地图引入 Leaflet） -->
+  <script defer src="assets/vendor/leaflet.js"></script>
   <script defer src="assets/vendor/supabase.js"></script>
   <script defer src="js/config.js"></script>
   <script defer src="js/client.js"></script>
@@ -536,6 +540,7 @@
   <script defer src="js/stamp.js"></script>
   <script defer src="js/worldstamp.js"></script>
   <script defer src="js/poster.js"></script>
+  <script defer src="js/parallel.js"></script>
   <script defer src="js/passport.js"></script>
 </body>
 </html>

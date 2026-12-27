@@ -5,7 +5,7 @@
    数据：data/landmarks.js（LANDMARKS）+ data/guides.js（GUIDES）
    内容：面包屑 + hero（封面 / 简介 / 速览）+ 6 段正文（怎么去 / 亮点玩法 /
          实用贴士 / 怎么拍 / 推荐路线 / 顺路去）+ 速览侧栏 + 同洲相关攻略 +
-         同洲上一站 / 下一站 + 复制链接 + 去打卡 / 看地标图鉴 / 回大洲
+         同洲上一站 / 下一站 + 复制链接 + 生成攻略海报 + 去打卡 / 看地标图鉴 / 回大洲
    兼容：不存在的 ?lm= 显示「没有找到这份攻略」空态；旧 guides.html#<id> 仍走弹层
    安全：所有字段 esc() 后拼 HTML；封面走 WFNet.safeMediaUrl；JSON-LD 走 \u003c 转义
    测试钩子：window.WFGuide = { state, items, byId, normalizeId, shareUrl, canonicalUrl, render, renderCurrent, jsonLd, CHAPTERS }
@@ -335,6 +335,7 @@ window.WFGuide = (function () {
               '<p class="gq-desc" id="gqDesc">' + esc(lm.desc) + "</p>" +
               '<div class="gq-actions">' +
                 '<a class="btn btn-primary" id="gqCheckin" href="index.html?lm=' + encodeURIComponent(lm.id) + '#checkin">去这里打卡 →</a>' +
+                '<button type="button" class="btn btn-ghost gq-poster-btn" id="gqPoster" data-gq-poster="' + esc(lm.id) + '">生成攻略海报</button>' +
                 '<button type="button" class="btn btn-ghost" id="gqShare" aria-label="复制这一页的链接">复制本页链接</button>' +
                 '<a class="btn btn-ghost" id="gqAtlas" href="landmarks.html#' + encodeURIComponent(lm.id) + '">看地标图鉴</a>' +
               "</div>" +
@@ -375,6 +376,7 @@ window.WFGuide = (function () {
           '<p class="gd-notice gq-notice" role="note"><span class="gd-notice-mark" aria-hidden="true">!</span><span><b>出行前请以官方最新公告为准</b>——开放时间、预约方式、门票与签证政策都可能临时调整，出发前请再核对一次景区与使领馆的官方发布。</span></p>' +
           '<div class="gq-end-actions">' +
             '<a class="btn btn-primary" href="index.html?lm=' + encodeURIComponent(lm.id) + '#checkin">去这里打卡 →</a>' +
+            '<button type="button" class="btn btn-ghost gq-poster-btn" id="gqPosterEnd" data-gq-poster="' + esc(lm.id) + '">生成攻略海报</button>' +
             '<a class="btn btn-ghost" href="guides.html?c=' + esc(cont.slug) + '">回' + esc(lm.continent) + "全部 " + pg.list.length + " 份攻略</a>" +
             '<a class="btn btn-ghost" href="guides.html?c=all">看全部 24 份攻略</a>' +
           "</div>" +

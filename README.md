@@ -7,9 +7,9 @@
 所有人都能看到、能评论。
 
 > 课程作业项目 / 原生 HTML + CSS + JavaScript 实现，无框架、无构建工具。
-> 现在是十三页面结构：**首页（地图 + 精选）**、**足迹墙（像群聊一样的动态流）**、
+> 现在是十四页面结构：**首页（地图 + 精选）**、**足迹墙（像群聊一样的动态流）**、
 > **地标图鉴**、**我的足迹**、**关注列表**、**关于页（由来与初心）**、
-> **世界护照**、**旅人私信**、**世界攻略**、**2026 旅人年鉴**、**站长后台（仅管理员，v2.9）**、
+> **世界护照**、**旅人私信**、**世界攻略**、**单站攻略页（v3.8）**、**2026 旅人年鉴**、**站长后台（仅管理员，v2.9）**、
 > **2027 世界跨年接力（v3.1）**、**印章工坊（v3.2）**；
 > 外壳参考抖音：左侧一条竖排导航 + 顶栏搜索，中间才是内容，窄屏自动变成底部标签栏。
 >
@@ -27,6 +27,7 @@
 > **v3.6 追加**：**那年今日 · 给一年后的自己**（`js/timeletter.js` / `css/timeletter.css` 接入 `index.html` / `me.html` / `js/app.js` / `js/me.js`）：零后端，首页「今日一景」下方新增一张窄卡，按本地日历月/日匹配已有足迹的 `visit_date` 展示「那年今日」（多条可「换一封回忆」），无匹配显示「今天还没有人留言；把今天留给 2027 年的自己。」；可写一封 ≤80 字的时间信，只存本机 `localStorage`（`wf_time_letters_v1`，界面明示清空缓存会丢失），满 365 天到期当天解锁并盖「时间邮戳」，可读信并下载 900×1200 时间信笺 PNG；`me.html` 顶部新增「我与过去的自己」两栏卡（只看自己的那年今日 + 本机寄出的信）；封存期不显示正文、清空缓存空态文案完整；不新增页面 / 导航项 / 数据表 / 请求。
 > **v3.7 追加（第 1 步）**：**世界攻略 · 先选大洲，再按国家读**（改 `guides.html` / `js/guides.js` / `css/guides.css`）：`guides.html` 默认变为 6 张「大洲入口卡」+ 24 份攻略总目录；点某洲进入 `guides.html?c=asia` 这类大洲页，正文按国家分组（多国地标用卡片网格、单国收进两列横版橱窗，顶部国家 chips 可跳转），hero / 统计 / 搜索框 / 行程拼盘都随本洲收窄；`guides.html?c=all` 保留 24 张卡片全部索引；`#<id>` 深链、Esc 关闭焦点归还与 `?c=` 参数全兼容；不新增页面 / 导航项 / 数据表 / 请求。
 > **v3.8 追加（第 2 步）**：**单站攻略页 `guide.html?lm=<id>`**（新增 `guide.html` / `css/guide.css` / `js/guide.js`，外加 `sitemap.xml` / `robots.txt`）——每座地标一份可单独分享、可被搜索收录的攻略页：面包屑 hero + 4:5 封面 + 3 项速览 + 吸顶 6 章导航（怎么去 / 亮点玩法 / 实用贴士 / 怎么拍 / 推荐路线 / 顺路去）+ 左侧 6 张章节卡 + sticky 档案 / 接着排侧栏 + 同洲上一站 / 下一站 + 同国优先的相关 4 卡 + 一键复制本页链接 + `TouristAttraction` / `BreadcrumbList` JSON-LD；大洲页卡片主按钮、24 份总目录、拼盘步骤、弹层「打开完整攻略页 →」以及首页 / 图鉴 / 盲盒 / 年鉴的「看攻略」全部迁到新页面，卡片右上角「速览」与旧 `guides.html#<id>` 深链继续兼容打开弹层；无 `?lm=` / 无效 id 有空态与 `noindex,follow`；`sitemap.xml` 收录 27 个地址（含 24 个单站页），`robots.txt` 指向 sitemap。
+> **v3.9 追加**：**单站攻略分享海报**（新增 `js/guideposter.js`，接入 `guide.html` / `js/guide.js` / `css/guide.css`）——24 座地标每站可生成一张 **1080×1440 Canvas 攻略海报**（封面 / 品牌与 `GUIDE No.xx / 24` 胶囊 / 地标印章 / 大标题 + 英文斜体 + 金色 hook / 建议天数·最佳季节·图鉴机位 3 项速览 / 6 张摘要卡 01 怎么去·02 亮点玩法·03 实用贴士·04 怎么拍·05 推荐路线·06 顺路去 / 公开网址页脚）；单站页 hero「去这里打卡」后与文末各新增「生成攻略海报」按钮，弹层 `#gqPosterModal` 预览并可**下载 PNG**（`世界攻略-<地名>.png`）、**系统分享**（环境支持时显示）、**复制本页链接**（2.2 秒「已复制 ✓」）；Esc / 遮罩 / 关闭按钮关闭并归还焦点，390 窄屏单栏可滚动；纯前端 Canvas、零新表、零新请求，不改旧攻略弹层。
 
 ---
 
@@ -39,7 +40,7 @@
 | `passport.html` | **世界护照**：24 格印章（6×4；米白纸页 + 朱砂圆环）、进度条、六大洲 chips、下一枚、集满证书（COMPLETE 24/24）、集章海报；**v3.5** 24 格下方新增「我的邮票」邮票架（新→旧、默认 12 枚 + 展开全部，点开预览 / 下载 `wf-stamp-{id}.png`）；`?nick=阿柚` 看别人的，`?nick=…&stamp=地标id` 一次性落章 |
 | `messages.html` | **旅人私信**：只有**互相关注**的好友能互发；双栏（最近对话 / 好友）→ 聊天气泡、乐观发送、失败重试、已读、**当前会话 3s 轮询（页签隐藏自动暂停，失败退避）**、列表/未读约 15s 刷新、发送 600ms 频繁保护、`?with=用户id` 深链、窄屏单栏；**v2.4 已接 Supabase Realtime**（`WFStore.subscribeMessages`，`messages` 表本来就在 `supabase_realtime` 发布，RLS 只投递收发双方）：新消息秒级上屏（`id` / `client_id` 去重）、底部自动滚动否则提示「有新消息 ↓」、自动标已读、`#msgLive` 无障碍播报、非当前会话左栏实时更新；3s 轮询保留兜底，断线 / 本地演示静默降级；**v2.5 已读秒回**：`subscribeMessages` 增 `onUpdate`，对方标已读后发送方气泡「送达」秒变「已读」（实测约 1s） |
 | `guides.html` | **世界攻略（v2.6；v3.7 大洲入口改版；v3.8 入口迁到单站页）**：默认先选大洲——6 张大洲入口卡（亚洲 9 / 欧洲 7 / 非洲 2 / 北美洲 2 / 南美洲 2 / 大洋洲 2）+ 24 份总目录；`?c=<slug>` 进入大洲页按国家分组（多国地标卡片网格 + 单国横版橱窗 + 国家 chips）+ 本洲搜索；`?c=all` 全部 24 张卡索引；**卡片主按钮 / 总目录 / 拼盘步骤 / 弹层首位按钮均直达 `guide.html?lm=<id>`**，卡片右上角「速览」按钮与旧 `#<id>` 深链继续打开单份攻略弹层（怎么去 / 亮点×3 / 贴士×3 / 拍照 / 路线 / 顺路 + `#gdmFull` / 看地标详情 / 去打卡 / 关闭，Esc 关闭焦点归还）、**行程拼盘**（2/3/5/7 天；大洲页只拼本洲、入口 / 全部页拼全站，同大洲优先连排、不重复、尽量用满、可「换一组」）、空态与首屏「出行前请以官方最新公告为准」 |
-| `guide.html` | **单站攻略页（v3.8，`?lm=<id>`）**：24 座地标各一份独立可分享 / 可收录攻略页——面包屑 hero（世界攻略 / 洲 / 国家 / 地名）、4:5 封面、3 项速览、吸顶 6 章导航（怎么去 / 亮点玩法 / 实用贴士 / 怎么拍 / 推荐路线 / 顺路去）、6 张章节卡、sticky 档案与接着排侧栏、同洲上一站 / 下一站、同国优先相关 4 卡、一键复制本页链接、`TouristAttraction` + `BreadcrumbList` JSON-LD 与完整 OG/Twitter/canonical；无 `?lm=` / 无效 id 显示空态；不加载 `js/guides.js` |
+| `guide.html` | **单站攻略页（v3.8，`?lm=<id>`；v3.9 攻略海报）**：24 座地标各一份独立可分享 / 可收录攻略页——面包屑 hero（世界攻略 / 洲 / 国家 / 地名）、4:5 封面、3 项速览、吸顶 6 章导航（怎么去 / 亮点玩法 / 实用贴士 / 怎么拍 / 推荐路线 / 顺路去）、6 张章节卡、sticky 档案与接着排侧栏、同洲上一站 / 下一站、同国优先相关 4 卡、一键复制本页链接、`TouristAttraction` + `BreadcrumbList` JSON-LD 与完整 OG/Twitter/canonical；无 `?lm=` / 无效 id 显示空态；不加载 `js/guides.js`；v3.9 hero 与文末新增「生成攻略海报」→ 1080×1440 Canvas 海报弹层（下载 PNG / 系统分享 / 复制本页链接） |
 | `report.html` | **2026 旅人年鉴（v2.7）**：把既有足迹数据纯派生为七章年度报告（数字 / 大洲 / 月份 / 高光 / 同路人 / 下一站 / 年度关键词）+ 750×1334 海报；`report.html?nick=阿柚` 看别人；未登录门页、查无此人/匿名与 0 足迹空态；不增加 rail 主导航项 |
 | `admin.html` | **站长后台（v2.9，仅管理员）**：三态（未登录门页 / 非管理员无权限页 / 管理员视图）；概览 6 卡 + 足迹 / 评论 / 用户三 tab + 删除确认弹层；头像菜单入口仅管理员可见、默认隐藏；`noindex,nofollow`；不增加 rail 主导航项 |
 
@@ -56,6 +57,7 @@
 - **今日一景 · 世界日历（v2.3）**：首页每天按本地日期确定性选一座地标（同一天全站一致、跨日轮换），展示封面与简介、「已有 N 位旅人在这里留影」、「去这里打卡 →」直达打卡，并附本周最热地标 TOP3（`js/daily.js`，零新表）
 - **那年今日 · 给一年后的自己（v3.6，首页窄卡）**：首页「今日一景」下方、`#blindbox` 之前新增 `#timeLetter` 窄卡——按本地月/日匹配今天且年份更早的旧留言，显示「一年前的今天，你在「…」写下：…」与封面，多条可「换一封回忆」，无匹配显示「今天还没有人留言；把今天留给 2027 年的自己。」；可写 ≤80 字时间信（本机 `localStorage`，满 365 天解锁盖时间邮戳、读信并下载 900×1200 信笺 PNG）；有到期信时卡片出现解锁条
 - **单站攻略页 · 每一站都能单独分享（v3.8）**：新增 `guide.html?lm=<id>`（`css/guide.css` + `js/guide.js`，`window.WFGuide`）——24 座地标各一份独立攻略页：hero（面包屑 / 中文名 + 英文名 / hook / 简介 / 去打卡 / 复制本页链接 / 看地标图鉴 / 3 项速览 / 4:5 封面）+ 吸顶 6 章导航 + 6 张章节卡（3 亮点、3 贴士、拍照机位、路线）+ sticky 档案与接着排 + 同洲上下站 + 同国优先相关 4 卡 + 复制链接（clipboard 失败回退 `execCommand`，2.2 秒恢复）+ `TouristAttraction` / `BreadcrumbList` JSON-LD 与完整 OG / canonical；大洲页卡片主按钮、总目录、拼盘步骤、全站「看攻略」全部迁到 `guide.html?lm=<id>`，卡片右上角「速览」与旧 `guides.html#<id>` 深链继续兼容弹层；新增 `sitemap.xml`（27 地址含 24 个单站页）与 `robots.txt`；详见 `docs/世界攻略-v3.8.md`
+- **单站攻略分享海报（v3.9）**：新增 `js/guideposter.js`（`window.WFGuidePoster`），接入 `guide.html` / `js/guide.js` / `css/guide.css`——每站可生成 **1080×1440** 攻略海报：顶部 610px 封面（受控封面裁切，无图 / 加载失败回退主题渐变 + 大印章）、品牌与 `GUIDE No.xx / 24` 胶囊、右上圆形汉字印章、大标题 + 英文斜体 + 金色 hook、3 项横排速览（建议天数 / 最佳季节 / 图鉴机位）、2 列×3 行 6 张摘要卡（01 怎么去 / 02 亮点玩法前 2 条 / 03 实用贴士前 2 条 / 04 怎么拍 + 机位 / 05 推荐路线 / 06 顺路去）、页脚公开网址 `imxia0jia.github.io/world-footprints/guide.html?lm=<id>`；单站页 hero「去这里打卡」后 `#gqPoster` 与文末 `#gqPosterEnd` 两个「生成攻略海报」按钮；弹层 `#gqPosterModal`（z-index 3200）左预览右信息（标题 / 国家·洲·建议天数 / 图鉴编号·国家·大洲·最佳季节 / `下载海报 PNG` / 可选 `分享海报` / `复制本页链接` / `先不发了`），下载名 `世界攻略-<地名>.png`；Esc / 遮罩 / 关闭按钮关闭、焦点归还触发按钮、blob URL 回收、body 锁滚动；复制链接 2.2 秒「已复制 ✓」+ `#gqLive` 播报；封面走协议白名单、弹层文本全 `esc()`；纯前端 Canvas、零新表、零新请求；详见 `docs/世界攻略-v3.9.md`
 - **世界攻略 · 大洲入口改版（v3.7 第 1 步）**：`guides.html` 默认先选大洲——6 张入口卡（拼图封面 + 份数 / 国家 / 天数 + 代表地标）→ 24 份总目录（按大洲 6 列）；`guides.html?c=asia` 等 6 个大洲页按国家分组（多国地标卡片网格、单国横版橱窗、国家 chips 平滑跳转），hero / 统计 / 搜索 / 行程拼盘都随本洲收窄；`guides.html?c=all` 保留 24 张卡片全部索引；`#<id>` 深链、Esc 焦点归还与 `?c=` 参数全兼容；详见 `docs/世界攻略-v3.7.md`（v3.8 已把入口迁到单站攻略页）
 - **同路人 · 足迹重合度（v2.3）**：护照页 / 关注页按 Jaccard 相似度展示两人的足迹重合度与共同地标（`js/match.js` 纯函数，仅计有 `landmark_id` 的足迹，零新表）
 - **此刻在线（v2.5）**：首页首屏显示「N 位旅人在线」（`#nowOnline` / `#nowOnlineNum`）；`store.js` / `net.js` 新增 `subscribePresence`（channel `wf:online`，统计有非空 meta 的连接数），本地模式或断线自动保持 hidden；真机 2 人在线、关页 3 秒内回落
@@ -75,7 +77,7 @@
   护照页「生成我的集章海报」→ Canvas 750×1334 纯绘制（不加载外域图片，离线也能生成；v2.6 起 24 枚章按 6×4 排布）→ 弹层预览 + 下载 PNG + 系统分享
 - **世界留言簿（D1）**：全站 9 个页面的 `<title>`、meta、首屏 eyebrow、关于页新增「为什么叫世界留言簿」小节、全站页脚副标统一
 
-### 版本日志（v2.0 → v3.8）
+### 版本日志（v2.0 → v3.9）
 
 - **v2.0**：世界护照（原 12 枚章）+ 好友私信（互关才能聊）+ 此刻世界滚动条 + 个人足迹路线/六大洲 + 旅人称号/集章海报 + 「世界留言簿」D1 概念包装
 - **v2.1**：Storage 删除策略 `photos_delete_own`；删足迹同步清 Storage 图片/视频/封面
@@ -98,6 +100,7 @@
 - **v3.6（2026-12-26）**：**那年今日 · 给一年后的自己**（创意总监提案「彩蛋」第 6 号创意）——新增 `js/timeletter.js` / `css/timeletter.css`，接入 `index.html` / `me.html` / `js/app.js` / `js/me.js`：首页今日一景下方窄卡按本地月/日展示「那年今日」（多条可换一封回忆），无匹配显示「把今天留给 2027 年的自己」；≤80 字时间信只存本机 `localStorage`（`wf_time_letters_v1`，界面明示清缓存丢失），满 365 天到期当天解锁并盖时间邮戳，可读信并下载 900×1200 时间信笺 PNG（封存期默认遮正文）；`me.html` 统计与地图之间新增「我与过去的自己」两栏卡（只看自己的那年今日 + 本机寄出的信）；列表→读信叠层 z-index 3400/3420 且 Esc 逐层关闭；不新增页面 / 导航项 / 数据表 / 请求；验收：语法 **34/34**（js 30 + data 4）、本地 E2E **240/240**（§21 14 条，21.1–21.14）、console error 0；详见 `docs/那年今日-v3.6.md`。
 - **v3.7（2026-12-26，第 1 步）**：**世界攻略 · 先选大洲，再按国家读**——改 `guides.html` / `js/guides.js` / `css/guides.css`：`guides.html` 默认变为 6 张「大洲入口卡」（拼图封面 + 份数 / 国家 / 天数 + 代表地标）+ 24 份攻略总目录；点某洲进入 `guides.html?c=asia` 等大洲页，按国家分组（多国地标卡片网格、单国收进两列横版橱窗、顶部国家 chips 平滑跳转），hero / 统计 / 搜索框 / 行程拼盘只算本洲；`guides.html?c=all` 保留 24 张卡片全部索引；`#<id>` 深链、Esc 焦点归还与 `?c=` 参数全兼容（跨洲深链兜底切 `?c=all`、中文 `?c=亚洲` 规范成 slug、支持浏览器后退）；不新增页面 / 导航项 / 数据表 / 请求；单地标独立攻略页 `guide.html?lm=<id>` 留待第 2 步；验收：语法 **34/34**、本地 E2E **243/243**（§12 22 条含 12.7–12.20 v3.7 大洲导航断言）、console error 0；视觉走查修复 390 大洲页金色标题被裁切、目录矮列空面板、入口卡描述不齐与 hero 收紧；详见 `docs/世界攻略-v3.7.md`。
 - **v3.8（2026-12-26，第 2 步）**：**单站攻略页 `guide.html?lm=<id>`**——新增 `guide.html` / `css/guide.css` / `js/guide.js`（`window.WFGuide`，24 项 `LANDMARKS × GUIDES` 配对）：hero 面包屑 + 中英文名 + hook + 3 动作 + 3 速览 + 4:5 封面、吸顶 6 章导航（怎么去 / 亮点玩法 / 实用贴士 / 怎么拍 / 推荐路线 / 顺路去，scroll spy + `aria-current`）、6 张章节卡、sticky 档案与接着排、同洲上一站 / 下一站（非循环，边缘占位）、同国优先相关 4 卡、一键复制本页链接（clipboard → `execCommand` 回退，2.2 秒恢复，`#gqLive` 播报）、`TouristAttraction` + `BreadcrumbList` JSON-LD、完整 description / canonical / og / twitter 动态写入、无 `?lm=` / 无效 id 空态（`noindex,follow`、canonical 回 `guides.html`）；`js/guides.js` 卡片主按钮 / 目录 / 拼盘步骤 / 弹层 `#gdmFull` 与 `js/app.js` / `atlas.js` / `blindbox.js` / `daily.js` / `report.js` 全站「看攻略」全部迁到 `guide.html?lm=<id>`，卡片右上角「速览」与旧 `guides.html#<id>` 深链继续兼容弹层；新增 `sitemap.xml`（27 URL）与 `robots.txt`；验收：语法 **35/35**（js 31 + data 4）、本地 E2E **254/254**（§12 23 条含 12.15b；新增 §22 单站攻略页 10 条 22.1–22.10）、console error 0；E2E 抓到并修 `section.gq-chapter` 的 `scroll-margin-top` 被全局 `section[id]` 76px 盖住的问题；详见 `docs/世界攻略-v3.8.md`。
+- **v3.9（2026-12-27）**：**单站攻略分享海报**——新增 `js/guideposter.js`（`window.WFGuidePoster`），改 `guide.html` / `js/guide.js` / `css/guide.css`：1080×1440 纯 Canvas 海报（封面 610px / 品牌与 `GUIDE No.xx / 24` 胶囊 / 圆形汉字印章 / 大标题 + 英文斜体 + 金色 hook / 3 项速览 / 6 张摘要卡 / 页脚公开网址）；单站页 hero 与文末各增「生成攻略海报」按钮；弹层 `#gqPosterModal` 预览 + 下载 PNG（`世界攻略-<地名>.png`）+ 可选系统分享 + 复制本页链接（2.2 秒「已复制 ✓」+ `#gqLive`）；Esc / 遮罩 / 关闭按钮关闭并归还焦点、blob URL 回收、封面协议白名单、弹层文本全 `esc()`；390 窄屏单栏可滚动、按钮均在屏内；不改旧攻略弹层；验收：语法 **36/36**（js 32 + data 4）、本地 E2E **261/261**（新增 §23 攻略海报 7 条 23.1–23.7）、console error 0；详见 `docs/世界攻略-v3.9.md`。
 
 ### Supabase 接入顺序（重要）
 
@@ -153,7 +156,7 @@ node e2e-v2-local.js
 覆盖：本地模式启动、导航与红点、注册 A → 发布新章 → 四分支提示条 → `?stamp=` 落章 + `replaceState` →
 24 格状态/下一枚/称号 → 护照详情弹层 → 集章海报生成（6×4 排布）→ 个人页大洲徽标/路线开关/护照摘要卡 →
 图鉴/墙/关注/关于页文案与 `#guestbook` 小节 → 注册 B + 互关 → 私信发送 → 未读红点 → 已读清除 → 移动端单栏 →
-关注页「发消息」入口 → 阿柚 2/24 护照 → v2.5 §11 已读秒回 / 此刻在线 → v2.6 §12（v3.7 大洲入口 + v3.8 单站攻略页入口 23 条：12.7 入口 6 卡 + 总目录 / 12.8 rail / 12.9 点亚洲入口按国家分组 / 12.10 国家 chip 跳转 / 12.11 欧洲与全部 tab / 12.12 入口搜索 / 12.13 亚洲页搜索 / 12.14 三种深链与弹层 `#gdmFull` / 12.15 速览弹层保留 query 与焦点归还 / 12.15b 卡片主链直达 guide.html?lm=great-wall + 24 目录与拼盘步骤真链接 / 12.16 拼盘纯函数含六大洲 / 12.17 拼盘 UI / 12.18 刷新与后退 / 12.19 XSS / 12.20 390 窄屏全流程）→ v2.7 §13 旅人年鉴 21 条（13.0–13.13）→ v2.8 §14 世界节日 14 条（14.1–14.11 + 14.4b/14.5b/14.6b）→ v2.9 §15 站长后台 11 条（15.1–15.8）→ v3.1 §16 世界跨年接力 13 条 → v3.2 §17 印章工坊 12 条 → v3.3 §18 前人便签 13 条（18.1–18.13）→ v3.4 §19 足迹盲盒 11 条（19.1–19.11）→ v3.5 §20 世界邮票 12 条（20.1–20.12）→ v3.6 §21 那年今日 14 条（21.1–21.14）→ v3.8 §22 单站攻略页 10 条（22.1–22.10：sitemap/robots、24 份全量 sweep、长城页内容、SEO/JSON-LD、复制链接、吸顶导航+scroll spy、上下站跳转、空态与大小写、XSS、390 窄屏）。共 **254 项全部通过**（语法检查 **35/35**：js 31 + data 4，另计），无控制台/pageerror。
+关注页「发消息」入口 → 阿柚 2/24 护照 → v2.5 §11 已读秒回 / 此刻在线 → v2.6 §12（v3.7 大洲入口 + v3.8 单站攻略页入口 23 条：12.7 入口 6 卡 + 总目录 / 12.8 rail / 12.9 点亚洲入口按国家分组 / 12.10 国家 chip 跳转 / 12.11 欧洲与全部 tab / 12.12 入口搜索 / 12.13 亚洲页搜索 / 12.14 三种深链与弹层 `#gdmFull` / 12.15 速览弹层保留 query 与焦点归还 / 12.15b 卡片主链直达 guide.html?lm=great-wall + 24 目录与拼盘步骤真链接 / 12.16 拼盘纯函数含六大洲 / 12.17 拼盘 UI / 12.18 刷新与后退 / 12.19 XSS / 12.20 390 窄屏全流程）→ v2.7 §13 旅人年鉴 21 条（13.0–13.13）→ v2.8 §14 世界节日 14 条（14.1–14.11 + 14.4b/14.5b/14.6b）→ v2.9 §15 站长后台 11 条（15.1–15.8）→ v3.1 §16 世界跨年接力 13 条 → v3.2 §17 印章工坊 12 条 → v3.3 §18 前人便签 13 条（18.1–18.13）→ v3.4 §19 足迹盲盒 11 条（19.1–19.11）→ v3.5 §20 世界邮票 12 条（20.1–20.12）→ v3.6 §21 那年今日 14 条（21.1–21.14）→ v3.8 §22 单站攻略页 10 条（22.1–22.10：sitemap/robots、24 份全量 sweep、长城页内容、SEO/JSON-LD、复制链接、吸顶导航+scroll spy、上下站跳转、空态与大小写、XSS、390 窄屏）→ v3.9 §23 攻略海报 7 条（23.1–23.7：入口 / 脚本与六段摘要、真实生成弹层 1080×1440 PNG、弹层复制链接、Esc 与焦点归还、24 份全量 drawPoster / buildPoster、XSS 与封面白名单、390 窄屏）。共 **261 项全部通过**（语法检查 **36/36**：js 32 + data 4，另计），无控制台/pageerror。
 截图留档：`.qa/v2-index.png`、`.qa/v2-passport.png`、`.qa/v2-messages.png`、`.qa/v2-poster.png`。
 
 ### 自动化工作流（一键脚本 · `scripts/`）
@@ -162,14 +165,14 @@ node e2e-v2-local.js
 
 | 命令 | 做什么 | 耗时 |
 | --- | --- | --- |
-| `node scripts/verify.mjs` | **一键验收**：语法检查（v3.8 验收口径共 35 个文件：js 31 + data 4）→ 本地 E2E 254 项（含 §12 v3.7–v3.8 攻略入口 23 项、§14 v2.8 14 条、§15 v2.9 11 条、§16 v3.1 跨年接力 13 条、§17 v3.2 印章工坊 12 条、§18 v3.3 前人便签 13 条、§19 v3.4 足迹盲盒 11 条、§20 v3.5 世界邮票 12 条、§21 v3.6 那年今日 14 条、§22 v3.8 单站攻略页 10 条）→ 结论。退出码 0=全过 / 1=有失败；E2E 若中途异常会显示「中断」原因 | ≈4 分钟 |
+| `node scripts/verify.mjs` | **一键验收**：语法检查（v3.9 验收口径共 36 个文件：js 32 + data 4）→ 本地 E2E 261 项（含 §12 v3.7–v3.8 攻略入口 23 项、§14 v2.8 14 条、§15 v2.9 11 条、§16 v3.1 跨年接力 13 条、§17 v3.2 印章工坊 12 条、§18 v3.3 前人便签 13 条、§19 v3.4 足迹盲盒 11 条、§20 v3.5 世界邮票 12 条、§21 v3.6 那年今日 14 条、§22 v3.8 单站攻略页 10 条、§23 v3.9 攻略海报 7 条）→ 结论。退出码 0=全过 / 1=有失败；E2E 若中途异常会显示「中断」原因 | ≈4 分钟 |
 | `node scripts/verify.mjs --cloud` | 再加云端 E2E 79 项（真实 Supabase，会写/删测试数据；最近一次 v2 阶段结果 77 PASS / 0 FAIL / 2 SKIP，v2.6–v2.9 未重跑；跑完云端残留 `[QA]` 私信，清理 SQL：`delete from public.messages where content like '[QA]%';`） | 3–5 分钟 |
 | `node scripts/verify.mjs --syntax` | 只做语法检查 | <2 秒 |
 | `node scripts/pack.mjs` | **一键打包**：生成 `../世界足迹-期末作业.zip`（自动排除 `.qa` / `scripts` / `*.zip`），并检查无开发文件泄漏 | ≈5 秒 |
-| `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹`；打包：zip 8.55 MB / 171 文件（泄漏检查通过），桌面副本 171 文件 / 10.91 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-26） | ≈8 秒 |
+| `node scripts/pack.mjs --sync-desktop` | 打包 + 用 robocopy 把干净副本同步到 `桌面\世界足迹`；打包：zip 8.57 MB / 173 文件（泄漏检查通过），桌面副本 173 文件 / 10.96 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-27） | ≈8 秒 |
 | `node scripts/healthcheck.mjs` | **云端巡检**：Supabase 可达、5 张公开表行数、4 条演示足迹齐全、演示照片 HTTP 200、messages/profiles 匿名不可读（RLS 生效）、Confirm email 已关闭（`mailer_autoconfirm=true`）；正常 exit 0 / 异常 exit 1。加 `--quiet` 只输出一行结论 | ≈10 秒 |
 
-> 当前实测（2026-12-26 · v3.8 验收口径）：`verify` 语法 **35/35**（js 31 + data 4）、本地 E2E **254/254**（§12 攻略入口 23 条含 12.15b；§22 单站攻略页 10 条；§16 跨年接力 13 条、§17 印章工坊 12 条、§18 前人便签 13 条、§19 足迹盲盒 11 条、§20 世界邮票 12 条、§21 那年今日 14 条继续通过）、console error 0；截图 `.qa/shots-v38/`（桌面 7 张 + 390 4 张）；打包：zip 8.55 MB / 171 文件（泄漏检查通过），桌面副本 171 文件 / 10.91 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-26）。
+> 当前实测（2026-12-27 · v3.9 验收口径）：`verify` 语法 **36/36**（js 32 + data 4）、本地 E2E **261/261**（§12 攻略入口 23 条含 12.15b；§22 单站攻略页 10 条；§23 攻略海报 7 条；§16 跨年接力 13 条、§17 印章工坊 12 条、§18 前人便签 13 条、§19 足迹盲盒 11 条、§20 世界邮票 12 条、§21 那年今日 14 条继续通过）、console error 0；截图 `.qa/shots-v39/`（海报成图 3 张 + 桌面 / 窄屏截图）；打包：zip 8.57 MB / 173 文件（泄漏检查通过），桌面副本 173 文件 / 10.96 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-27）。
 > 定时巡检：可用豆包「定时任务」每天固定时间跑一条：`cd 项目目录 && node scripts/healthcheck.mjs --quiet`，失败时让它把异常项发出来。
 > 前置：本机有 Node 20+；`.qa/node_modules`（playwright-core）与 Edge 浏览器（仅 E2E 需要）；云端巡检需要能访问 supabase.co。
 > 部署信息（2026-12-26）：GitHub 仓库 <https://github.com/imxia0jia/world-footprints> 已建好，GitHub Pages 已上线 <https://imxia0jia.github.io/world-footprints/>；v2.7（`a5b5bbc`）→ v2.8（`0fc5fd4`）→ v2.9 → v3.0 → v3.1（`05f8bbc`）→ v3.2（`42fc89c`）→ v3.3（`85f821f`）→ v3.4（`ef7e76f`）→ v3.5（`0248668`）→ v3.6（`cd942e3`）→ v3.7 第 1 步（`81ed3ad`）→ v3.8（`dd32a57`）已推送，主分支 push 后由 GitHub Pages 自动发布（Vercel / Netlify 作为可选备用，尚未绑定）。
@@ -347,7 +350,7 @@ world-footprints/
 │   ├── passport.css        # 世界护照专属（含详情弹层新章提示条）
 │   ├── messages.css        # 旅人私信专属
 │   ├── guides.css          # 世界攻略专属（v3.7–v3.8：大洲入口卡、面包屑、国家分组 / 单国橱窗、国家 chips、攻略弹层、速览按钮、行程拼盘）
-│   ├── guide.css           # 单站攻略页专属（v3.8：hero、吸顶 6 章导航、两栏章节卡、sticky 侧栏、pager、相关卡、空态、响应式）
+│   ├── guide.css           # 单站攻略页专属（v3.8–v3.9：hero、吸顶 6 章导航、两栏章节卡、sticky 侧栏、pager、相关卡、空态、海报按钮与海报弹层、响应式）
 │   ├── festival.css        # 世界节日专属（v2.8：三态卡、地区弹层、贺卡弹层与响应式）
 │   ├── report.css          # 2026 旅人年鉴专属（v2.7：七章排版、章节圆点、大洲/月份/关键词、海报样式）
 │   ├── admin.css           # 站长后台专属（v2.9：三态、概览卡、列表行、用户表、确认弹层、to-top 补丁）
@@ -370,7 +373,8 @@ world-footprints/
 │   ├── inbox.js            # 未读红点：轮询 unreadCount、同步所有 [data-unread-badge]
 │   ├── messages.js         # 旅人私信页控制器：列表/气泡/乐观发送/轮询/已读/已读秒回/重试/移动单栏
 │   ├── guides.js           # 世界攻略页控制器（v3.7–v3.8，window.WFGuides）：?c= 大洲路由、6 张入口卡、按国家分组、搜索、速览弹层、按洲行程拼盘、主链到 guide.html
-│   ├── guide.js            # 单站攻略页控制器（v3.8，window.WFGuide）：?lm= 路由与规范化、24 份配对、hero/6 章/侧栏/上下站/相关卡、SEO + JSON-LD、复制链接、scrollspy、空态
+│   ├── guide.js            # 单站攻略页控制器（v3.8–v3.9，window.WFGuide）：?lm= 路由与规范化、24 份配对、hero/6 章/侧栏/上下站/相关卡、SEO + JSON-LD、复制链接、scrollspy、空态；v3.9 加海报入口按钮
+│   ├── guideposter.js      # 单站攻略分享海报（v3.9，window.WFGuidePoster）：1080×1440 纯 Canvas 海报、6 张摘要卡、弹层预览 / 下载 PNG / 系统分享 / 复制链接、封面白名单
 │   ├── festival.js         # 世界节日控制器（v2.8，window.WFFestival）：三态渲染、地区切换、贺卡 Canvas 1080×1440
 │   ├── report.js           # 2026 旅人年鉴控制器（v2.7，window.WFReport）：buildModel / render / openPoster / closePoster
 │   ├── admin.js            # 站长后台控制器（v2.9，window.WFAdmin）：三态、概览、三 tab、删除确认弹层
@@ -391,7 +395,7 @@ world-footprints/
 │   ├── schema-v2.9-admin.sql    # v2.9 增量：admins 表 / is_admin() / 管理员删除 RLS / admin RPC
 │   ├── cleanup-test-data.sql # 测试数据清理脚本（先 SELECT 预览，DELETE 默认注释）
 │   └── 手动执行说明.md      # v2 / v2.1 / v2.3 SQL 手动执行 / 核对 / Dashboard 配置 / 回滚步骤
-├── docs/                   # README 用的预览截图 + PRD / 视觉交付 / 视觉走查 / 文案包 / 回归报告（含 v2.6 / v2.7 / v2.8 / v2.9 找茬）/ 视觉走查-v2.7-青墨 / 视觉走查-v2.8-青墨 / 视觉走查-v2.9-青墨 / 图片来源-v2.6 / 地标扩容文案-v2.6 / 旅人年鉴-v2.7-PRD / 旅人年鉴-v2.7-文案 / 世界节日-v2.8-PRD / 世界节日-v2.8-文案与日期 / 站长后台-v2.9-PRD / 那年今日-v3.6 / 世界攻略-v3.7 / 世界攻略-v3.8
+├── docs/                   # README 用的预览截图 + PRD / 视觉交付 / 视觉走查 / 文案包 / 回归报告（含 v2.6 / v2.7 / v2.8 / v2.9 找茬）/ 视觉走查-v2.7-青墨 / 视觉走查-v2.8-青墨 / 视觉走查-v2.9-青墨 / 图片来源-v2.6 / 地标扩容文案-v2.6 / 旅人年鉴-v2.7-PRD / 旅人年鉴-v2.7-文案 / 世界节日-v2.8-PRD / 世界节日-v2.8-文案与日期 / 站长后台-v2.9-PRD / 那年今日-v3.6 / 世界攻略-v3.7 / 世界攻略-v3.8 / 世界攻略-v3.9
 └── README.md
 ```
 
@@ -452,6 +456,7 @@ world-footprints/
 - **相关攻略**：同国其他地标优先、不足再同洲他国补足，最多 4 张；复用 `.gd-card` 结构，无速览按钮
 - **分享与 SEO**：`#gqShare` 复制规范地址（clipboard → `execCommand` 回退），按钮短暂「已复制 ✓」并播报 `#gqLive`；动态写入 `title`、description、`robots=index,follow`、canonical、og / twitter、JSON-LD（`TouristAttraction` + 3 级 `BreadcrumbList`，`<` 转义 `\u003c`）；无 `?lm=` / 无效 id 显示空态（`noindex,follow`、canonical=`guides.html`、3 个回退入口）；`?lm=Great-Wall` 自动规范为小写 id
 - **站点地图**：`sitemap.xml` 27 个地址（首页 / 攻略入口 / 图鉴 + 24 个 `guide.html?lm=<id>`），`robots.txt` 指向 sitemap
+- **攻略分享海报（v3.9）**：hero「去这里打卡」后与文末各有一枚「生成攻略海报」按钮（`#gqPoster` / `#gqPosterEnd`，`data-gq-poster="<id>"`）；点击后异步加载封面并绘制 1080×1440 Canvas 海报 → 弹层 `#gqPosterModal` 预览；右侧 3 行事实（图鉴编号 / 国家·大洲 / 最佳季节）+ 4 个动作：`下载海报 PNG`（`世界攻略-<地名>.png`）、`分享海报`（`navigator.canShare({files})` 支持时显示）、`复制本页链接`（clipboard → `execCommand` 回退，按钮 2.2 秒「已复制 ✓」）、`先不发了`；海报含封面（无图或加载失败回退主题渐变 + 大印章）、品牌胶囊、地标印章、标题 / 英文斜体 / hook、建议天数 / 最佳季节 / 图鉴机位 3 项速览、6 张摘要卡（01 怎么去 / 02 亮点玩法①② / 03 实用贴士①② / 04 怎么拍 + 机位 / 05 推荐路线 / 06 顺路去）与公开网址页脚；Esc / 遮罩 / 关闭按钮关闭、焦点回到触发按钮、`body.is-locked` 解除、blob URL 回收；390×844 下 hero 主按钮与海报按钮各占整行、复制与图鉴并排，弹层单栏可滚动
 
 **我的足迹（me.html）**
 
@@ -722,7 +727,7 @@ world-footprints/
 16. **上传前校验**：读文件前 12 字节做魔数嗅探（JPG `FFD8FF` / PNG `89504E47` / GIF `GIF8` / WebP `RIFF..WEBP` / MP4 `....ftyp` / WebM `1A45DFA3`），与 `file.type` 不符直接中文拒绝；视频再读 `<video>` 元数据校验时长 ≤ 60 秒（上限 60s 容差 0.5s）；提交中用 `state.submitting` 锁住 Esc / 遮罩 / 关闭键。
 
 17. **实时只做加速层**：`net.js` / `store.js` 的 Realtime 订阅都支持断线静默降级——此刻世界回到 30s 轮询、私信回到 3s 轮询；v2.5 给 `subscribeTable` / `subscribeMessages` 增 `onUpdate`（私信 `read_at` 变更只改那条气泡「送达」→「已读」），新增 `subscribePresence`（`wf:online`）统计首页在线人数，本地/断线自动隐藏，不伪造在线。
-18. **攻略与行程拼盘是纯数据驱动**：`data/guides.js` 只存稳定事实与体验建议（季节、交通方式、路线、拍照时段），不写易变的票价/精确开放时间；`js/guides.js` 用同一个 `days` 字段做确定性装箱（同大洲优先连排、不重复、尽量用满），所以「换一组」可复现，导出的详情字段统一 `esc()`、封面走 `WFNet.safeMediaUrl`。**v3.7** 起 `guides.html` 只用 `?c=` 一个 query 参数切换入口 / 大洲 / 全部三种视图，`planTrip(days, round, continent?)` 在保持旧调用全站池不变的前提下支持按洲收窄；**v3.8** 新增 `guide.html?lm=<id>`（`js/guide.js` / `css/guide.css`）：同样复用 `LANDMARKS × GUIDES` 配对，`?lm=` 路由支持大小写规范化与 `replaceState`，SEO / OG / canonical / JSON-LD 全部由 `applySeo()` 动态写入（JSON-LD `<` 转义），封面与所有链接走白名单与 `encodeURIComponent`；`guides.html` 的卡片 / 目录 / 拼盘 / 弹层主按钮改为真链到单站页，卡片速览按钮与旧 `#<id>` 深链继续保留弹层，大洲页 / 总目录 / 弹层 / 焦点归还都复用同一份数据，没有新增接口或表。
+18. **攻略与行程拼盘是纯数据驱动**：`data/guides.js` 只存稳定事实与体验建议（季节、交通方式、路线、拍照时段），不写易变的票价/精确开放时间；`js/guides.js` 用同一个 `days` 字段做确定性装箱（同大洲优先连排、不重复、尽量用满），所以「换一组」可复现，导出的详情字段统一 `esc()`、封面走 `WFNet.safeMediaUrl`。**v3.7** 起 `guides.html` 只用 `?c=` 一个 query 参数切换入口 / 大洲 / 全部三种视图，`planTrip(days, round, continent?)` 在保持旧调用全站池不变的前提下支持按洲收窄；**v3.8** 新增 `guide.html?lm=<id>`（`js/guide.js` / `css/guide.css`）：同样复用 `LANDMARKS × GUIDES` 配对，`?lm=` 路由支持大小写规范化与 `replaceState`，SEO / OG / canonical / JSON-LD 全部由 `applySeo()` 动态写入（JSON-LD `<` 转义），封面与所有链接走白名单与 `encodeURIComponent`；`guides.html` 的卡片 / 目录 / 拼盘 / 弹层主按钮改为真链到单站页，卡片速览按钮与旧 `#<id>` 深链继续保留弹层，大洲页 / 总目录 / 弹层 / 焦点归还都复用同一份数据，没有新增接口或表。**v3.9** 新增 `js/guideposter.js`（1080×1440 纯 Canvas）：`posterSections(it)` 从当前攻略派生 6 段摘要（亮点 / 贴士各取前 2 条），封面走 `WFNet.safeMediaUrl` 白名单并带 4.5s 超时，canvas 污染 / `toBlob` 失败自动无封面重绘；弹层动态创建 `#gqPosterModal`，文本全 `esc()`、`openFor(id, opener)` 记住触发按钮并在关闭时归还焦点，`navigator.canShare({files})` 不支持时隐藏系统分享，不新增数据、接口或表。
 ---
 
 ## 七、可以继续扩展的方向

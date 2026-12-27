@@ -93,6 +93,7 @@ window.WFMap = (function () {
   function on3DFail() {
     supported3D = false;
     engineReady["3d"] = false;
+    if (window.WFMap3D && window.WFMap3D.stopTour) window.WFMap3D.stopTour();
     if (mode === "3d") {
       const ok = activate2D();
       updateUI();
@@ -143,8 +144,9 @@ window.WFMap = (function () {
         toast("3D 地球加载失败，已保留平面地图");
         return;
       }
-    } else if (!activate2D()) {
-      return;
+    } else {
+      if (window.WFMap3D && window.WFMap3D.stopTour) window.WFMap3D.stopTour();
+      if (!activate2D()) return;
     }
     storeMode(mode);
     updateUI();
@@ -165,6 +167,9 @@ window.WFMap = (function () {
     const wrap = document.querySelector(".map-wrap");
     const box2 = document.getElementById("map");
     const box3 = document.getElementById("map3d");
+    const tourBtn = document.getElementById("mapTourBtn");
+    const tourCard = document.getElementById("map3dTour");
+    const showTour = supported3D && mode === "3d";
 
     if (box2 && box3) {
       box2.hidden = mode === "3d";
@@ -172,6 +177,11 @@ window.WFMap = (function () {
     }
     if (wrap) wrap.classList.toggle("is-3d", mode === "3d");
     if (hint) hint.hidden = mode !== "3d";
+    if (tourBtn) tourBtn.hidden = !showTour;
+    if (!showTour) {
+      if (window.WFMap3D && window.WFMap3D.isTouring && window.WFMap3D.isTouring()) window.WFMap3D.stopTour();
+      if (tourCard) tourCard.hidden = true;
+    }
     if (btn) {
       btn.hidden = !supported3D;
       if (supported3D) {
@@ -267,6 +277,36 @@ window.WFMap = (function () {
     return supported3D;
   }
 
+  function startTour() {
+    if (!inited || mode !== "3d" || !supported3D || !window.WFMap3D) return false;
+    return window.WFMap3D.startTour();
+  }
+
+  function stopTour() {
+    if (window.WFMap3D && window.WFMap3D.stopTour) window.WFMap3D.stopTour();
+  }
+
+  function nextTour() {
+    if (mode !== "3d" || !window.WFMap3D || !window.WFMap3D.nextTour) return false;
+    return window.WFMap3D.nextTour();
+  }
+
+  function isTouring() {
+    return !!(mode === "3d" && window.WFMap3D && window.WFMap3D.isTouring && window.WFMap3D.isTouring());
+  }
+
+  function isOrbiting() {
+    return !!(mode === "3d" && window.WFMap3D && window.WFMap3D.isOrbiting && window.WFMap3D.isOrbiting());
+  }
+
+  function getTour() {
+    return window.WFMap3D && window.WFMap3D.getTour ? window.WFMap3D.getTour() : { active: false, index: 0, total: 0, id: null, name: "", km: 0, totalKm: 0, trailLegs: 0 };
+  }
+
+  function getTourRoute() {
+    return window.WFMap3D && window.WFMap3D.getTourRoute ? window.WFMap3D.getTourRoute() : { planLegs: 0, trailLegs: 0, km: 0, totalKm: 0 };
+  }
+
   function initPicker(onPick) {
     if (window.WFMap2D) return window.WFMap2D.initPicker(onPick);
   }
@@ -295,6 +335,13 @@ window.WFMap = (function () {
     getMode: getMode,
     is3DSupported: is3DSupported,
     setMode: setMode,
+    startTour: startTour,
+    stopTour: stopTour,
+    nextTour: nextTour,
+    isTouring: isTouring,
+    isOrbiting: isOrbiting,
+    getTour: getTour,
+    getTourRoute: getTourRoute,
     initPicker: initPicker,
     refreshPicker: refreshPicker,
     clearPick: clearPick,

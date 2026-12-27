@@ -755,8 +755,10 @@
     if (!modal) return;
     var target = (selector && modal.querySelector(selector)) || modal.querySelector(".modal-close") || modal.querySelector(".tml-card");
     if (!target) return;
-    var run = function () {
+    var run = function (force) {
       if (!modal.classList.contains("is-open")) return;
+      var active = document.activeElement;
+      if (!force && active && modal.contains(active)) return;
       try {
         target.focus({ preventScroll: true });
       } catch (e) {
@@ -765,8 +767,9 @@
         } catch (e2) {}
       }
     };
-    run();
-    setTimeout(run, 80);
+    run(true);
+    setTimeout(function () { run(true); }, 80);
+    setTimeout(function () { run(false); }, 360);
   }
 
   function openModal(id, opener, focusSelector) {

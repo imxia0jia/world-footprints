@@ -15,6 +15,13 @@ window.WFMap3D = (function () {
   let orbitLastTs = 0;
   let orbitLastStep = 0;
   let lastInteract = 0;
+  let touring = false;
+  let tourList = [];
+  let tourIdx = 0;
+  let tourTimer = 0;
+  let tourCumKm = [];
+  let tourTotalKm = 0;
+  let tourCompleted = false;
 
   const entries = [];
   const markers = {};
@@ -22,6 +29,10 @@ window.WFMap3D = (function () {
   const ORBIT_SPEED = 2.2;
   const ORBIT_MAX_ZOOM = 2.35;
   const ORBIT_RESUME_MS = 5000;
+  const TOUR_FLY_MS = 1500;
+  const TOUR_DWELL_MS = 2300;
+  const TOUR_R_KM = 6371;
+  const CONTINENT_ORDER = ["亚洲", "欧洲", "非洲", "北美洲", "南美洲", "大洋洲"];
 
   const SAT_TILES =
     "https://wprd01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}";
@@ -154,6 +165,87 @@ window.WFMap3D = (function () {
     return { type: "FeatureCollection", features: features };
   }
 
+  function tourRouteEmpty() {
+    return { type: "FeatureCollection", features: [] };
+  }
+
+  function haversineKm(a, b) {
+    const rad = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * rad;
+    const dLng = (b.lng - a.lng) * rad;
+    const s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return TOUR_R_KM * 2 * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+
+  function tourLegCoords(a, b) {
+    const rad = Math.PI / 180;
+    const p1 = a.lat * rad;
+    const l1 = a.lng * rad;
+    const p2 = b.lat * rad;
+    const l2 = b.lng * rad;
+    const cosD = Math.sin(p1) * Math.sin(p2) + Math.cos(p1) * Math.cos(p2) * Math.cos(l2 - l1);
+    const d = Math.acos(Math.max(-1, Math.min(1, cosD)));
+    if (d < 1e-7) return [[a.lng, a.lat], [b.lng, b.lat]];
+    const n = Math.max(10, Math.min(40, Math.round(haversineKm(a, b) / 500)));
+    const sinD = Math.sin(d);
+    const out = [[a.lng, a.lat]];
+    let prevLng = a.lng;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      const A = Math.sin((1 - t) * d) / sinD;
+      const B = Math.sin(t * d) / sinD;
+      const x = A * Math.cos(p1) * Math.cos(l1) + B * Math.cos(p2) * Math.cos(l2);
+      const y = A * Math.cos(p1) * Math.sin(l1) + B * Math.cos(p2) * Math.sin(l2);
+      const z = A * Math.sin(p1) + B * Math.sin(p2);
+      let lng = Math.atan2(y, x) / rad;
+      const lat = Math.atan2(z, Math.sqrt(x * x + y * y)) / rad;
+      while (lng - prevLng > 180) lng -= 360;
+      while (lng - prevLng < -180) lng += 360;
+      out.push([lng, lat]);
+      prevLng = lng;
+    }
+    return out;
+  }
+
+  function tourRouteFeatures(list, legs) {
+    const features = [];
+    const count = Math.max(0, Math.min(list.length - 1, legs || 0));
+    for (let i = 0; i < count; i++) {
+      features.push({
+        type: "Feature",
+        properties: { leg: i },
+        geometry: { type: "LineString", coordinates: tourLegCoords(list[i], list[i + 1]) }
+      });
+    }
+    return { type: "FeatureCollection", features: features };
+  }
+
+  function tourCumulative(list) {
+    const cum = [0];
+    for (let i = 1; i < list.length; i++) {
+      cum.push(cum[i - 1] + haversineKm(list[i - 1], list[i]));
+    }
+    return cum;
+  }
+
+  function formatKm(n) {
+    return Math.round(Number(n) || 0).toLocaleString("en-US");
+  }
+
+  function setTourRouteData(id, data) {
+    if (!map) return;
+    try {
+      const src = map.getSource(id);
+      if (src && src.setData) src.setData(data);
+    } catch (e) {}
+  }
+
+  function clearTourRoute() {
+    setTourRouteData("tourPlan", tourRouteEmpty());
+    setTourRouteData("tourTrail", tourRouteEmpty());
+  }
+
   function buildStyle() {
     const sun = solar();
     sunState = sun;
@@ -204,6 +296,14 @@ window.WFMap3D = (function () {
         lights: {
           type: "geojson",
           data: cityLights(sun)
+        },
+        tourPlan: {
+          type: "geojson",
+          data: tourRouteEmpty()
+        },
+        tourTrail: {
+          type: "geojson",
+          data: tourRouteEmpty()
         }
       },
       layers: [
@@ -304,6 +404,50 @@ window.WFMap3D = (function () {
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 2.2, 3, 3.6],
             "circle-color": "#ffe2ac",
             "circle-opacity": 0.95
+          }
+        },
+        {
+          id: "tour-plan-line",
+          type: "line",
+          source: "tourPlan",
+          layout: {
+            "line-cap": "round",
+            "line-join": "round"
+          },
+          paint: {
+            "line-color": "#e3b56a",
+            "line-width": 1.1,
+            "line-opacity": 0.3,
+            "line-dasharray": [1.2, 2.2]
+          }
+        },
+        {
+          id: "tour-trail-glow",
+          type: "line",
+          source: "tourTrail",
+          layout: {
+            "line-cap": "round",
+            "line-join": "round"
+          },
+          paint: {
+            "line-color": "#f0a94f",
+            "line-width": 10,
+            "line-blur": 8,
+            "line-opacity": 0.45
+          }
+        },
+        {
+          id: "tour-trail-core",
+          type: "line",
+          source: "tourTrail",
+          layout: {
+            "line-cap": "round",
+            "line-join": "round"
+          },
+          paint: {
+            "line-color": "#ffe1a6",
+            "line-width": 2.2,
+            "line-opacity": 0.95
           }
         }
       ],
@@ -452,7 +596,7 @@ window.WFMap3D = (function () {
   }
 
   function orbitAllowed() {
-    if (!map || reduceMotion() || !mapVisible()) return false;
+    if (!map || reduceMotion() || !mapVisible() || touring) return false;
     if (activeId || currentContinent !== "全部") return false;
     if (map.getZoom() > ORBIT_MAX_ZOOM) return false;
     if (map.isMoving() || map.isZooming() || map.isRotating()) return false;
@@ -485,6 +629,197 @@ window.WFMap3D = (function () {
     lastInteract = Date.now();
   }
 
+  function tourCandidates() {
+    const all = window.LANDMARKS || [];
+    if (currentContinent !== "全部") {
+      return all.filter(function (lm) {
+        return lm.continent === currentContinent;
+      });
+    }
+    const sorted = [];
+    CONTINENT_ORDER.forEach(function (continent) {
+      all.forEach(function (lm) {
+        if (lm.continent === continent) sorted.push(lm);
+      });
+    });
+    all.forEach(function (lm) {
+      if (CONTINENT_ORDER.indexOf(lm.continent) < 0) sorted.push(lm);
+    });
+    return sorted;
+  }
+
+  function localTourMeta(lm) {
+    const sun = sunState || solar();
+    const offset = Math.round(lm.lng / 15);
+    const local = new Date(Date.now() + offset * 3600000);
+    const hh = String(local.getUTCHours()).padStart(2, "0");
+    const mm = String(local.getUTCMinutes()).padStart(2, "0");
+    const alt = sunAltitude(lm.lng, lm.lat, sun);
+    const phase = alt > 0 ? "白昼" : alt > -6 ? "暮色" : "夜幕";
+    return lm.country + " · " + lm.continent + " · 当地约 " + hh + ":" + mm + " · " + phase;
+  }
+
+  function renderTourButton() {
+    const btn = document.getElementById("mapTourBtn");
+    if (!btn) return;
+    btn.textContent = touring ? "停止巡游" : "开始巡游";
+    btn.setAttribute("aria-pressed", touring ? "true" : "false");
+    btn.classList.toggle("is-on", touring);
+  }
+
+  function updateTourCard(lm) {
+    const card = document.getElementById("map3dTour");
+    if (!card) return;
+    const idx = document.getElementById("map3dTourIdx");
+    const place = document.getElementById("map3dTourPlace");
+    const meta = document.getElementById("map3dTourMeta");
+    const dist = document.getElementById("map3dTourDist");
+    const bar = document.getElementById("map3dTourBar");
+    const n = String(tourIdx + 1).padStart(2, "0");
+    const total = String(tourList.length).padStart(2, "0");
+    if (idx) idx.textContent = n + " / " + total;
+    if (place) place.textContent = lm.name;
+    if (meta) meta.textContent = localTourMeta(lm);
+    if (dist) dist.textContent = "已飞约 " + formatKm(tourCumKm[tourIdx] || 0) + " km · 全程约 " + formatKm(tourTotalKm) + " km";
+    if (bar) bar.style.width = Math.round(((tourIdx + 1) / tourList.length) * 100) + "%";
+    card.hidden = false;
+  }
+
+  function tourGo(i) {
+    if (!touring || !map || !tourList.length) return;
+    if (tourTimer) {
+      window.clearTimeout(tourTimer);
+      tourTimer = 0;
+    }
+    const prevIdx = tourIdx;
+    tourIdx = ((i % tourList.length) + tourList.length) % tourList.length;
+    if (tourList.length > 1 && prevIdx === tourList.length - 1 && tourIdx === 0 && !tourCompleted) {
+      tourCompleted = true;
+      if (window.WFUI && window.WFUI.toast) {
+        const title = currentContinent === "全部" ? "环球巡游完成" : currentContinent + "巡游完成";
+        window.WFUI.toast(title + " · 全程约 " + formatKm(tourTotalKm) + " km");
+      }
+    }
+    const lm = tourList[tourIdx];
+    clearActive();
+    activeId = lm.id;
+    const item = markers[lm.id];
+    if (item && item.el) item.el.classList.add("is-active");
+
+    setTourRouteData("tourTrail", tourRouteFeatures(tourList, tourIdx));
+
+    const narrow = narrowView();
+    map.flyTo({
+      center: [lm.lng, lm.lat],
+      zoom: narrow ? 2.45 : 3.25,
+      pitch: narrow ? 6 : 24,
+      bearing: 0,
+      duration: reduceMotion() ? 0 : TOUR_FLY_MS,
+      essential: true
+    });
+
+    updateTourCard(lm);
+    if (typeof onSelectCb === "function") onSelectCb(lm);
+    tourTimer = window.setTimeout(function () {
+      if (touring) tourGo(tourIdx + 1);
+    }, TOUR_FLY_MS + TOUR_DWELL_MS);
+  }
+
+  function startTour() {
+    if (!map || !inited || reduceMotion()) return false;
+    if (touring) return true;
+    tourList = tourCandidates();
+    if (!tourList.length) return false;
+    touring = true;
+    tourCompleted = false;
+    tourCumKm = tourCumulative(tourList);
+    tourTotalKm = tourCumKm[tourCumKm.length - 1] || 0;
+    setTourRouteData("tourPlan", tourRouteFeatures(tourList, tourList.length - 1));
+    setTourRouteData("tourTrail", tourRouteEmpty());
+    renderTourButton();
+    tourGo(0);
+    return true;
+  }
+
+  function stopTour() {
+    if (!touring) return;
+    touring = false;
+    if (tourTimer) {
+      window.clearTimeout(tourTimer);
+      tourTimer = 0;
+    }
+    clearTourRoute();
+    const card = document.getElementById("map3dTour");
+    if (card) card.hidden = true;
+    renderTourButton();
+  }
+
+  function nextTour() {
+    if (!touring) return false;
+    tourGo(tourIdx + 1);
+    return true;
+  }
+
+  function isTouring() {
+    return touring;
+  }
+
+  function getTour() {
+    const lm = tourList[tourIdx] || null;
+    return {
+      active: touring,
+      index: tourIdx,
+      total: tourList.length,
+      id: lm ? lm.id : null,
+      name: lm ? lm.name : "",
+      km: Math.round(tourCumKm[tourIdx] || 0),
+      totalKm: Math.round(tourTotalKm || 0),
+      trailLegs: touring && tourList.length > 1 ? Math.min(tourIdx, tourList.length - 1) : 0
+    };
+  }
+
+  function getTourRoute() {
+    const total = tourList.length;
+    return {
+      planLegs: touring && total > 1 ? total - 1 : 0,
+      trailLegs: touring && total > 1 ? Math.min(tourIdx, total - 1) : 0,
+      km: Math.round(tourCumKm[tourIdx] || 0),
+      totalKm: Math.round(tourTotalKm || 0)
+    };
+  }
+
+  function bindTourUi() {
+    const btn = document.getElementById("mapTourBtn");
+    if (btn && btn.getAttribute("data-wf-tour-bound") !== "1") {
+      btn.setAttribute("data-wf-tour-bound", "1");
+      btn.addEventListener("click", function () {
+        if (touring) {
+          stopTour();
+          return;
+        }
+        if (!startTour()) {
+          if (reduceMotion() && window.WFUI && window.WFUI.toast) {
+            window.WFUI.toast("已开启减少动态效果，可继续自由探索地球");
+          }
+        }
+      });
+    }
+    const next = document.getElementById("map3dTourNext");
+    if (next && next.getAttribute("data-wf-tour-bound") !== "1") {
+      next.setAttribute("data-wf-tour-bound", "1");
+      next.addEventListener("click", function () {
+        nextTour();
+      });
+    }
+    const close = document.getElementById("map3dTourClose");
+    if (close && close.getAttribute("data-wf-tour-bound") !== "1") {
+      close.setAttribute("data-wf-tour-bound", "1");
+      close.addEventListener("click", function () {
+        stopTour();
+      });
+    }
+  }
+
   function init(onSelect, onCustom, onFail) {
     const box = document.getElementById("map3d");
     if (inited) return true;
@@ -492,6 +827,8 @@ window.WFMap3D = (function () {
 
     onSelectCb = onSelect;
     onFailCb = onFail;
+    bindTourUi();
+    renderTourButton();
 
     const view = homeView();
     try {
@@ -556,9 +893,18 @@ window.WFMap3D = (function () {
     box.addEventListener("mouseleave", function () {
       if (map && map.scrollZoom && map.scrollZoom.isEnabled()) map.scrollZoom.disable();
     });
-    box.addEventListener("pointerdown", markInteract, { passive: true });
-    box.addEventListener("wheel", markInteract, { passive: true });
-    box.addEventListener("touchstart", markInteract, { passive: true });
+    box.addEventListener("pointerdown", function () {
+      markInteract();
+      if (touring) stopTour();
+    }, { passive: true });
+    box.addEventListener("wheel", function () {
+      markInteract();
+      if (touring) stopTour();
+    }, { passive: true });
+    box.addEventListener("touchstart", function () {
+      markInteract();
+      if (touring) stopTour();
+    }, { passive: true });
     box.addEventListener("webglcontextlost", function (e) {
       e.preventDefault();
       if (typeof onFailCb === "function") onFailCb(new Error("webglcontextlost"));
@@ -607,6 +953,7 @@ window.WFMap3D = (function () {
       return x.id === id;
     });
     if (!lm || !map) return;
+    if (touring) stopTour();
 
     clearActive();
     activeId = id;
@@ -646,6 +993,7 @@ window.WFMap3D = (function () {
 
   function filterContinent(continent, opts) {
     if (!map) return;
+    if (touring) stopTour();
     opts = opts || {};
     currentContinent = continent;
 
@@ -747,6 +1095,7 @@ window.WFMap3D = (function () {
 
   function reset() {
     if (!map) return;
+    if (touring) stopTour();
     clearActive();
     activeId = null;
     currentContinent = "全部";
@@ -800,6 +1149,12 @@ window.WFMap3D = (function () {
     getMap: getMap,
     getSun: getSun,
     isOrbiting: isOrbiting,
+    startTour: startTour,
+    stopTour: stopTour,
+    nextTour: nextTour,
+    isTouring: isTouring,
+    getTour: getTour,
+    getTourRoute: getTourRoute,
     isSupported: isSupported
   };
 })();

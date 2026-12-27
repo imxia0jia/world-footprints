@@ -422,12 +422,13 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.03);
-  transition: border-color 0.25s, background 0.25s;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
 }
 
 .gd-search:focus-within {
   border-color: var(--gold);
   background: rgba(227, 181, 106, 0.06);
+  box-shadow: 0 0 0 3px rgba(227, 181, 106, 0.16);
 }
 
 .gd-search svg {
@@ -452,10 +453,9 @@
   color: var(--muted);
 }
 
-/* v2.6 视觉走查：去掉裸 outline:none，键盘聚焦时沿用全站金色描边，贴着胶囊内侧走（同 .top-search input） */
+/* 焦点只画在胶囊外圈一层，输入框内部不再叠第二道金色描边 */
 .gd-search input:focus-visible {
-  outline-offset: -4px;
-  border-radius: 999px;
+  outline: none;
 }
 
 .gd-search-clear {

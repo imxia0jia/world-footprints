@@ -263,12 +263,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.035);
   color: var(--muted);
-  transition: border-color 0.35s, background 0.35s;
+  transition: border-color 0.35s, background 0.35s, box-shadow 0.35s;
 }
 
 .top-search:focus-within {
-  border-color: var(--line-strong);
+  border-color: var(--gold);
   background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 3px rgba(227, 181, 106, 0.16);
 }
 
 .top-search svg {
@@ -291,10 +292,9 @@
   color: var(--muted);
 }
 
-/* 圆角搜索框里，焦点描边贴着胶囊内侧走，不截断在输入框外形之外 */
+/* 焦点只画在胶囊外圈一层，输入框内部不再叠第二道金色描边 */
 .top-search input:focus-visible {
-  outline-offset: -4px;
-  border-radius: 999px;
+  outline: none;
 }
 
 .top-search kbd {

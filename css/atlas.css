@@ -129,11 +129,12 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.03);
   color: var(--muted);
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, box-shadow 0.3s;
 }
 
 .atlas-search:focus-within {
-  border-color: var(--line-strong);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(227, 181, 106, 0.16);
 }
 
 .atlas-search svg {
@@ -154,6 +155,10 @@
 
 .atlas-search input::placeholder {
   color: var(--muted);
+}
+
+.atlas-search input:focus-visible {
+  outline: none;
 }
 
 /* ---------- 卡片 ---------- */

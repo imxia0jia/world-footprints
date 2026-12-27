@@ -214,12 +214,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.035);
   color: var(--muted);
-  transition: border-color 0.3s, background 0.3s;
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
 }
 
 .msg-search:focus-within {
-  border-color: var(--line-strong);
+  border-color: var(--gold);
   background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 3px rgba(227, 181, 106, 0.16);
 }
 
 .msg-search svg {
@@ -243,8 +244,7 @@
 }
 
 .msg-search input:focus-visible {
-  outline-offset: -4px;
-  border-radius: 999px;
+  outline: none;
 }
 
 .msg-search-clear {

@@ -109,6 +109,7 @@
       });
     }
 
+    if (window.WFMap) initMap();
     refresh({ initial: true });
 
     /* 支持从其它页面用 index.html#checkin 直接唤起打卡弹窗，可带 ?lm=地标id 预选 */
@@ -127,6 +128,23 @@
   });
 
   /* ================= 数据刷新 ================= */
+  function initMap() {
+    const ok = window.WFMap.init(
+      function (lm) {
+        state.activeLandmark = lm;
+        renderSpotPanel(lm);
+      },
+      function (group) {
+        if (group.items && group.items.length) openDetail(group.items[0].id);
+      }
+    );
+    state.mapReady = ok;
+    if (ok) {
+      window.WFMap.setCounts(state.stats.byLandmark, customGroups());
+      window.WFMap.refreshSize();
+    }
+  }
+
   async function refresh(opts) {
     opts = opts || {};
     state.staleTimer = null;
@@ -171,20 +189,7 @@
     } catch (e) {}
 
     if (opts.initial && !state.mapReady) {
-      const ok = window.WFMap.init(
-        function (lm) {
-          state.activeLandmark = lm;
-          renderSpotPanel(lm);
-        },
-        function (group) {
-          if (group.items && group.items.length) openDetail(group.items[0].id);
-        }
-      );
-      state.mapReady = ok;
-      if (ok) {
-        window.WFMap.setCounts(state.stats.byLandmark, customGroups());
-        window.WFMap.refreshSize();
-      }
+      initMap();
     } else if (state.mapReady) {
       window.WFMap.setCounts(state.stats.byLandmark, customGroups());
     }

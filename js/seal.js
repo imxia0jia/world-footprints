@@ -4,7 +4,7 @@
                      toQuery, info, pick, undo, clear, removeAt, copyLink,
                      drawPoster, generate, openPoster, render, init }
    ------------------------------------------------------------
-   · 24 枚汉字印章来自 window.LANDMARKS（「塔」同时属于吉萨金字塔与埃菲尔铁塔）
+   · 36 枚汉字印章来自 window.LANDMARKS（「塔」同时属于吉萨金字塔与埃菲尔铁塔）
    · 挑 2–7 枚章拼句：可重复选、点印面上的章取下、实时同步 ?seal=
    · 海报纯 Canvas 绘制：方形 1080×1080 / 竖版 750×1334，离线可生成
    · 不读不写任何数据表，不污染护照集章进度；数据缺失时降级为空态
@@ -64,7 +64,7 @@ window.WFSeal = (function () {
   }
 
   /* ============================================================
-     一、数据：24 枚印章 / 字 → 地标索引 / 深链解析
+     一、数据：36 枚印章 / 字 → 地标索引 / 深链解析
      ============================================================ */
   function sealsData() {
     var lms = Array.isArray(window.LANDMARKS) ? window.LANDMARKS : [];
@@ -335,13 +335,14 @@ window.WFSeal = (function () {
     if (!note) return;
     if (!state.fromShare) { note.hidden = true; note.textContent = ""; return; }
     var msg = "";
+    var total = state.seals.length || (window.LANDMARKS && LANDMARKS.length) || 36;
     if (inf.count >= MIN) {
-      msg = "有人用 24 枚印章拼了一句送给你：「" + inf.text + "」。" +
-        (state.dropped > 0 ? "链接里另有 " + state.dropped + " 个字没装下（不在这 24 枚章里，或超过 7 枚），已略过。" : "你也可以取下一两枚，拼自己的。");
+      msg = "有人用 " + total + " 枚印章拼了一句送给你：「" + inf.text + "」。" +
+        (state.dropped > 0 ? "链接里另有 " + state.dropped + " 个字没装下（不在这 " + total + " 枚章里，或超过 7 枚），已略过。" : "你也可以取下一两枚，拼自己的。");
     } else if (inf.count === 1) {
       msg = "分享链接里只认出了 1 枚印章「" + inf.text + "」，再补一枚就能成句。" + (state.dropped > 0 ? "另有 " + state.dropped + " 个字已略过。" : "");
     } else {
-      msg = "分享链接里的字不在这 24 枚印章里" + (state.dropped > 0 ? "（已略过 " + state.dropped + " 个）" : "") + "。从下面挑两枚，拼一句自己的吧。";
+      msg = "分享链接里的字不在这 " + total + " 枚印章里" + (state.dropped > 0 ? "（已略过 " + state.dropped + " 个）" : "") + "。从下面挑两枚，拼一句自己的吧。";
     }
     note.textContent = msg;
     note.hidden = false;
@@ -496,7 +497,7 @@ window.WFSeal = (function () {
       ctx.fillText("世 界 足 迹  ·  印 章 工 坊", W / 2, 104);
       ctx.fillStyle = "#a08454";
       ctx.font = "500 19px " + SANS;
-      ctx.fillText("用 24 枚汉字印章，拼一句只有你懂的话", W / 2, 152);
+      ctx.fillText("用 " + seals.length + " 枚汉字印章，拼一句只有你懂的话", W / 2, 152);
       ctx.strokeStyle = "rgba(160,132,84,0.45)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -620,7 +621,7 @@ window.WFSeal = (function () {
         try { can = navigator.canShare({ files: [state.lastFile] }); } catch (e) { can = false; }
         shareBtn.hidden = !can;
         shareBtn.onclick = function () {
-          navigator.share({ files: [state.lastFile], title: "印章拼句 · " + txt, text: "用世界足迹的 24 枚印章拼的一句：" + txt }).catch(function () {});
+          navigator.share({ files: [state.lastFile], title: "印章拼句 · " + txt, text: "用世界足迹的 " + (state.seals.length || 36) + " 枚印章拼的一句：" + txt }).catch(function () {});
         };
       } else {
         shareBtn.hidden = true;
@@ -782,8 +783,8 @@ window.WFSeal = (function () {
     main.setAttribute("data-phase", "empty");
     main.innerHTML = '<section class="sw-hero"><div class="sw-hero-glow" aria-hidden="true"></div><div class="container">' +
       '<p class="eyebrow"><span class="eyebrow-dot"></span>SEAL WORKSHOP · 印章工坊</p>' +
-      '<h1 class="sw-h1">24 枚印章<span class="gold">走丢了</span></h1>' +
-      '<p class="sw-desc">章盘上的 24 个字暂时没有加载出来。刷新页面再试一次，或者先去世界护照看看你的印章。</p>' +
+      '<h1 class="sw-h1">36 枚印章<span class="gold">走丢了</span></h1>' +
+      '<p class="sw-desc">章盘上的 36 个字暂时没有加载出来。刷新页面再试一次，或者先去世界护照看看你的印章。</p>' +
       '<p class="sw-empty-actions"><a class="btn btn-primary" href="passport.html">去世界护照</a> <a class="btn btn-ghost" href="index.html">回首页</a></p>' +
       "</div></section>";
   }

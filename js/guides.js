@@ -3,14 +3,14 @@
    ------------------------------------------------------------
    导航：大洲入口（guides.html）→ 大洲页（guides.html?c=asia，按国家分组）→ 卡片 / 总目录 / 拼盘步骤真链到
          单站攻略页（guide.html?lm=<id>）；「速览」按钮与旧 guides.html#<id> 深链仍打开快捷预览弹层
-         guides.html?c=all 保留 24 份攻略卡片的全部索引视图
+         guides.html?c=all 保留 36 份攻略卡片的全部索引视图
    数据：data/landmarks.js（LANDMARKS：id / name / en / country / continent / cover / stamp …）
          data/guides.js（GUIDES[<id>]：hook / days / season / transport / highlights[3] / tips[3] / photo / route / nearby）
    功能：6 张大洲入口卡 + 各大洲按国家分组卡片（国家 chip 可跳转）
          关键词搜索（名称 / 英文名 / 国家，在大洲页自动收窄到本洲）
          攻略详情弹层（Esc 关、焦点圈定 / 归还、aria-modal、可分享的 #<id> 深链）
          「行程拼盘」：按 GUIDES[id].days 做确定性装箱（同一大洲优先连排、不重复、尽量刚好用满天数）
-         大洲页里拼盘只从本洲攻略里挑；大洲入口 / 全部索引页仍是全站 24 份
+         大洲页里拼盘只从本洲攻略里挑；大洲入口 / 全部索引页仍是全站 36 份
    安全：注入的每个字段一律 esc() 后才拼进 HTML；封面走 WFNet.safeMediaUrl 协议白名单；不信任任何数据里的 HTML
    降级：纯前端，本地演示 / 云端模式都能完整使用；不依赖登录态
    测试钩子：window.WFGuides = { state, items, filtered, planTrip, openGuide, closeGuide, setView, render, refresh, … }
@@ -22,38 +22,38 @@ window.WFGuides = (function () {
   var CONTINENT_META = [
     {
       zh: "亚洲", slug: "asia", en: "Asia",
-      slogan: "九处目的地，按国家慢慢读",
-      desc: "从中国的四座古建，到日本的雪顶与清水舞台，再到印度、柬埔寨与阿联酋——九份攻略按五个国家收好，先挑一个国家，再翻开具体那一站。",
+      slogan: "十处目的地，按国家慢慢读",
+      desc: "从中国的四座古建，到日本的雪顶与清水舞台，再到印度、柬埔寨、阿联酋与约旦——十份攻略按六个国家收好，先挑一个国家，再翻开具体那一站。",
       picks: ["great-wall", "fuji", "angkor-wat"], accent: "#e3b56a"
     },
     {
       zh: "欧洲", slug: "europe", en: "Europe",
-      slogan: "七座旧大陆，按国家换着读",
-      desc: "意大利的斗兽场、法国的铁塔、希腊的白墙、冰岛的极光……七个国家，七份攻略，按国家排成一册旧大陆旅行手册。",
+      slogan: "九座旧大陆，按国家换着读",
+      desc: "意大利的斗兽场、法国的铁塔、希腊的白墙、英国的大本钟、西班牙的圣家堂、德国的古堡、冰岛的极光，再到瑞士的雪峰与捷克的古桥——九个国家，九份攻略，按国家排成一册旧大陆旅行手册。",
       picks: ["colosseum", "eiffel", "iceland-aurora"], accent: "#8fb8ec"
     },
     {
       zh: "非洲", slug: "africa", en: "Africa",
-      slogan: "两处奇景，一处听沙一处听雷",
-      desc: "埃及的金字塔与赞比亚的维多利亚瀑布——非洲只有两站，却一边是四千五百年的石头，一边是雷霆般的水雾。",
+      slogan: "五处旷野，从金字塔到红沙",
+      desc: "埃及的金字塔、赞比亚的维多利亚瀑布、摩洛哥的蓝白小城、肯尼亚的草原迁徙与纳米比亚的红沙——五站五个国家，一边是四千五百年的石头，一边是雷霆般的水雾与野性的旷野。",
       picks: ["pyramids", "victoria-falls"], accent: "#e6a15f"
     },
     {
       zh: "北美洲", slug: "north-america", en: "North America",
-      slogan: "两处辽阔，都在同一个国家",
-      desc: "美国的自由女神像与大峡谷，一份在港口，一份在高原，两份攻略放进同一个国家。",
+      slogan: "四处辽阔，港口、高原与雨林古迹",
+      desc: "美国的自由女神像与大峡谷，一份在港口，一份在高原；加拿大的尼亚加拉瀑布与墨西哥的奇琴伊察，再添两处水声与古迹——四份攻略分属三个国家。",
       picks: ["liberty", "grand-canyon"], accent: "#ec8b79"
     },
     {
       zh: "南美洲", slug: "south-america", en: "South America",
-      slogan: "两处秘境，一座在山脊一座在海湾",
-      desc: "秘鲁的马丘比丘与巴西的里约基督像，一处建在两千四百米山脊，一处张开双臂抱住整座海湾。",
+      slogan: "四处秘境，山脊、海湾、冰川与镜面",
+      desc: "秘鲁的马丘比丘在山脊，巴西的里约基督像张开双臂抱住海湾，阿根廷的莫雷诺冰川悬在湖上，玻利维亚的乌尤尼盐沼铺成镜面——四份攻略分属四个国家。",
       picks: ["machu-picchu", "christ-redeemer"], accent: "#84d3a0"
     },
     {
       zh: "大洋洲", slug: "oceania", en: "Oceania",
-      slogan: "两处蔚蓝，都在同一片海",
-      desc: "澳大利亚的悉尼歌剧院与大堡礁，一处是人工的白帆，一处是自然的珊瑚海，两份攻略收在同一面国旗下。",
+      slogan: "四处蔚蓝，白帆、珊瑚海与峡湾",
+      desc: "澳大利亚的悉尼歌剧院与大堡礁，一处是人工的白帆，一处是自然的珊瑚海；新西兰的峡湾与波利尼西亚的海岛再添两处蓝——四份攻略分属三个国家。",
       picks: ["sydney", "great-barrier-reef"], accent: "#5ad2c4"
     }
   ];
@@ -163,7 +163,7 @@ window.WFGuides = (function () {
     } catch (e) {}
   }
 
-  /* LANDMARKS × GUIDES 配对（没有攻略的地标不进列表；24 条应一一对应） */
+  /* LANDMARKS × GUIDES 配对（没有攻略的地标不进列表；36 条应一一对应） */
   function items() {
     var G = guidesMap();
     var out = [];
@@ -327,7 +327,7 @@ window.WFGuides = (function () {
     );
   }
 
-  /* ================= 大洲入口的 24 份总目录 ================= */
+  /* ================= 大洲入口的 36 份总目录 ================= */
   function directoryHTML() {
     return (
       '<div class="gd-directory">' +
@@ -446,7 +446,7 @@ window.WFGuides = (function () {
     if (hub) {
       setHTML(eyebrow, '<span class="eyebrow-dot"></span>GUIDEBOOK · 世界攻略 · ' + CONTINENT_META.length + " 大洲 " + total + " 份");
       setHTML(title, '先选一个大洲，<br />再把这一站<span class="gold">读薄</span>');
-      setHTML(desc, "二十四座地标，二十四个<a class=\"gd-hero-inline\" href=\"landmarks.html\">图鉴里的地方</a>，按六大洲、" + countryCount(all) + " 个国家收好。先挑一个洲进门，再按国家找到那一站——打开就是怎么去、怎么玩、怎么拍的一整份攻略。想连着走几站，就让下面的「行程拼盘」替你排一排。");
+      setHTML(desc, "三十六座地标，三十六个<a class=\"gd-hero-inline\" href=\"landmarks.html\">图鉴里的地方</a>，按六大洲、" + countryCount(all) + " 个国家收好。先挑一个洲进门，再按国家找到那一站——打开就是怎么去、怎么玩、怎么拍的一整份攻略。想连着走几站，就让下面的「行程拼盘」替你排一排。");
     } else if (meta) {
       var list = all.filter(function (it) { return it.lm.continent === meta.zh; });
       setHTML(eyebrow, '<span class="eyebrow-dot"></span>GUIDEBOOK · ' + esc(meta.zh) + "攻略 · " + list.length + " 份");
@@ -457,7 +457,7 @@ window.WFGuides = (function () {
     } else {
       setHTML(eyebrow, '<span class="eyebrow-dot"></span>GUIDEBOOK · 全部攻略 · ' + total + " 份");
       setHTML(title, "全部 " + total + ' 份攻略，<br /><span class="gold">一次翻完</span>');
-      setHTML(desc, "二十四份攻略一次摊开，还是按大洲筛选或搜地标、国家；点开任意一张卡片，就是完整攻略。想连着走几站，也可以让下面的「行程拼盘」替你排一排。");
+      setHTML(desc, "三十六份攻略一次摊开，还是按大洲筛选或搜地标、国家；点开任意一张卡片，就是完整攻略。想连着走几站，也可以让下面的「行程拼盘」替你排一排。");
       setText(crumbCur, "全部攻略");
       docTitle = "全部攻略 · " + total + " 份 · 世界足迹";
     }
@@ -554,7 +554,7 @@ window.WFGuides = (function () {
 
   /* ================= 行程拼盘：确定性装箱（纯函数） =================
    - 池子 = items()（LANDMARKS 顺序）；第 round 组把池子轮换 round*5 位作起点（「换一组」= round+1，确定性可复现）
-   - 可选第 3 个参数 continent：只在该洲攻略里装箱（大洲页使用）；不传则池子为全部 24 份
+   - 可选第 3 个参数 continent：只在该洲攻略里装箱（大洲页使用）；不传则池子为全部 36 份
    - 每步：在「未选过 && 建议天数 ≤ 剩余天数」的候选里，
        ① 同一大洲优先连排（有上一站时先看同大洲候选；没有就跨洲）
        ② 能刚好填满剩余天数的优先，其次建议天数大的优先，再同则按池中顺序

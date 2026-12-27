@@ -1,6 +1,6 @@
 /* ============================================================
    v3.2 · 「印章工坊」页面样式（css/seal.css）
-   seal.html 专用：24 枚汉字章盘 + 米白印面 + 朱砂拼句 + 出处卡
+   seal.html 专用：36 枚汉字章盘 + 米白印面 + 朱砂拼句 + 出处卡
    依赖 css/style.css 的设计变量与通用组件；海报弹层复用 v2.css 的 .poster-*
    ============================================================ */
 
@@ -532,7 +532,7 @@
 
 .sw-tray {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px 6px;
 }
 
@@ -682,7 +682,7 @@
 /* ---------- 响应式 ---------- */
 @media (max-width: 1024px) {
   .sw-tray {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 

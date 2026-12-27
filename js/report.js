@@ -84,10 +84,10 @@ window.WFReport = (function () {
     if (window.WFStamp && window.WFStamp.titleFor) return window.WFStamp.titleFor(count);
     var n = Math.max(0, parseInt(count, 10) || 0);
     if (n <= 0) return "初来乍到";
-    if (n <= 3) return "刚刚启程";
-    if (n <= 8) return "跨洲旅人";
-    if (n <= 14) return "远行者";
-    if (n <= 20) return "环球候补";
+    if (n <= 4) return "刚刚启程";
+    if (n <= 11) return "跨洲旅人";
+    if (n <= 20) return "远行者";
+    if (n <= 29) return "环球候补";
     return "环球集章家";
   }
 
@@ -133,7 +133,7 @@ window.WFReport = (function () {
     var lms = landmarks();
     var lmMap = {};
     lms.forEach(function (lm) { lmMap[lm.id] = lm; });
-    var totalLandmarks = lms.length || 24;
+    var totalLandmarks = lms.length || 36;
 
     /* 本人累计足迹 / 2026 年足迹（nickname 相等，忽略首尾空格与大小写；空昵称不算任何人） */
     var mineAll = [];

@@ -367,7 +367,7 @@ window.WFGuidePoster = (function () {
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
 
-    var pillTxt = "GUIDE " + noOf(lm) + " / 24";
+    var pillTxt = "GUIDE " + noOf(lm) + " / " + (window.LANDMARKS ? LANDMARKS.length : 36);
     ctx.font = "600 17px " + SANS;
     var pw = ctx.measureText(pillTxt).width + 36;
     var px = 1008 - pw;
@@ -554,7 +554,7 @@ window.WFGuidePoster = (function () {
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(227,181,106,0.6)";
     ctx.font = "600 12px " + SANS;
-    spaced(ctx, "24 STATIONS · 6 CONTINENTS · ONE WORLD GUESTBOOK", W / 2, 1388, 5);
+    spaced(ctx, "36 STATIONS · 6 CONTINENTS · ONE WORLD GUESTBOOK", W / 2, 1388, 5);
     return true;
   }
 
@@ -751,7 +751,7 @@ window.WFGuidePoster = (function () {
     var facts = byId("gqPosterFacts");
     if (facts) {
       var rows = [
-        ["图鉴编号", noOf(lm) + " / 24"],
+        ["图鉴编号", noOf(lm) + " / " + (window.LANDMARKS ? LANDMARKS.length : 36)],
         ["国家 · 大洲", (lm.country || "—") + " · " + (lm.continent || "—")],
         ["最佳季节", g.season || "—"]
       ];

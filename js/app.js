@@ -390,7 +390,7 @@
       '<div class="spot-empty">' +
       '<div class="spot-empty-mark">◎</div>' +
       "<h3>选一个坐标</h3>" +
-      "<p>金色光点是二十四座世界级地标，青色光点是大家自己记录的地方——田间、街角、某个只属于自己的角落。点开任意一个，看看这里发生过的抵达。</p>" +
+      "<p>金色光点是三十六座世界级地标，青色光点是大家自己记录的地方——田间、街角、某个只属于自己的角落。点开任意一个，看看这里发生过的抵达。</p>" +
       "</div>";
   }
 
@@ -674,7 +674,7 @@
         const nickEnc = encodeURIComponent(nick);
         let title = "发布完成", sub = "你的这张留影已经钉在地图上了", href = "", linkText = "", seal = "";
         if (fs.type === "new") {
-          const totalAll = fs.total || LANDMARKS.length || 24;
+          const totalAll = fs.total || LANDMARKS.length || 36;
           const full = fs.count >= totalAll;
           title = full ? "发布完成 · 最后一枚印章入册" : "发布完成 · 新章入册";
           sub = full
@@ -691,7 +691,7 @@
           if (window.WFStamp) seal = window.WFStamp.sealHTML(lm, { on: true, size: "mini" });
         } else if (fs.type === "custom") {
           title = "发布完成 · 已收进足迹";
-          sub = "自由地点不占护照的 " + (LANDMARKS.length || 24) + " 枚章，但会留在你的足迹地图里";
+          sub = "自由地点不占护照的 " + (LANDMARKS.length || 36) + " 枚章，但会留在你的足迹地图里";
           href = "me.html?nick=" + nickEnc;
           linkText = "看我的足迹 →";
         } else if (fs.type === "anon") {
@@ -1611,7 +1611,7 @@
       } else if (isLm && lmObj) {
         const prevCount = prevRec ? prevRec.count : 0;
         if (prevCount === 0) {
-          state.freshStamp = { type: "new", lm: lmObj, nick: nickNow, count: (beforePP ? beforePP.count : 0) + 1, total: (beforePP && beforePP.total) || LANDMARKS.length || 24 };
+          state.freshStamp = { type: "new", lm: lmObj, nick: nickNow, count: (beforePP ? beforePP.count : 0) + 1, total: (beforePP && beforePP.total) || LANDMARKS.length || 36 };
         } else {
           state.freshStamp = { type: "repeat", lm: lmObj, nick: nickNow, count: prevCount + 1 };
         }

@@ -307,6 +307,16 @@ window.WFMap = (function () {
     return window.WFMap3D && window.WFMap3D.getTourRoute ? window.WFMap3D.getTourRoute() : { planLegs: 0, trailLegs: 0, km: 0, totalKm: 0 };
   }
 
+  function getMeridian() {
+    if (window.WFMap3D && window.WFMap3D.getMeridian) return window.WFMap3D.getMeridian();
+    return { lng: null, layers: [] };
+  }
+
+  function getComet() {
+    if (window.WFMap3D && window.WFMap3D.getComet) return window.WFMap3D.getComet();
+    return { active: false, lng: null, lat: null };
+  }
+
   function initPicker(onPick) {
     if (window.WFMap2D) return window.WFMap2D.initPicker(onPick);
   }
@@ -342,6 +352,8 @@ window.WFMap = (function () {
     isOrbiting: isOrbiting,
     getTour: getTour,
     getTourRoute: getTourRoute,
+    getMeridian: getMeridian,
+    getComet: getComet,
     initPicker: initPicker,
     refreshPicker: refreshPicker,
     clearPick: clearPick,

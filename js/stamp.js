@@ -135,14 +135,14 @@ window.WFStamp = (function () {
   }
 
   /* D4 旅人称号（纯派生，按已集章数；与 js/poster.js 的 titleForCount 同规则）
-     v2.6 起按 24 枚体系标定：0 初来乍到 / 1–3 刚刚启程 / 4–8 跨洲旅人 / 9–14 远行者 / 15–20 环球候补 / 21–24 环球集章家 */
+     v3.15 起按 36 枚体系标定：0 初来乍到 / 1–4 刚刚启程 / 5–11 跨洲旅人 / 12–20 远行者 / 21–29 环球候补 / 30–36 环球集章家 */
   function titleFor(count) {
     var n = Math.max(0, parseInt(count, 10) || 0);
     if (n <= 0) return "初来乍到";
-    if (n <= 3) return "刚刚启程";
-    if (n <= 8) return "跨洲旅人";
-    if (n <= 14) return "远行者";
-    if (n <= 20) return "环球候补";
+    if (n <= 4) return "刚刚启程";
+    if (n <= 11) return "跨洲旅人";
+    if (n <= 20) return "远行者";
+    if (n <= 29) return "环球候补";
     return "环球集章家";
   }
 

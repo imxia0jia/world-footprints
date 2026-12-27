@@ -534,7 +534,7 @@ window.WFParallel = (function () {
     ctx.textAlign = "right";
     ctx.fillStyle = "rgba(150,175,205,0.7)";
     ctx.font = "500 15px " + SANS;
-    ctx.fillText("24 STATIONS · 6 CONTINENTS", mx + mw - 28, ly + 1);
+    ctx.fillText("36 STATIONS · 6 CONTINENTS", mx + mw - 28, ly + 1);
     ctx.textAlign = "center";
 
     ctx.fillStyle = GOLD;
@@ -596,7 +596,7 @@ window.WFParallel = (function () {
     ctx.font = "400 15px " + SANS;
     ctx.fillText(PUBLIC_BASE.replace(/^https?:\/\//, "") + "passport.html", 84, 1372);
     ctx.textAlign = "right";
-    ctx.fillText("24 STATIONS · 6 CONTINENTS · ONE WORLD GUESTBOOK", 996, 1372);
+    ctx.fillText("36 STATIONS · 6 CONTINENTS · ONE WORLD GUESTBOOK", 996, 1372);
     ctx.textAlign = "center";
     return true;
   }

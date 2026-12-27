@@ -342,10 +342,10 @@
     }
 
     /* 进度卡 */
-    var count = pp.count, total = pp.total || (window.LANDMARKS ? window.LANDMARKS.length : 24) || 24;
+    var count = pp.count, total = pp.total || (window.LANDMARKS ? window.LANDMARKS.length : 36) || 36;
     var countEl = $("#ppCount"), pctEl = $("#ppPercent"), bar = $("#ppBar"), fill = $("#ppBarFill"), remain = $("#ppRemain");
     if (countEl) countEl.textContent = String(count);
-    /* v2.6：静态文案里写的是 24，这里再按实际总数同步一遍（地标数变化时无需改 HTML） */
+    /* v2.6：静态文案里写的是 36，这里再按实际总数同步一遍（地标数变化时无需改 HTML） */
     var totalEl = document.querySelector(".pp-progress-total");
     if (totalEl) totalEl.textContent = " / " + total + " 枚印章";
     var completeTextEl = $("#ppCompleteText");
@@ -421,7 +421,7 @@
       }
     }
 
-    /* 纸面 24 格（v2.6 起 LANDMARKS 24 枚，网格随 pp.ordered 动态渲染） */
+    /* 纸面 36 格（v3.15 起 LANDMARKS 36 枚，网格随 pp.ordered 动态渲染） */
     var grid = $("#ppGrid"), paper = $("#ppPaper");
     if (grid) {
       grid.innerHTML = pp.ordered.map(function (it, idx) {
@@ -465,7 +465,7 @@
       }
     }
 
-    /* v3.5 我的邮票：护照页底部横架（只读派生，不改 24 格） */
+    /* v3.5 我的邮票：护照页底部横架（只读派生，不改 36 格） */
     var stampsBox = $("#ppStamps");
     if (stampsBox) {
       if (window.WFStamps && window.WFStamps.mount) {

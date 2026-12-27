@@ -195,7 +195,7 @@
   transform: translateY(-2px);
 }
 
-/* 24 格未点亮预览：暖纸小样（v2.6 起 24 枚，桌面 6 列 × 4 行） */
+/* 36 格未点亮预览：暖纸小样（v3.15 起 36 枚，桌面 6 列 × 6 行） */
 .pp-gate-preview {
   margin: 38px auto 0;
   max-width: 640px;
@@ -593,7 +593,7 @@
   letter-spacing: 0.04em;
 }
 
-/* 进度条 + 1/24 刻度线（v2.6 起 24 枚章） */
+/* 进度条 + 1/36 刻度线（v3.15 起 36 枚章） */
 .pp-bar {
   position: relative;
   height: 12px;
@@ -611,9 +611,9 @@
   background-image: repeating-linear-gradient(
     90deg,
     transparent 0,
-    transparent calc(100% / 24 - 1px),
-    rgba(7, 12, 20, 0.55) calc(100% / 24 - 1px),
-    rgba(7, 12, 20, 0.55) calc(100% / 24)
+    transparent calc(100% / 36 - 1px),
+    rgba(7, 12, 20, 0.55) calc(100% / 36 - 1px),
+    rgba(7, 12, 20, 0.55) calc(100% / 36)
   );
   pointer-events: none;
 }
@@ -859,7 +859,7 @@
   right: 30px;
 }
 
-/* 24 格印章网格（v2.6：桌面 6 列 × 4 行；≤1023px 4 列 × 6 行；≤640px 3 列 × 8 行） */
+/* 36 格印章网格（v3.15：桌面 6 列 × 6 行；≤1023px 4 列 × 9 行；≤640px 3 列 × 12 行） */
 .pp-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1065,7 +1065,7 @@
   --pp-seal-ink: #bd3529;
 }
 
-/* 24 枚印章旋转角（按索引 24n + k，-5° ~ +5°；前 12 枚沿用 v2 规则，第 13–24 枚错开排布） */
+/* 36 枚印章旋转角（按索引 24n + k 循环，-5° ~ +5°；25 起复用同一套 24 周期错开排布） */
 .pp-stamp:nth-child(24n + 1) .pp-seal { --rot: -5deg; }
 .pp-stamp:nth-child(24n + 2) .pp-seal { --rot: 3deg; }
 .pp-stamp:nth-child(24n + 3) .pp-seal { --rot: -2deg; }

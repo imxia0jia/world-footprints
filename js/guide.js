@@ -1,7 +1,7 @@
 /* ============================================================
    v3.8 · 「单站攻略页」页面逻辑（js/guide.js）
    ------------------------------------------------------------
-   入口：guide.html?lm=<地标 id>（24 份攻略共用一页，可单独分享 / 收录）
+   入口：guide.html?lm=<地标 id>（36 份攻略共用一页，可单独分享 / 收录）
    数据：data/landmarks.js（LANDMARKS）+ data/guides.js（GUIDES）
    内容：面包屑 + hero（封面 / 简介 / 速览）+ 6 段正文（怎么去 / 亮点玩法 /
          实用贴士 / 怎么拍 / 推荐路线 / 顺路去）+ 速览侧栏 + 同洲相关攻略 +
@@ -378,7 +378,7 @@ window.WFGuide = (function () {
             '<a class="btn btn-primary" href="index.html?lm=' + encodeURIComponent(lm.id) + '#checkin">去这里打卡 →</a>' +
             '<button type="button" class="btn btn-ghost gq-poster-btn" id="gqPosterEnd" data-gq-poster="' + esc(lm.id) + '">生成攻略海报</button>' +
             '<a class="btn btn-ghost" href="guides.html?c=' + esc(cont.slug) + '">回' + esc(lm.continent) + "全部 " + pg.list.length + " 份攻略</a>" +
-            '<a class="btn btn-ghost" href="guides.html?c=all">看全部 24 份攻略</a>' +
+            '<a class="btn btn-ghost" href="guides.html?c=all">看全部 36 份攻略</a>' +
           "</div>" +
           pagerHTML(it) +
         "</div>" +
@@ -387,7 +387,7 @@ window.WFGuide = (function () {
             '<p class="gq-side-kicker">AT A GLANCE · 这一站档案</p>' +
             '<h2 id="gqSideFactsTitle">' + esc(lm.name) + " · 速览</h2>" +
             '<dl class="gq-profile">' +
-              "<div><dt>图鉴编号</dt><dd>" + esc(noOf(lm)) + " / 24</dd></div>" +
+              "<div><dt>图鉴编号</dt><dd>" + esc(noOf(lm)) + " / " + (window.LANDMARKS ? LANDMARKS.length : 36) + "</dd></div>" +
               "<div><dt>所在国家</dt><dd>" + esc(lm.country) + (enCountry ? " · " + esc(enCountry) : "") + "</dd></div>" +
               "<div><dt>所属大洲</dt><dd>" + esc(lm.continent) + " · " + esc(cont.en) + "</dd></div>" +
               "<div><dt>建议天数</dt><dd>" + esc(daysText(g.days)) + " 天</dd></div>" +
@@ -401,7 +401,7 @@ window.WFGuide = (function () {
             '<div class="gq-side-actions">' +
               '<a class="gq-side-link is-primary" id="gqBackContinent" href="guides.html?c=' + esc(cont.slug) + '">回' + esc(lm.continent) + " " + pg.list.length + ' 份攻略 <span aria-hidden="true">→</span></a>' +
               '<a class="gq-side-link" href="guides.html?c=' + esc(cont.slug) + '#planner">用行程拼盘排' + esc(lm.continent) + '行程 <span aria-hidden="true">↗</span></a>' +
-              '<a class="gq-side-link" href="guides.html?c=all">看全部 24 份攻略 <span aria-hidden="true">→</span></a>' +
+              '<a class="gq-side-link" href="guides.html?c=all">看全部 36 份攻略 <span aria-hidden="true">→</span></a>' +
             "</div>" +
           "</section>" +
         "</aside>" +
@@ -451,10 +451,10 @@ window.WFGuide = (function () {
 
   function applyMissingSeo() {
     document.title = "没有找到这份攻略 · 世界足迹";
-    setMeta("name", "description", "这份世界攻略可能还没收录，或链接里的地标编号写错了。回到世界攻略，按六大洲、十八个国家找那一站。");
+    setMeta("name", "description", "这份世界攻略可能还没收录，或链接里的地标编号写错了。回到世界攻略，按六大洲、三十个国家找那一站。");
     setMeta("name", "robots", "noindex,follow");
     setMeta("property", "og:title", "没有找到这份攻略 · 世界足迹");
-    setMeta("property", "og:description", "回到世界攻略，按六大洲、十八个国家找那一站。");
+    setMeta("property", "og:description", "回到世界攻略，按六大洲、三十个国家找那一站。");
     setMeta("property", "og:url", location.href.split("#")[0]);
     var ld = document.getElementById("gqJsonLd");
     if (ld) ld.textContent = "";

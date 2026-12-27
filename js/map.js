@@ -1,11 +1,11 @@
 /* ============================================================
-   地图模块：WFMap
+   地图模块：WFMap2D
    ------------------------------------------------------------
    · Leaflet 深色世界地图 + 金色地标点 + 青色自定义地点
    · 大洲筛选（统一管理所有图层）
    · 打卡弹窗里的小地图选点器
    ============================================================ */
-window.WFMap = (function () {
+window.WFMap2D = (function () {
   let map = null;
   let onSelectCb = null;
   let onCustomCb = null;
@@ -133,7 +133,7 @@ window.WFMap = (function () {
       map.flyTo([lm.lat, lm.lng], targetZoom, { duration: 1.1, easeLinearity: 0.28 });
     }
 
-    if (typeof onSelectCb === "function") onSelectCb(lm);
+    if (typeof onSelectCb === "function" && !opts.silent) onSelectCb(lm);
   }
 
   function clearActive() {
@@ -187,8 +187,9 @@ window.WFMap = (function () {
   }
 
   /* 按大洲筛选（地标 + 自定义点统一处理） */
-  function filterContinent(continent) {
+  function filterContinent(continent, opts) {
     if (!map) return;
+    opts = opts || {};
     currentContinent = continent;
     applyFilter();
 
@@ -201,13 +202,19 @@ window.WFMap = (function () {
       });
 
     if (continent === "全部") {
-      map.flyTo([24, 46], 2, { duration: 0.9 });
+      if (opts.instant) map.setView([24, 46], 2, { animate: false });
+      else map.flyTo([24, 46], 2, { duration: 0.9 });
     } else if (visible.length) {
-      map.flyToBounds(L.latLngBounds(visible), {
-        padding: [60, 60],
-        maxZoom: continent === "亚洲" ? 3 : 4,
-        duration: 0.9
-      });
+      const maxZoom = continent === "亚洲" ? 3 : 4;
+      if (opts.instant) {
+        map.fitBounds(L.latLngBounds(visible), { padding: [60, 60], maxZoom: maxZoom, animate: false });
+      } else {
+        map.flyToBounds(L.latLngBounds(visible), {
+          padding: [60, 60],
+          maxZoom: maxZoom,
+          duration: 0.9
+        });
+      }
     }
   }
 

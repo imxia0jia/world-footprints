@@ -1,0 +1,306 @@
+.map-stage {
+  position: relative;
+  background: #060b12;
+}
+
+.map[hidden],
+.map3d-hint[hidden],
+.map-mode[hidden] {
+  display: none !important;
+}
+
+.map--3d {
+  background: #060b12;
+}
+
+.map--3d .maplibregl-canvas {
+  filter: contrast(1.08) brightness(0.95) sepia(0.2) hue-rotate(178deg) saturate(1.18);
+}
+
+.map--3d .maplibregl-ctrl-bottom-right {
+  margin: 0 10px 10px 0;
+}
+
+.map--3d .maplibregl-ctrl-bottom-left {
+  margin: 0 0 10px 10px;
+}
+
+.map--3d .maplibregl-ctrl-group {
+  background: rgba(10, 18, 30, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.map--3d .maplibregl-ctrl-group button {
+  width: 34px;
+  height: 34px;
+  background: transparent;
+}
+
+.map--3d .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--line);
+}
+
+.map--3d .maplibregl-ctrl-group button:hover {
+  background: rgba(227, 181, 106, 0.12);
+}
+
+.map--3d .maplibregl-ctrl-icon {
+  filter: invert(0.84) sepia(0.25) saturate(0.8);
+}
+
+.map--3d .maplibregl-ctrl-attrib {
+  background: rgba(7, 12, 20, 0.72) !important;
+  color: var(--muted);
+  font-size: 10px;
+  border-radius: 8px;
+}
+
+.map--3d .maplibregl-ctrl-attrib a {
+  color: var(--muted);
+}
+
+.map--3d .maplibregl-ctrl-attrib-button {
+  background-color: rgba(7, 12, 20, 0.72);
+  filter: invert(0.8);
+}
+
+.map3d-hint {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(227, 181, 106, 0.28);
+  background: rgba(7, 12, 20, 0.72);
+  color: var(--ink-soft);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+
+.map3d-badge {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: #0b1220;
+  background: var(--gold);
+  border-radius: 999px;
+  padding: 2px 6px;
+  letter-spacing: 0.06em;
+}
+
+.map3d-hint-m {
+  display: none;
+}
+
+.map-foot-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-foot-actions .map-reset {
+  margin-left: 0;
+}
+
+.map-mode {
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s;
+}
+
+.map-mode::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.map-mode:hover {
+  background: rgba(227, 181, 106, 0.18);
+  color: #f6d9a8;
+}
+
+.pin-wrap--3d {
+  width: 26px;
+  height: 68px;
+  overflow: visible;
+}
+
+.pin-wrap--3d .pin--3d {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 26px;
+  height: 68px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.pin--3d .pin-halo {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 28px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(227, 181, 106, 0.55), rgba(227, 181, 106, 0.12) 55%, transparent 72%);
+  pointer-events: none;
+}
+
+.pin--3d .pin-dot {
+  inset: auto;
+  left: 50%;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, 18%);
+  border: 2px solid rgba(7, 12, 20, 0.92);
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(227, 181, 106, 0.9), 0 0 22px rgba(227, 181, 106, 0.45);
+  transition: transform 0.25s var(--ease), background 0.25s;
+}
+
+.pin--3d .pin-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 2px;
+  height: var(--beam-h, 26px);
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(to top, rgba(227, 181, 106, 0.08), rgba(227, 181, 106, 0.75) 30%, #ffe9bd 92%, rgba(255, 233, 189, 0));
+  box-shadow: 0 0 10px rgba(227, 181, 106, 0.45), 0 0 20px rgba(227, 181, 106, 0.18);
+  pointer-events: none;
+  transition: width 0.25s, filter 0.25s;
+}
+
+.pin--3d .pin-beam::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: linear-gradient(to top, transparent, rgba(227, 181, 106, 0.24), transparent);
+  filter: blur(3px);
+}
+
+.pin--3d .pin-beam::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #fff1d0;
+  box-shadow: 0 0 10px 2px rgba(255, 225, 170, 0.95), 0 0 22px 6px rgba(227, 181, 106, 0.45);
+}
+
+.pin--3d .pin-label {
+  left: 50%;
+  top: auto;
+  bottom: calc(var(--beam-h, 26px) + 13px);
+  transform: translate(-50%, 4px);
+  transition: opacity 0.25s, transform 0.25s var(--ease);
+}
+
+.pin--3d:hover .pin-label,
+.pin--3d.is-active .pin-label {
+  transform: translate(-50%, 0);
+}
+
+.pin--3d:hover .pin-dot,
+.pin--3d.is-active .pin-dot {
+  transform: translate(-50%, 18%) scale(1.3);
+  background: #fff0d2;
+}
+
+.pin--3d:hover .pin-beam,
+.pin--3d.is-active .pin-beam {
+  width: 3px;
+  filter: brightness(1.25);
+}
+
+.pin--3d.pin--custom .pin-halo {
+  background: radial-gradient(ellipse at center, rgba(95, 208, 200, 0.5), rgba(95, 208, 200, 0.08) 58%, transparent 72%);
+}
+
+.pin--3d.pin--custom .pin-dot {
+  background: var(--teal);
+  box-shadow: 0 0 12px rgba(95, 208, 200, 0.9), 0 0 20px rgba(95, 208, 200, 0.35);
+}
+
+.pin--3d.pin--custom .pin-beam {
+  height: 16px;
+  background: linear-gradient(to top, rgba(95, 208, 200, 0.08), rgba(95, 208, 200, 0.78) 40%, rgba(206, 255, 249, 0.95));
+  box-shadow: 0 0 10px rgba(95, 208, 200, 0.45);
+}
+
+.pin--3d.pin--custom .pin-beam::before {
+  background: linear-gradient(to top, transparent, rgba(95, 208, 200, 0.24), transparent);
+}
+
+.pin--3d.pin--custom .pin-beam::after {
+  background: #d9fff9;
+  box-shadow: 0 0 10px 2px rgba(95, 208, 200, 0.95), 0 0 18px 4px rgba(95, 208, 200, 0.35);
+}
+
+.pin--3d.pin--custom .pin-label {
+  bottom: 30px;
+}
+
+@media (max-width: 560px) {
+  .map-foot {
+    flex-wrap: wrap;
+  }
+
+  .map-foot-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .map3d-hint {
+    left: 10px;
+    top: 10px;
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+
+  .map3d-hint-pc {
+    display: none;
+  }
+
+  .map3d-hint-m {
+    display: inline;
+  }
+
+  .map--3d .maplibregl-ctrl-group button {
+    width: 32px;
+    height: 32px;
+  }
+}

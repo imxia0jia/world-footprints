@@ -9,18 +9,61 @@ window.WFMap3D = (function () {
   let lastCounts = null;
   let lastGroups = null;
   let tileWarned = false;
+  let sunState = null;
+  let sunTimer = 0;
+  let orbitRaf = 0;
+  let orbitLastTs = 0;
+  let orbitLastStep = 0;
+  let lastInteract = 0;
 
   const entries = [];
   const markers = {};
 
-  const TILE_BASE =
-    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}";
-  const TILE_LABEL =
-    "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}";
+  const ORBIT_SPEED = 2.2;
+  const ORBIT_MAX_ZOOM = 2.35;
+  const ORBIT_RESUME_MS = 5000;
+
+  const SAT_TILES =
+    "https://wprd01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}";
+  const LABEL_TILES =
+    "https://wprd01.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}";
   const TERRAIN_TILES =
     "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
-  const TILE_ATTR = "Tiles &copy; Esri &middot; OpenStreetMap contributors";
+  const SAT_ATTR = "Satellite &copy; AutoNavi";
+  const LABEL_ATTR = "Labels &copy; AutoNavi";
   const TERRAIN_ATTR = "Terrain &copy; AWS Open Data &middot; Mapzen Terrarium";
+
+  const CITIES = [
+    [-74.01, 40.71], [-118.24, 34.05], [-87.63, 41.88], [-79.38, 43.65], [-73.57, 45.5],
+    [-71.06, 42.36], [-77.04, 38.9], [-84.39, 33.75], [-80.19, 25.76], [-95.37, 29.76],
+    [-96.8, 32.78], [-104.99, 39.74], [-112.07, 33.45], [-122.33, 47.6], [-122.42, 37.77],
+    [-123.12, 49.28], [-99.13, 19.43], [-103.35, 20.66], [-100.32, 25.68], [-78.47, -0.18],
+    [-46.63, -23.55], [-43.17, -22.91], [-58.38, -34.6], [-70.67, -33.45], [-77.04, -12.05],
+    [-74.07, 4.71], [-66.9, 10.48], [-75.56, 6.24], [-47.88, -15.79], [-38.5, -12.97],
+    [-51.23, -30.03], [-56.16, -34.9], [-0.12, 51.5], [2.35, 48.85], [13.4, 52.52],
+    [-3.7, 40.42], [2.17, 41.39], [12.5, 41.9], [9.19, 45.46], [4.9, 52.37],
+    [4.35, 50.85], [16.37, 48.21], [11.58, 48.14], [8.54, 47.38], [14.42, 50.08],
+    [21.01, 52.23], [19.04, 47.5], [26.1, 44.43], [23.73, 37.98], [28.98, 41.01],
+    [37.62, 55.75], [30.3, 59.93], [30.52, 50.45], [18.07, 59.33], [10.75, 59.91],
+    [12.57, 55.68], [24.94, 60.17], [-6.26, 53.35], [-9.14, 38.72], [-21.9, 64.15],
+    [31.24, 30.04], [29.92, 31.2], [3.38, 6.52], [15.31, -4.32], [28.05, -26.2],
+    [18.42, -33.92], [31.02, -29.86], [36.82, -1.29], [38.75, 9.03], [-7.59, 33.57],
+    [3.06, 36.75], [10.18, 36.8], [-0.19, 5.6], [-4.03, 5.36], [32.53, 15.55],
+    [13.23, -8.84], [139.7, 35.7], [135.5, 34.7], [136.9, 35.18], [127.0, 37.55],
+    [129.08, 35.18], [116.4, 39.9], [117.2, 39.1], [121.47, 31.23], [113.26, 23.13],
+    [114.06, 22.54], [114.17, 22.3], [104.07, 30.57], [106.55, 29.56], [114.3, 30.59],
+    [108.94, 34.34], [123.43, 41.8], [126.53, 45.8], [121.62, 38.91], [120.38, 36.07],
+    [121.56, 25.03], [120.98, 14.6], [100.5, 13.75], [106.7, 10.78], [105.83, 21.03],
+    [101.69, 3.14], [103.82, 1.35], [106.85, -6.21], [112.75, -7.25], [107.61, -6.92],
+    [77.21, 28.61], [72.88, 19.08], [77.59, 12.97], [80.27, 13.08], [88.36, 22.57],
+    [78.49, 17.39], [90.41, 23.81], [67.01, 24.86], [74.34, 31.55], [73.05, 33.68],
+    [85.32, 27.72], [79.86, 6.93], [96.16, 16.87], [104.92, 11.56], [46.72, 24.69],
+    [39.17, 21.49], [55.27, 25.2], [54.37, 24.45], [47.98, 29.38], [51.53, 25.29],
+    [51.39, 35.69], [59.61, 36.3], [44.36, 33.31], [35.93, 31.95], [35.5, 33.89],
+    [34.78, 32.08], [69.24, 41.3], [76.89, 43.24], [106.92, 47.92], [115.86, -31.95],
+    [144.96, -37.81], [151.2, -33.87], [153.03, -27.47], [138.6, -34.93], [174.76, -36.85],
+    [174.78, -41.29]
+  ];
 
   function narrowView() {
     return window.innerWidth <= 640;
@@ -52,53 +95,129 @@ window.WFMap3D = (function () {
     });
   }
 
+  function wrapLng(lng) {
+    return ((((lng + 180) % 360) + 360) % 360) - 180;
+  }
+
+  function solar() {
+    const now = new Date();
+    const start = Date.UTC(now.getUTCFullYear(), 0, 0);
+    const doy = (Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - start) / 86400000;
+    const hour = now.getUTCHours() + now.getUTCMinutes() / 60 + now.getUTCSeconds() / 3600;
+    const g = (2 * Math.PI / 365) * (doy - 1 + (hour - 12) / 24);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    let decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    if (Math.abs(decl) < 0.0008) decl = decl >= 0 ? 0.0008 : -0.0008;
+    let lng = -15 * (hour + eq / 60 - 12);
+    lng = ((lng + 540) % 360) - 180;
+    return { lat: decl * 180 / Math.PI, lng: lng, decl: decl };
+  }
+
+  function terminatorLat(sun, lng) {
+    const dec = sun.decl;
+    const h = (lng - sun.lng) * Math.PI / 180;
+    const lat = Math.atan(-Math.cos(h) / Math.tan(dec)) * 180 / Math.PI;
+    return Math.max(-89, Math.min(89, lat));
+  }
+
+  function terminatorCoords(sun) {
+    const pts = [];
+    for (let l = -180; l <= 180; l += 2) {
+      pts.push([l, terminatorLat(sun, l)]);
+    }
+    return pts;
+  }
+
+  function nightPolygon(sun) {
+    const pts = terminatorCoords(sun);
+    const closeLat = sun.decl > 0 ? -89.5 : 89.5;
+    pts.push([180, closeLat]);
+    pts.push([-180, closeLat]);
+    pts.push([pts[0][0], pts[0][1]]);
+    return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [pts] } };
+  }
+
+  function sunAltitude(lng, lat, sun) {
+    const rad = Math.PI / 180;
+    const h = (lng - sun.lng) * rad;
+    const la = lat * rad;
+    return Math.asin(Math.sin(la) * Math.sin(sun.decl) + Math.cos(la) * Math.cos(sun.decl) * Math.cos(h)) * 180 / Math.PI;
+  }
+
+  function cityLights(sun) {
+    const features = [];
+    CITIES.forEach(function (c) {
+      if (sunAltitude(c[0], c[1], sun) < -4) {
+        features.push({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [c[0], c[1]] } });
+      }
+    });
+    return { type: "FeatureCollection", features: features };
+  }
+
   function buildStyle() {
+    const sun = solar();
+    sunState = sun;
+    const narrow = narrowView();
+    const minZoom = 0.8;
     return {
       version: 8,
-      name: "World Footprints 3D",
+      name: "World Footprints Globe",
+      projection: { type: "globe" },
       sources: {
-        base: {
+        sat: {
           type: "raster",
-          tiles: [TILE_BASE],
+          tiles: [SAT_TILES],
           tileSize: 256,
-          minzoom: 0,
-          maxzoom: 16,
-          attribution: TILE_ATTR
+          minzoom: minZoom,
+          maxzoom: 17,
+          attribution: SAT_ATTR
         },
         labels: {
           type: "raster",
-          tiles: [TILE_LABEL],
+          tiles: [LABEL_TILES],
           tileSize: 256,
-          minzoom: 0,
+          minzoom: minZoom,
           maxzoom: 16,
-          attribution: TILE_ATTR
+          attribution: LABEL_ATTR
         },
         terrain: {
           type: "raster-dem",
           tiles: [TERRAIN_TILES],
           tileSize: 256,
           encoding: "terrarium",
-          minzoom: 0,
+          minzoom: minZoom,
           maxzoom: 13,
           attribution: TERRAIN_ATTR
+        },
+        nightPoly: {
+          type: "geojson",
+          data: nightPolygon(sun)
+        },
+        terminator: {
+          type: "geojson",
+          data: {
+            type: "Feature",
+            properties: {},
+            geometry: { type: "LineString", coordinates: terminatorCoords(sun) }
+          }
+        },
+        lights: {
+          type: "geojson",
+          data: cityLights(sun)
         }
       },
       layers: [
         {
-          id: "bg",
-          type: "background",
-          paint: { "background-color": "#070c14" }
-        },
-        {
-          id: "base",
+          id: "sat",
           type: "raster",
-          source: "base",
+          source: "sat",
           paint: {
             "raster-opacity": 1,
             "raster-resampling": "linear",
-            "raster-saturation": -0.15,
-            "raster-contrast": 0.08,
-            "raster-brightness-max": 0.94,
+            "raster-saturation": -0.24,
+            "raster-contrast": 0.16,
+            "raster-brightness-max": 0.5,
+            "raster-brightness-min": 0.02,
             "raster-fade-duration": 0
           }
         },
@@ -107,10 +226,54 @@ window.WFMap3D = (function () {
           type: "hillshade",
           source: "terrain",
           paint: {
-            "hillshade-exaggeration": 0.55,
-            "hillshade-shadow-color": "#02050a",
-            "hillshade-highlight-color": "#7d93ad",
-            "hillshade-accent-color": "#0b1726"
+            "hillshade-exaggeration": 0.3,
+            "hillshade-shadow-color": "#06101c",
+            "hillshade-highlight-color": "#ffe9cf",
+            "hillshade-accent-color": "#24364a",
+            "hillshade-illumination-anchor": "map"
+          }
+        },
+        {
+          id: "night",
+          type: "fill",
+          source: "nightPoly",
+          paint: {
+            "fill-color": "#020614",
+            "fill-opacity": 0.66,
+            "fill-antialias": false
+          }
+        },
+        {
+          id: "terminator-wide",
+          type: "line",
+          source: "terminator",
+          paint: {
+            "line-color": "#ff9a50",
+            "line-width": 20,
+            "line-blur": 10,
+            "line-opacity": 0.3
+          }
+        },
+        {
+          id: "terminator-glow",
+          type: "line",
+          source: "terminator",
+          paint: {
+            "line-color": "#ffbe7a",
+            "line-width": 6,
+            "line-blur": 4,
+            "line-opacity": 0.38
+          }
+        },
+        {
+          id: "terminator-core",
+          type: "line",
+          source: "terminator",
+          paint: {
+            "line-color": "#ffe3bd",
+            "line-width": 1.2,
+            "line-blur": 0.5,
+            "line-opacity": 0.4
           }
         },
         {
@@ -118,32 +281,96 @@ window.WFMap3D = (function () {
           type: "raster",
           source: "labels",
           paint: {
-            "raster-opacity": 0.78,
+            "raster-opacity": ["interpolate", ["linear"], ["zoom"], 3.0, 0, 4.0, 0.55],
             "raster-fade-duration": 0
+          }
+        },
+        {
+          id: "lights-glow",
+          type: "circle",
+          source: "lights",
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 6, 3, 10],
+            "circle-color": "#ffb45c",
+            "circle-blur": 1,
+            "circle-opacity": 0.55
+          }
+        },
+        {
+          id: "lights",
+          type: "circle",
+          source: "lights",
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 2.2, 3, 3.6],
+            "circle-color": "#ffe2ac",
+            "circle-opacity": 0.95
           }
         }
       ],
       terrain: {
         source: "terrain",
-        exaggeration: narrowView() ? 1.2 : 1.5
+        exaggeration: narrow ? 0.55 : 0.85
       },
       sky: {
-        "sky-color": "#070d18",
-        "sky-horizon-blend": 0.55,
-        "horizon-color": "#1a2b44",
-        "horizon-fog-blend": 0.5,
-        "fog-color": "#070d18",
-        "fog-ground-blend": 0.62,
-        "atmosphere-blend": 0.7
+        "sky-color": "#030814",
+        "sky-horizon-blend": 0.85,
+        "horizon-color": "#2b6fb2",
+        "horizon-fog-blend": 0.85,
+        "fog-color": "#071426",
+        "fog-ground-blend": 0.35,
+        "atmosphere-blend": 1
       }
     };
   }
 
   function homeView() {
     if (narrowView()) {
-      return { center: [20, 18], zoom: -0.35, pitch: 22, bearing: -6 };
+      return { center: [20, 20], zoom: 1.30, pitch: 0, bearing: 0 };
     }
-    return { center: [20, 14], zoom: 0.95, pitch: 42, bearing: -8 };
+    return { center: [20, 26], zoom: 1.93, pitch: 0, bearing: 0 };
+  }
+
+  function continentViews() {
+    if (narrowView()) {
+      return {
+        "全部": homeView(),
+        "亚洲": { center: [98, 28], zoom: 1.56, pitch: 0, bearing: 0 },
+        "欧洲": { center: [12, 56], zoom: 1.95, pitch: 0, bearing: 0 },
+        "非洲": { center: [20, 10], zoom: 2.10, pitch: 0, bearing: 0 },
+        "北美洲": { center: [-100, 38], zoom: 2.15, pitch: 0, bearing: 0 },
+        "南美洲": { center: [-62, -16], zoom: 2.20, pitch: 0, bearing: 0 },
+        "大洋洲": { center: [145, -25], zoom: 2.20, pitch: 0, bearing: 0 }
+      };
+    }
+    return {
+      "全部": homeView(),
+      "亚洲": { center: [100, 32], zoom: 2.52, pitch: 0, bearing: 0 },
+      "欧洲": { center: [6, 53], zoom: 2.55, pitch: 0, bearing: 0 },
+      "非洲": { center: [20, 4], zoom: 2.60, pitch: 0, bearing: 0 },
+      "北美洲": { center: [-100, 36], zoom: 2.60, pitch: 0, bearing: 0 },
+      "南美洲": { center: [-62, -16], zoom: 2.60, pitch: 0, bearing: 0 },
+      "大洋洲": { center: [145, -25], zoom: 2.55, pitch: 0, bearing: 0 }
+    };
+  }
+
+  function updateSun() {
+    if (!map) return;
+    const sun = solar();
+    sunState = sun;
+    try {
+      const nightSrc = map.getSource("nightPoly");
+      if (nightSrc) nightSrc.setData(nightPolygon(sun));
+      const termSrc = map.getSource("terminator");
+      if (termSrc) {
+        termSrc.setData({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "LineString", coordinates: terminatorCoords(sun) }
+        });
+      }
+      const lightSrc = map.getSource("lights");
+      if (lightSrc) lightSrc.setData(cityLights(sun));
+    } catch (e) {}
   }
 
   function collapseAttrib() {
@@ -168,7 +395,7 @@ window.WFMap3D = (function () {
       '<span class="pin-label">' + escapeHtml(lm.name) + "</span>" +
       "</div>";
 
-    const marker = new window.maplibregl.Marker({ element: wrap, anchor: "bottom" })
+    const marker = new window.maplibregl.Marker({ element: wrap, anchor: "bottom", opacityWhenCovered: 0 })
       .setLngLat([lm.lng, lm.lat])
       .addTo(map);
 
@@ -203,7 +430,7 @@ window.WFMap3D = (function () {
       '<span class="pin-label">' + escapeHtml(group.name) + " · " + group.items.length + " 张</span>" +
       "</div>";
 
-    const marker = new window.maplibregl.Marker({ element: wrap, anchor: "bottom" })
+    const marker = new window.maplibregl.Marker({ element: wrap, anchor: "bottom", opacityWhenCovered: 0 })
       .setLngLat([group.lng, group.lat])
       .addTo(map);
 
@@ -217,6 +444,45 @@ window.WFMap3D = (function () {
     });
 
     return { marker: marker, el: wrap };
+  }
+
+  function mapVisible() {
+    const box = document.getElementById("map3d");
+    return !!(box && box.offsetParent !== null && !box.hidden);
+  }
+
+  function orbitAllowed() {
+    if (!map || reduceMotion() || !mapVisible()) return false;
+    if (activeId || currentContinent !== "全部") return false;
+    if (map.getZoom() > ORBIT_MAX_ZOOM) return false;
+    if (map.isMoving() || map.isZooming() || map.isRotating()) return false;
+    if (lastInteract && Date.now() - lastInteract < ORBIT_RESUME_MS) return false;
+    return true;
+  }
+
+  function orbitTick(ts) {
+    orbitRaf = window.requestAnimationFrame(orbitTick);
+    if (!orbitAllowed()) {
+      orbitLastTs = ts;
+      return;
+    }
+    if (ts - orbitLastStep < 45) return;
+    const dt = orbitLastTs ? Math.min(0.12, (ts - orbitLastTs) / 1000) : 0.045;
+    orbitLastTs = ts;
+    orbitLastStep = ts;
+    const c = map.getCenter();
+    map.setCenter([wrapLng(c.lng + ORBIT_SPEED * dt), c.lat]);
+  }
+
+  function startOrbit() {
+    if (orbitRaf) return;
+    orbitLastTs = 0;
+    orbitLastStep = 0;
+    orbitRaf = window.requestAnimationFrame(orbitTick);
+  }
+
+  function markInteract() {
+    lastInteract = Date.now();
   }
 
   function init(onSelect, onCustom, onFail) {
@@ -236,9 +502,9 @@ window.WFMap3D = (function () {
         zoom: view.zoom,
         pitch: view.pitch,
         bearing: view.bearing,
-        minZoom: -0.8,
-        maxZoom: 7,
-        maxPitch: 68,
+        minZoom: 0.8,
+        maxZoom: 11,
+        maxPitch: 60,
         scrollZoom: false,
         attributionControl: false,
         dragRotate: true,
@@ -273,8 +539,13 @@ window.WFMap3D = (function () {
       if (!msg) return;
       tileWarned = true;
       if (window.WFUI && window.WFUI.toast) {
-        window.WFUI.toast("部分立体地形加载较慢，可切回平面地图");
+        window.WFUI.toast("地球影像加载较慢，可切回平面地图");
       }
+    });
+
+    map.on("webglcontextlost", function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (typeof onFailCb === "function") onFailCb(new Error("webglcontextlost"));
     });
 
     (window.LANDMARKS || []).forEach(addLandmark);
@@ -285,18 +556,32 @@ window.WFMap3D = (function () {
     box.addEventListener("mouseleave", function () {
       if (map && map.scrollZoom && map.scrollZoom.isEnabled()) map.scrollZoom.disable();
     });
+    box.addEventListener("pointerdown", markInteract, { passive: true });
+    box.addEventListener("wheel", markInteract, { passive: true });
+    box.addEventListener("touchstart", markInteract, { passive: true });
     box.addEventListener("webglcontextlost", function (e) {
       e.preventDefault();
       if (typeof onFailCb === "function") onFailCb(new Error("webglcontextlost"));
     });
 
+    map.once("style.load", function () {
+      updateSun();
+    });
     map.once("load", function () {
-      if (map) map.resize();
+      if (map) {
+        map.resize();
+        updateSun();
+      }
       setTimeout(collapseAttrib, 0);
+      startOrbit();
     });
     map.on("resize", function () {
       setTimeout(collapseAttrib, 0);
     });
+
+    sunTimer = window.setInterval(function () {
+      updateSun();
+    }, 60000);
 
     inited = true;
 
@@ -330,12 +615,13 @@ window.WFMap3D = (function () {
     if (item && item.el) item.el.classList.add("is-active");
 
     if (opts.fly !== false) {
-      const targetZoom = Math.max(map.getZoom(), 3.3);
+      const narrow = narrowView();
+      const targetZoom = Math.max(map.getZoom(), narrow ? 3.45 : 4.0);
       map.flyTo({
         center: [lm.lng, lm.lat],
         zoom: targetZoom,
-        pitch: Math.max(map.getPitch(), 42),
-        bearing: map.getBearing(),
+        pitch: narrow ? 12 : 26,
+        bearing: 0,
         duration: reduceMotion() ? 0 : 1100,
         essential: true
       });
@@ -362,34 +648,38 @@ window.WFMap3D = (function () {
     if (!map) return;
     opts = opts || {};
     currentContinent = continent;
+
+    if (activeId && continent !== "全部") {
+      const activeLm = (window.LANDMARKS || []).find(function (x) {
+        return x.id === activeId;
+      });
+      if (!activeLm || activeLm.continent !== continent) {
+        clearActive();
+        activeId = null;
+      }
+    }
+
     applyFilter();
 
-    const visible = entries.filter(function (e) {
-      return e.shown;
-    });
-    const duration = opts.instant || reduceMotion() ? 0 : 900;
-
-    if (continent === "全部") {
-      const view = homeView();
+    const views = continentViews();
+    const view = views[continent] || views["全部"];
+    const duration = opts.instant || reduceMotion() ? 0 : 950;
+    const cur = map.getCenter();
+    const same =
+      Math.abs(wrapLng(cur.lng - view.center[0])) < 0.01 &&
+      Math.abs(cur.lat - view.center[1]) < 0.01 &&
+      Math.abs(map.getZoom() - view.zoom) < 0.01 &&
+      Math.abs(map.getPitch() - view.pitch) < 0.5 &&
+      Math.abs(map.getBearing() - view.bearing) < 0.5;
+    if (same) return;
+    if (duration === 0 && map.jumpTo) {
+      map.jumpTo({ center: view.center, zoom: view.zoom, pitch: view.pitch, bearing: view.bearing });
+    } else {
       map.flyTo({
         center: view.center,
         zoom: view.zoom,
         pitch: view.pitch,
         bearing: view.bearing,
-        duration: duration,
-        essential: true
-      });
-    } else if (visible.length) {
-      const bounds = new window.maplibregl.LngLatBounds();
-      visible.forEach(function (e) {
-        bounds.extend([e.lng, e.lat]);
-      });
-      const narrow = narrowView();
-      map.fitBounds(bounds, {
-        padding: narrow ? { top: 64, bottom: 64, left: 30, right: 30 } : { top: 76, bottom: 76, left: 56, right: 56 },
-        maxZoom: continent === "亚洲" ? 2.8 : 3.3,
-        pitch: narrow ? 28 : 40,
-        bearing: -10,
         duration: duration,
         essential: true
       });
@@ -461,6 +751,7 @@ window.WFMap3D = (function () {
     activeId = null;
     currentContinent = "全部";
     applyFilter();
+    lastInteract = 0;
     const view = homeView();
     map.flyTo({
       center: view.center,
@@ -488,6 +779,15 @@ window.WFMap3D = (function () {
     return map;
   }
 
+  function getSun() {
+    const s = sunState || solar();
+    return { lat: s.lat, lng: s.lng, decl: s.decl };
+  }
+
+  function isOrbiting() {
+    return !!orbitRaf && orbitAllowed();
+  }
+
   return {
     init: init,
     select: select,
@@ -498,6 +798,8 @@ window.WFMap3D = (function () {
     refreshSize: refreshSize,
     getActive: getActive,
     getMap: getMap,
+    getSun: getSun,
+    isOrbiting: isOrbiting,
     isSupported: isSupported
   };
 })();

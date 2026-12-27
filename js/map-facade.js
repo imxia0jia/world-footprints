@@ -96,7 +96,7 @@ window.WFMap = (function () {
     if (mode === "3d") {
       const ok = activate2D();
       updateUI();
-      if (ok) toast("立体地形暂不可用，已切回平面地图");
+      if (ok) toast("3D 地球暂不可用，已切回平面地图");
     } else {
       updateUI();
     }
@@ -133,14 +133,14 @@ window.WFMap = (function () {
     if (!inited || next === mode) return;
     if (next === "3d") {
       if (!supported3D) {
-        toast("当前浏览器不支持立体地形，可继续使用平面地图");
+        toast("当前浏览器不支持 3D 地球，可继续使用平面地图");
         return;
       }
       if (!activate3D()) {
         supported3D = false;
         mode = "2d";
         updateUI();
-        toast("立体地图加载失败，已保留平面地图");
+        toast("3D 地球加载失败，已保留平面地图");
         return;
       }
     } else if (!activate2D()) {
@@ -176,7 +176,7 @@ window.WFMap = (function () {
       btn.hidden = !supported3D;
       if (supported3D) {
         btn.textContent = mode === "3d" ? "切到平面 2D" : "体验立体 3D";
-        btn.setAttribute("aria-label", mode === "3d" ? "切换到平面地图" : "切换到立体地形地图");
+        btn.setAttribute("aria-label", mode === "3d" ? "切换到平面地图" : "切换到 3D 地球地图");
         btn.setAttribute("aria-pressed", mode === "3d" ? "true" : "false");
         btn.classList.toggle("is-on", mode === "3d");
       }

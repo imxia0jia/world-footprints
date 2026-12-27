@@ -10,11 +10,26 @@
 }
 
 .map--3d {
-  background: #060b12;
+  background-color: #02050c;
+  background-image:
+    radial-gradient(1.3px 1.3px at 12% 18%, rgba(255, 255, 255, 0.72) 40%, transparent 100%),
+    radial-gradient(1px 1px at 28% 72%, rgba(255, 255, 255, 0.52) 40%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 52% 12%, rgba(200, 225, 255, 0.78) 40%, transparent 100%),
+    radial-gradient(1px 1px at 68% 84%, rgba(255, 255, 255, 0.52) 40%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 84% 34%, rgba(255, 255, 255, 0.68) 40%, transparent 100%),
+    radial-gradient(1px 1px at 93% 66%, rgba(210, 230, 255, 0.52) 40%, transparent 100%),
+    radial-gradient(1px 1px at 7% 88%, rgba(255, 255, 255, 0.48) 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 38% 46%, rgba(255, 255, 255, 0.42) 40%, transparent 100%),
+    radial-gradient(1px 1px at 77% 58%, rgba(255, 255, 255, 0.42) 40%, transparent 100%),
+    radial-gradient(1px 1px at 18% 56%, rgba(255, 255, 255, 0.38) 40%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 62% 35%, rgba(255, 255, 255, 0.36) 40%, transparent 100%),
+    radial-gradient(circle 310px at 50% 50%, rgba(0, 0, 0, 0) 0 236px, rgba(92, 166, 255, 0.24) 247px, rgba(52, 116, 215, 0.1) 268px, rgba(0, 0, 0, 0) 310px),
+    radial-gradient(circle at 50% 50%, #071325 0%, #03060f 66%, #010308 100%);
+  background-repeat: no-repeat;
 }
 
 .map--3d .maplibregl-canvas {
-  filter: contrast(1.08) brightness(0.95) sepia(0.2) hue-rotate(178deg) saturate(1.18);
+  outline: none;
 }
 
 .map--3d .maplibregl-ctrl-bottom-right {
@@ -193,6 +208,7 @@
   border-radius: 2px;
   background: linear-gradient(to top, rgba(227, 181, 106, 0.08), rgba(227, 181, 106, 0.75) 30%, #ffe9bd 92%, rgba(255, 233, 189, 0));
   box-shadow: 0 0 10px rgba(227, 181, 106, 0.45), 0 0 20px rgba(227, 181, 106, 0.18);
+  filter: drop-shadow(0 0 2px rgba(5, 10, 18, 0.72));
   pointer-events: none;
   transition: width 0.25s, filter 0.25s;
 }
@@ -243,7 +259,7 @@
 .pin--3d:hover .pin-beam,
 .pin--3d.is-active .pin-beam {
   width: 3px;
-  filter: brightness(1.25);
+  filter: brightness(1.25) drop-shadow(0 0 2px rgba(5, 10, 18, 0.72));
 }
 
 .pin--3d.pin--custom .pin-halo {
@@ -275,6 +291,19 @@
 }
 
 @media (max-width: 560px) {
+  .map--3d {
+    background-image:
+      radial-gradient(1.1px 1.1px at 14% 16%, rgba(255, 255, 255, 0.68) 40%, transparent 100%),
+      radial-gradient(1px 1px at 26% 78%, rgba(255, 255, 255, 0.48) 40%, transparent 100%),
+      radial-gradient(1.4px 1.4px at 56% 9%, rgba(200, 225, 255, 0.72) 40%, transparent 100%),
+      radial-gradient(1px 1px at 72% 86%, rgba(255, 255, 255, 0.48) 40%, transparent 100%),
+      radial-gradient(1.2px 1.2px at 87% 28%, rgba(255, 255, 255, 0.64) 40%, transparent 100%),
+      radial-gradient(1px 1px at 94% 68%, rgba(210, 230, 255, 0.48) 40%, transparent 100%),
+      radial-gradient(1px 1px at 8% 62%, rgba(255, 255, 255, 0.42) 40%, transparent 100%),
+      radial-gradient(circle 222px at 50% 50%, rgba(0, 0, 0, 0) 0 162px, rgba(92, 166, 255, 0.24) 174px, rgba(52, 116, 215, 0.1) 194px, rgba(0, 0, 0, 0) 222px),
+      radial-gradient(circle at 50% 50%, #071325 0%, #03060f 66%, #010308 100%);
+  }
+
   .map-foot {
     flex-wrap: wrap;
   }
@@ -285,7 +314,8 @@
   }
 
   .map3d-hint {
-    left: 10px;
+    left: auto;
+    right: 10px;
     top: 10px;
     font-size: 10px;
     padding: 4px 8px;

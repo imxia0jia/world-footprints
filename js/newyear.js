@@ -7,7 +7,7 @@
    · 纯前端确定性计算：零新 SQL、零新表、零请求、不加载外域资源
    · 每个站点的跨年时刻 = 当地 1 月 1 日 00:00（固定偏移 offsetMin）
    · 四态：countdown（倒计时）/ live（正在跨年）/ replay（回放）/ offseason（世界时间轴）
-   · 试演：把所有 24 站压缩成约 10 秒依次点亮，随时可停
+   · 试演：把所有站点压缩成约 10 秒依次点亮，随时可停
    · 任何异常都静默降级为空态，不抛全局错误
    ============================================================ */
 (function () {
@@ -333,24 +333,26 @@
       if (info.next >= 0) {
         sub += " · 下一站 <b>" + esc(st[info.next].name) + "</b> 还有 <b data-live-next>" + fmtHMS(info.moments[info.next] - info.now) + "</b>";
       } else {
-        sub += " · 24 盏灯，全部亮起";
+        sub += " · " + info.total + " 盏灯，全部亮起";
       }
       html += '<p class="ny-live-sub" id="nyLiveSub">' + sub + "</p>";
       return html;
     }
     if (info.phase === "replay") {
       var f = st[0], l = st[st.length - 1];
+      var spanH = Math.round((info.last - info.first) / MS_HOUR);
       return '<p class="ny-cd-label">全程回放 · ' + y + " 世界跨年接力</p>" +
-        '<div class="ny-replay-line">24 盏灯，全部亮起</div>' +
-        '<p class="ny-cd-sub">' + fmtBJ(info.first) + " → " + fmtBJ(info.last) + "（北京时间）· 首尾横跨 18 小时 · 6 个大洲</p>";
+        '<div class="ny-replay-line">' + info.total + " 盏灯，全部亮起</div>" +
+        '<p class="ny-cd-sub">' + fmtBJ(info.first) + " → " + fmtBJ(info.last) + "（北京时间）· 首尾横跨 " + spanH + " 小时 · 6 个大洲</p>";
     }
     /* offseason */
     var nextY = y;
     var firstNext = info.moments.length ? info.moments[0] : momentOf(nextY, st[0].offsetMin);
     var diff = splitCd(firstNext - info.now);
+    var spanH2 = Math.round((info.last - info.first) / MS_HOUR);
     return '<p class="ny-cd-label">下一届世界跨年接力 · ' + y + "</p>" +
       '<div class="ny-off-line">还有 <b id="nyOffDays">' + diff.d + "</b> 天，<b>" + esc(st[0].name) + "</b>先亮起</div>" +
-      '<p class="ny-cd-sub">' + fmtBJ(firstNext) + "（北京时间）第一盏灯亮起 · 24 座地标 · 18 小时</p>";
+      '<p class="ny-cd-sub">' + fmtBJ(firstNext) + "（北京时间）第一盏灯亮起 · " + st.length + " 座地标 · " + spanH2 + " 小时</p>";
   }
 
   /* ============================================================
@@ -464,13 +466,14 @@
     /* 说明小字 */
     var note = byId("nyGridNote");
     if (note) {
+      var spanH3 = Math.round((info.last - info.first) / MS_HOUR);
       note.textContent = info.phase === "countdown"
-        ? "按当地时间跨年的先后排好队：最早悉尼，最晚大峡谷。每张卡片都写着它的北京时间与此刻当地几点。"
+        ? "按当地时间跨年的先后排好队：最早" + st[0].name + "，最晚" + st[st.length - 1].name + "。每张卡片都写着它的北京时间与此刻当地几点。"
         : info.phase === "live"
           ? "同一时区的几座地标会同时点亮——北京时间 00:00，四座中国地标一起跨年。"
           : info.phase === "replay"
-            ? info.edition + " 的第一缕光从悉尼走到大峡谷，用了 18 个小时。点「重看一遍」再走一次。"
-            : "此刻，24 座地标各自是几点；下一届跨年接力从 12 月 31 日 21:00（北京）的悉尼开始。";
+            ? info.edition + " 的第一缕光从" + st[0].name + "走到" + st[st.length - 1].name + "，用了 " + spanH3 + " 个小时。点「重看一遍」再走一次。"
+            : "此刻，" + st.length + " 座地标各自是几点；下一届跨年接力从 " + fmtBJ(info.moments[0]) + "（北京）的" + st[0].name + "开始。";
     }
     var hint = byId("nyTrackHint");
     if (hint) {
@@ -483,7 +486,8 @@
 
     /* 按钮文案 */
     var btn = byId("nyPreviewBtn");
-    if (btn && !state.previewing) btn.textContent = info.phase === "replay" ? "重看一遍 ↻" : "试演一遍 · 18 小时压缩成 10 秒";
+    var spanBtn = Math.round((info.last - info.first) / MS_HOUR);
+    if (btn && !state.previewing) btn.textContent = info.phase === "replay" ? "重看一遍 ↻" : "试演一遍 · " + spanBtn + " 小时压缩成 10 秒";
 
     /* 读屏播报阶段切换 */
     if (state.phaseAnnounced !== info.phase + "|" + info.edition) {
@@ -509,7 +513,7 @@
   }
 
   /* ============================================================
-     八、试演（把 18 小时压缩成约 10 秒）
+     八、试演（把全程压缩成约 10 秒）
      ============================================================ */
   function previewStatuses() {
     var st = state.stations;
@@ -637,7 +641,7 @@
     main.setAttribute("data-phase", "empty");
     main.innerHTML = '<section class="ny-hero"><div class="container"><p class="eyebrow"><span class="eyebrow-dot"></span>NEW YEAR RELAY · 世界跨年接力</p>' +
       '<h1 class="ny-h1">跨年接力的数据<span class="gold">走丢了</span></h1>' +
-      '<p class="ny-desc">24 座地标的跨年时刻暂时没有加载出来。刷新页面再试一次，或者先回首页看看。</p>' +
+      '<p class="ny-desc">这批地标的跨年时刻暂时没有加载出来。刷新页面再试一次，或者先回首页看看。</p>' +
       '<p><a class="btn btn-primary" href="index.html">回首页</a></p></div></section>';
   }
 

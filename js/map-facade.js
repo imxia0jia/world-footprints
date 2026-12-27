@@ -85,6 +85,7 @@ window.WFMap = (function () {
       if (!ok) return false;
     }
     mode = "2d";
+    if (window.WFMap3D && window.WFMap3D.stopCloudDrift) window.WFMap3D.stopCloudDrift();
     window.WFMap2D.refreshSize();
     replay("2d");
     return true;
@@ -127,6 +128,7 @@ window.WFMap = (function () {
     mode = "3d";
     window.WFMap3D.refreshSize();
     replay("3d");
+    if (window.WFMap3D.startCloudDrift) window.WFMap3D.startCloudDrift();
     return true;
   }
 
@@ -317,6 +319,16 @@ window.WFMap = (function () {
     return { active: false, lng: null, lat: null };
   }
 
+  function getClouds() {
+    if (window.WFMap3D && window.WFMap3D.getClouds) return window.WFMap3D.getClouds();
+    return { layer: "clouds", source: "clouds", opacity: 0, lngShift: 0, moving: false };
+  }
+
+  function getStamp() {
+    if (window.WFMap3D && window.WFMap3D.getStamp) return window.WFMap3D.getStamp();
+    return null;
+  }
+
   function initPicker(onPick) {
     if (window.WFMap2D) return window.WFMap2D.initPicker(onPick);
   }
@@ -354,6 +366,8 @@ window.WFMap = (function () {
     getTourRoute: getTourRoute,
     getMeridian: getMeridian,
     getComet: getComet,
+    getClouds: getClouds,
+    getStamp: getStamp,
     initPicker: initPicker,
     refreshPicker: refreshPicker,
     clearPick: clearPick,

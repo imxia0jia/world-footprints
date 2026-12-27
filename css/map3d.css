@@ -288,6 +288,24 @@
   white-space: nowrap;
 }
 
+.map3d-tour-seal {
+  flex: none;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #b8382a, #9c2a1f);
+  border: 1px solid #f0c878;
+  color: #ffe6bd;
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1;
+  font-family: "KaiTi", "STKaiti", "SimSun", serif;
+}
+
 .map3d-tour-meta {
   margin: 4px 0 3px;
   font-size: 11px;
@@ -477,6 +495,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pin-wrap--3d .pin--3d { animation: none; }
   .pin--3d.is-active .pin-halo::after { animation: none; opacity: 0; }
+  .pin--3d.is-active .pin-stamp { animation: none; opacity: 1; transform: translateX(-50%) scale(1); }
 }
 
 .pin--3d .pin-label {
@@ -532,6 +551,56 @@
   bottom: 30px;
 }
 
+.pin-stamp {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--beam-h, 26px) + 18px);
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #b8382a, #9c2a1f);
+  border: 1.5px solid #f0c878;
+  color: #ffe6bd;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  font-family: "KaiTi", "STKaiti", "SimSun", serif;
+  letter-spacing: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) scale(1.7) rotate(-8deg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 10px rgba(184, 56, 42, 0.5);
+}
+
+.pin--3d.is-active .pin-stamp {
+  animation: stampSeal 0.5s ease-out forwards;
+}
+
+@keyframes stampSeal {
+  0% { opacity: 0; transform: translateX(-50%) scale(1.7) rotate(-8deg); }
+  60% { opacity: 1; transform: translateX(-50%) scale(0.96) rotate(2deg); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); }
+}
+
+.pin--3d.pin--visited .pin-halo {
+  filter: brightness(1.25);
+}
+
+.pin--3d.pin--visited .pin-beam::after {
+  box-shadow: 0 0 12px 3px rgba(255, 225, 170, 0.95), 0 0 20px 6px color-mix(in srgb, var(--pin-accent) 55%, transparent);
+}
+
+.pin--3d.is-night .pin-halo {
+  filter: brightness(1.15);
+}
+
+.pin--3d.is-night .pin-beam {
+  filter: brightness(1.12) drop-shadow(0 0 2px rgba(5, 10, 18, 0.72));
+}
+
 @media (max-width: 560px) {
   .map--3d {
     background-image:
@@ -581,6 +650,17 @@
 
   .map3d-tour-place {
     font-size: 15px;
+  }
+
+  .pin-stamp {
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+  }
+
+  .map3d-tour-seal {
+    width: 16px;
+    height: 16px;
   }
 
   .map-tour {

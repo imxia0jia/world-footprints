@@ -49,6 +49,25 @@
     });
   }
 
+  /* ---- 主导航注入「跨年接力」入口（各页 rail-nav 统一补齐，避免逐页改 HTML） ---- */
+  function injectRail() {
+    var nav = $(".rail-nav");
+    if (!nav) return;
+    if (nav.querySelector('a[data-nav="newyear"]')) return;
+    var a = document.createElement("a");
+    a.className = "rail-item";
+    a.href = "newyear.html";
+    a.setAttribute("data-nav", "newyear");
+    if (/newyear\.html$/i.test(location.pathname)) {
+      a.classList.add("is-active");
+      a.setAttribute("aria-current", "page");
+    }
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l1.9 5.4L19.5 10l-5.6 1.6L12 17l-1.9-5.4L4.5 10l5.6-1.6z" stroke-linejoin="round"/><circle cx="19" cy="18" r="1.6"/></svg><span>跨年接力</span>';
+    var anchor = nav.querySelector('[data-nav="guides"]');
+    if (anchor && anchor.nextSibling) nav.insertBefore(a, anchor.nextSibling);
+    else nav.appendChild(a);
+  }
+
   /* ---- 滚动入场 ---- */
   function bindReveal() {
     var items = document.querySelectorAll(".reveal");
@@ -222,6 +241,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     bindHeader();
     bindNav();
+    injectRail();
     bindTopSearch();
     bindReveal();
     bindToTop();

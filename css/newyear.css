@@ -1,6 +1,6 @@
 /* ============================================================
    v3.1 · 「世界跨年接力」页面样式（css/newyear.css）
-   newyear.html 专用：深夜金灯 + 24 站时间轴 + 站点卡片
+   newyear.html 专用：深夜金灯 + 36 站时间轴 + 站点卡片
    依赖 css/style.css 的设计变量与通用组件（.container / .btn / .eyebrow / .section-index）
    ============================================================ */
 
@@ -308,9 +308,9 @@
 
 .ny-track {
   display: grid;
-  grid-template-columns: repeat(24, minmax(0, 1fr));
+  grid-template-columns: repeat(36, minmax(0, 1fr));
   gap: 6px;
-  min-width: 1010px;
+  min-width: 1500px;
 }
 
 .ny-cell {
@@ -431,7 +431,7 @@
   line-height: 1.8;
 }
 
-/* ---------- 24 站卡片 ---------- */
+/* ---------- 36 站卡片 ---------- */
 .ny-grid-sec {
   padding: 26px 0 40px;
 }

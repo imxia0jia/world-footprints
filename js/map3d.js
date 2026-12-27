@@ -31,6 +31,8 @@ window.WFMap3D = (function () {
   let cometLeg = [];
   let cometLng = null;
   let cometLat = null;
+  let cloudShift = 0;
+  let cloudTimer = 0;
 
   const entries = [];
   const markers = {};
@@ -242,6 +244,22 @@ window.WFMap3D = (function () {
     };
   }
 
+  function beadsData(lng) {
+    const lats = [23.5, -23.5, 66.5, -66.5];
+    const points = [];
+    [lng, wrapLng(lng + 180)].forEach(function (lon) {
+      lats.forEach(function (lat) {
+        points.push([lon, lat]);
+      });
+    });
+    return {
+      type: "FeatureCollection",
+      features: points.map(function (c) {
+        return { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: c } };
+      })
+    };
+  }
+
   function cometData(lng, lat) {
     return { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [lng, lat] } };
   }
@@ -392,6 +410,11 @@ window.WFMap3D = (function () {
           maxzoom: 13,
           attribution: TERRAIN_ATTR
         },
+        clouds: {
+          type: "image",
+          url: "assets/img/clouds-equirect.png",
+          coordinates: [[-180, 84], [180, 84], [180, -84], [-180, -84]]
+        },
         nightPoly: {
           type: "geojson",
           data: nightPolygon(sun)
@@ -423,6 +446,10 @@ window.WFMap3D = (function () {
         meridian: {
           type: "geojson",
           data: meridianData(antiSolar)
+        },
+        meridianBeads: {
+          type: "geojson",
+          data: beadsData(antiSolar)
         },
         tourPlan: {
           type: "geojson",
@@ -464,6 +491,16 @@ window.WFMap3D = (function () {
             "hillshade-accent-color": "#24364a",
             "hillshade-illumination-direction": 315,
             "hillshade-illumination-anchor": "map"
+          }
+        },
+        {
+          id: "clouds",
+          type: "raster",
+          source: "clouds",
+          paint: {
+            "raster-opacity": ["interpolate", ["linear"], ["zoom"], 0, 0.30, 1.6, 0.36, 2.6, 0.26, 4, 0.08],
+            "raster-fade-duration": 0,
+            "raster-resampling": "linear"
           }
         },
         {
@@ -602,6 +639,19 @@ window.WFMap3D = (function () {
             "line-width": 1.1,
             "line-dasharray": [3, 4],
             "line-opacity": 0.35
+          }
+        },
+        {
+          id: "meridian-beads",
+          type: "circle",
+          source: "meridianBeads",
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 1.6, 3, 2.8],
+            "circle-color": "#ffe6bd",
+            "circle-stroke-color": "#f0c878",
+            "circle-stroke-width": 1,
+            "circle-stroke-opacity": 0.5,
+            "circle-opacity": 0.85
           }
         },
         {
@@ -750,6 +800,13 @@ window.WFMap3D = (function () {
       }
       const lightSrc = map.getSource("lights");
       if (lightSrc) lightSrc.setData(cityLights(sun));
+      Object.keys(markers).forEach(function (id) {
+        const item = markers[id];
+        if (!item || !item.el) return;
+        const lm = (window.LANDMARKS || []).find(function (x) { return x.id === id; });
+        if (!lm) return;
+        item.el.classList.toggle("is-night", sunAltitude(lm.lng, lm.lat, sun) < 0);
+      });
       if (!activeId && currentContinent === "全部") {
         animateMeridian(wrapLng(sun.lng + 180));
       }
@@ -759,6 +816,8 @@ window.WFMap3D = (function () {
   function setMeridianData() {
     const src = map && map.getSource("meridian");
     if (src) src.setData(meridianData(meridianLng));
+    const beadSrc = map && map.getSource("meridianBeads");
+    if (beadSrc) beadSrc.setData(beadsData(meridianLng));
   }
 
   function setMeridian(lng) {
@@ -859,6 +918,7 @@ window.WFMap3D = (function () {
       '<span class="pin-halo"></span>' +
       '<span class="pin-dot"></span>' +
       '<span class="pin-label">' + escapeHtml(lm.name) + "</span>" +
+      '<b class="pin-stamp" aria-hidden="true"></b>' +
       "</div>";
 
     const marker = new window.maplibregl.Marker({ element: wrap, anchor: "bottom", opacityWhenCovered: 0 })
@@ -871,6 +931,8 @@ window.WFMap3D = (function () {
     });
 
     const pin = wrap.querySelector(".pin");
+    const stamp = pin.querySelector(".pin-stamp");
+    if (stamp && lm.stamp) stamp.textContent = lm.stamp;
     markers[lm.id] = { marker: marker, el: pin };
     entries.push({
       marker: marker,
@@ -999,6 +1061,8 @@ window.WFMap3D = (function () {
     const bar = document.getElementById("map3dTourBar");
     const n = String(tourIdx + 1).padStart(2, "0");
     const total = String(tourList.length).padStart(2, "0");
+    const seal = card.querySelector(".map3d-tour-seal");
+    if (seal) seal.textContent = lm.stamp || "";
     if (idx) idx.textContent = n + " / " + total;
     if (place) place.textContent = lm.name;
     if (meta) meta.textContent = localTourMeta(lm);
@@ -1249,6 +1313,7 @@ window.WFMap3D = (function () {
       }
       setTimeout(collapseAttrib, 0);
       startOrbit();
+      startCloudDrift();
     });
     map.on("resize", function () {
       setTimeout(collapseAttrib, 0);
@@ -1416,6 +1481,7 @@ window.WFMap3D = (function () {
       const h = 20 + Math.min(n, 10) * 3.2;
       item.el.style.setProperty("--beam-h", h.toFixed(1) + "px");
       item.el.classList.toggle("has-posts", n > 0);
+      item.el.classList.toggle("pin--visited", n > 0);
     });
 
     (groups || lastGroups || []).forEach(function (group) {
@@ -1474,11 +1540,62 @@ window.WFMap3D = (function () {
   }
 
   function getMeridian() {
-    return { lng: meridianLng, layers: ["meridian-glow", "meridian-dash", "meridian-core"] };
+    return { lng: meridianLng, layers: ["meridian-glow", "meridian-dash", "meridian-beads", "meridian-core"] };
+  }
+
+  function getStamp() {
+    if (!activeId) return null;
+    const lm = (window.LANDMARKS || []).find(function (x) {
+      return x.id === activeId;
+    });
+    if (!lm) return null;
+    return { id: lm.id, char: lm.stamp || "" };
   }
 
   function getComet() {
     return { active: cometActive, lng: cometLng, lat: cometLat };
+  }
+
+  function cloudOpacityAt(z) {
+    if (z <= 1.6) {
+      const t = Math.max(0, Math.min(1, z / 1.6));
+      return 0.30 + (0.34 - 0.30) * t;
+    }
+    const t = Math.max(0, Math.min(1, (z - 1.6) / 1.4));
+    return 0.34 - (0.34 - 0.24) * t;
+  }
+
+  function applyCloudShift() {
+    const src = map && map.getSource("clouds");
+    if (!src || !src.setCoordinates) return;
+    const off = cloudShift;
+    src.setCoordinates([[-180 + off, 84], [180 + off, 84], [180 + off, -84], [-180 + off, -84]]);
+  }
+
+  function startCloudDrift() {
+    if (cloudTimer || reduceMotion()) return;
+    cloudTimer = window.setInterval(function () {
+      cloudShift = (cloudShift + 0.5) % 360;
+      applyCloudShift();
+    }, 3200);
+  }
+
+  function stopCloudDrift() {
+    if (cloudTimer) {
+      window.clearInterval(cloudTimer);
+      cloudTimer = 0;
+    }
+  }
+
+  function getClouds() {
+    const z = map ? map.getZoom() : 0;
+    return {
+      layer: "clouds",
+      source: "clouds",
+      opacity: Math.round(cloudOpacityAt(z) * 100) / 100,
+      lngShift: Math.round(cloudShift * 100) / 100,
+      moving: !reduceMotion()
+    };
   }
 
   return {
@@ -1501,6 +1618,10 @@ window.WFMap3D = (function () {
     getTourRoute: getTourRoute,
     getMeridian: getMeridian,
     getComet: getComet,
+    getClouds: getClouds,
+    getStamp: getStamp,
+    startCloudDrift: startCloudDrift,
+    stopCloudDrift: stopCloudDrift,
     isSupported: isSupported
   };
 })();

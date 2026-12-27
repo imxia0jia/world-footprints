@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="2027 世界跨年接力：从最早跨年的悉尼歌剧院，到最晚迎来新年的科罗拉多大峡谷——24 座地标、6 个大洲、横跨 18 个小时，跟着时区一盏一盏亮起来。" />
+  <meta name="description" content="2027 世界跨年接力：从最早跨年的米尔福德峡湾，到最晚迎来新年的波拉波拉——36 座地标、6 个大洲、30 个国家、横跨 23 个小时，跟着时区一盏一盏亮起来。" />
   <meta name="theme-color" content="#070c14" />
   <title>2027 世界跨年接力 · 世界留言簿 · 世界足迹</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070c14' stroke='%23e3b56a' stroke-width='2'/%3E%3Cpath d='M32 18c-6 0-10 4.6-10 10.4 0 7.4 10 17.6 10 17.6s10-10.2 10-17.6C42 22.6 38 18 32 18z' fill='%23e3b56a'/%3E%3C/svg%3E" />
@@ -16,7 +16,7 @@
 <body>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- ============ 左侧竖排导航（不新增主导航项；跨年接力是首页节日位 + 页脚进入的轻页面） ============ -->
+  <!-- ============ 左侧竖排导航（跨年接力入口由 js/site.js 统一注入导航，另保留页脚链接） ============ -->
   <aside class="rail" id="siteRail" aria-label="站点导航">
     <a class="rail-logo" href="index.html" aria-label="世界足迹 首页"><span>足</span></a>
 
@@ -104,36 +104,36 @@
         <p class="eyebrow"><span class="eyebrow-dot"></span>NEW YEAR RELAY · <span id="nyEyebrowYear">2027</span> 世界跨年接力</p>
         <h1 class="ny-h1" id="nyTitle">世界正在，<span class="gold">等一场跨年</span></h1>
         <p class="ny-desc">
-          从最早跨年的悉尼歌剧院，到最晚迎来新年的科罗拉多大峡谷——<b>24 座地标、6 个大洲、横跨 18 个小时</b>。
+          从最早跨年的米尔福德峡湾，到最晚迎来新年的波拉波拉——<b>36 座地标、6 个大洲、30 个国家、横跨 23 个小时</b>。
           当每一座地标走到当地 1 月 1 日 00:00，它就亮起一盏灯。世界，就这样沿着时区一盏一盏亮起来。
         </p>
 
         <div class="ny-hero-panel" id="nyHeroPanel">
-          <p class="ny-cd-label">距第一盏灯亮起 · 悉尼歌剧院</p>
+          <p class="ny-cd-label">距第一盏灯亮起 · 米尔福德峡湾</p>
           <div class="ny-cd-blocks" role="timer" aria-label="距跨年接力开始">
             <div class="ny-cd-b"><b data-cd="d">—</b><span>天</span></div>
             <div class="ny-cd-b"><b data-cd="h">—</b><span>时</span></div>
             <div class="ny-cd-b"><b data-cd="m">—</b><span>分</span></div>
             <div class="ny-cd-b"><b data-cd="s">—</b><span>秒</span></div>
           </div>
-          <p class="ny-cd-sub">最早悉尼歌剧院 2026.12.31 21:00 → 最晚大峡谷 2027.01.01 15:00（均为北京时间）</p>
+          <p class="ny-cd-sub">最早米尔福德峡湾 2026.12.31 19:00 → 最晚波拉波拉 2027.01.01 18:00（均为北京时间）</p>
         </div>
 
         <div class="ny-hero-actions">
-          <button type="button" class="btn btn-primary" id="nyPreviewBtn">试演一遍 · 18 小时压缩成 10 秒</button>
+          <button type="button" class="btn btn-primary" id="nyPreviewBtn">试演一遍 · 23 小时压缩成 10 秒</button>
           <a class="btn btn-ghost" href="landmarks.html">去地标图鉴</a>
         </div>
 
         <div class="ny-figures" aria-label="跨年接力数字">
-          <div><b>24</b><span>座地标</span></div>
+          <div><b>36</b><span>座地标</span></div>
           <div><b>6</b><span>个大洲</span></div>
-          <div><b>18</b><span>小时接力</span></div>
-          <div><b>24</b><span>句原创祝福</span></div>
+          <div><b>23</b><span>小时接力</span></div>
+          <div><b>36</b><span>句原创祝福</span></div>
         </div>
       </div>
     </section>
 
-    <!-- 光路：24 盏灯 -->
+    <!-- 光路：36 盏灯 -->
     <section class="ny-track-sec" aria-labelledby="nyTrackTitle">
       <div class="container">
         <div class="ny-sec-head">
@@ -142,33 +142,33 @@
             <h2 id="nyTrackTitle">沿着时区，一盏一盏亮起来</h2>
           </div>
           <div class="ny-progress">
-            <p class="ny-progress-txt" id="nyLitTxt">已点亮 <b id="nyLit">0</b> / <span id="nyTotal">24</span></p>
-            <div class="ny-bar" id="nyBarWrap" role="progressbar" aria-label="已点亮盏数" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><i id="nyBar"></i></div>
+            <p class="ny-progress-txt" id="nyLitTxt">已点亮 <b id="nyLit">0</b> / <span id="nyTotal">36</span></p>
+            <div class="ny-bar" id="nyBarWrap" role="progressbar" aria-label="已点亮盏数" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0"><i id="nyBar"></i></div>
           </div>
         </div>
         <div class="ny-track-scroll">
-          <div class="ny-track" id="nyTrack" role="list" aria-label="24 站接力光路"></div>
+          <div class="ny-track" id="nyTrack" role="list" aria-label="36 站接力光路"></div>
         </div>
         <p class="ny-track-hint" id="nyTrackHint">点任意一盏灯，跳到它的那一站。</p>
       </div>
     </section>
 
-    <!-- 24 站卡片 -->
+    <!-- 36 站卡片 -->
     <section class="ny-grid-sec" aria-labelledby="nyGridTitle">
       <div class="container">
         <div class="ny-sec-head ny-sec-head--grid">
           <div>
-            <p class="section-index">24 STATIONS · 24 站</p>
-            <h2 id="nyGridTitle">24 座地标，24 次零点</h2>
+            <p class="section-index">36 STATIONS · 36 站</p>
+            <h2 id="nyGridTitle">36 座地标，36 次零点</h2>
           </div>
-          <p class="ny-grid-note" id="nyGridNote">按当地时间跨年的先后排好队：最早悉尼，最晚大峡谷。</p>
+          <p class="ny-grid-note" id="nyGridNote">按当地时间跨年的先后排好队：最早米尔福德峡湾，最晚波拉波拉。</p>
         </div>
 
         <noscript>
           <div class="ny-noscript">
-            <b>需要启用 JavaScript 才能查看 24 站的跨年时刻。</b><br />
-            倒计时、光路和 24 张站点卡片都在浏览器端实时计算；当前浏览器禁用了脚本，所以下方暂时是空的。
-            可以先到 <a href="landmarks.html">地标图鉴</a> 看看 24 处地标，或回 <a href="index.html">首页</a> 逛逛；启用 JavaScript 后再回来就好。
+            <b>需要启用 JavaScript 才能查看 36 站的跨年时刻。</b><br />
+            倒计时、光路和 36 张站点卡片都在浏览器端实时计算；当前浏览器禁用了脚本，所以下方暂时是空的。
+            可以先到 <a href="landmarks.html">地标图鉴</a> 看看 36 处地标，或回 <a href="index.html">首页</a> 逛逛；启用 JavaScript 后再回来就好。
           </div>
         </noscript>
 
@@ -176,7 +176,7 @@
 
         <p class="ny-foot-note">
           跨年时刻按 1 月 1 日当地标准时 / 夏令时的固定偏移计算（精确到分钟）；同一时区的多座地标会同时亮起。
-          24 句祝福为世界足迹原创，仅作新年祝福。
+          36 句祝福为世界足迹原创，仅作新年祝福。
         </p>
       </div>
     </section>

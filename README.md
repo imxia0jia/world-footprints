@@ -175,7 +175,7 @@ node e2e-v2-local.js
 > 当前实测（2026-12-27 · v3.9 验收口径）：`verify` 语法 **36/36**（js 32 + data 4）、本地 E2E **261/261**（§12 攻略入口 23 条含 12.15b；§22 单站攻略页 10 条；§23 攻略海报 7 条；§16 跨年接力 13 条、§17 印章工坊 12 条、§18 前人便签 13 条、§19 足迹盲盒 11 条、§20 世界邮票 12 条、§21 那年今日 14 条继续通过）、console error 0；截图 `.qa/shots-v39/`（海报成图 3 张 + 桌面 / 窄屏截图）；打包：zip 8.57 MB / 173 文件（泄漏检查通过），桌面副本 173 文件 / 10.96 MB（`node scripts/pack.mjs --sync-desktop`，2026-12-27）。
 > 定时巡检：可用豆包「定时任务」每天固定时间跑一条：`cd 项目目录 && node scripts/healthcheck.mjs --quiet`，失败时让它把异常项发出来。
 > 前置：本机有 Node 20+；`.qa/node_modules`（playwright-core）与 Edge 浏览器（仅 E2E 需要）；云端巡检需要能访问 supabase.co。
-> 部署信息（2026-12-26）：GitHub 仓库 <https://github.com/imxia0jia/world-footprints> 已建好，GitHub Pages 已上线 <https://imxia0jia.github.io/world-footprints/>；v2.7（`a5b5bbc`）→ v2.8（`0fc5fd4`）→ v2.9 → v3.0 → v3.1（`05f8bbc`）→ v3.2（`42fc89c`）→ v3.3（`85f821f`）→ v3.4（`ef7e76f`）→ v3.5（`0248668`）→ v3.6（`cd942e3`）→ v3.7 第 1 步（`81ed3ad`）→ v3.8（`dd32a57`）已推送，主分支 push 后由 GitHub Pages 自动发布（Vercel / Netlify 作为可选备用，尚未绑定）。
+> 部署信息（2026-12-27）：GitHub 仓库 <https://github.com/imxia0jia/world-footprints> 已建好，GitHub Pages 已上线 <https://imxia0jia.github.io/world-footprints/>；v2.7（`a5b5bbc`）→ v2.8（`0fc5fd4`）→ v2.9 → v3.0 → v3.1（`05f8bbc`）→ v3.2（`42fc89c`）→ v3.3（`85f821f`）→ v3.4（`ef7e76f`）→ v3.5（`0248668`）→ v3.6（`cd942e3`）→ v3.7 第 1 步（`81ed3ad`）→ v3.8（`dd32a57`）→ v3.9（`bf87e7e`）已推送，主分支 push 后由 GitHub Pages 自动发布（Vercel / Netlify 作为可选备用，尚未绑定）。
 
 ---
 

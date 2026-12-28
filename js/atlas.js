@@ -9,11 +9,37 @@
     rows: [],
     active: "全部",
     keyword: "",
+    sort: "default",
+    favOnly: false,
+    favs: [],
     current: null,
     shots: [],
     lbIndex: 0,
     loadFailed: false
   };
+
+  const FAV_KEY = "wf_atlas_favs_v1";
+  const CONT_ORDER = ["亚洲", "欧洲", "非洲", "北美洲", "南美洲", "大洋洲", "其他"];
+
+  function loadFavs() {
+    let stored = [];
+    try {
+      const raw = window.localStorage ? window.localStorage.getItem(FAV_KEY) : null;
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) stored = parsed.filter(function (x) { return typeof x === "string" && x; });
+    } catch (e) {
+      stored = [];
+    }
+    return stored;
+  }
+
+  function persistFavs() {
+    try {
+      if (window.localStorage) window.localStorage.setItem(FAV_KEY, JSON.stringify(state.favs));
+    } catch (e) {
+      /* 存储不可用时回退内存态 */
+    }
+  }
 
   function $(sel, root) {
     return (root || document).querySelector(sel);
@@ -116,15 +142,95 @@
       .join("");
   }
 
+  /* ================= 收藏 ================= */
+  function isFav(id) {
+    return state.favs.indexOf(id) !== -1;
+  }
+
+  function toggleFav(id) {
+    const i = state.favs.indexOf(id);
+    if (i === -1) state.favs.push(id);
+    else state.favs.splice(i, 1);
+    persistFavs();
+    renderFavUI();
+    renderGrid();
+    syncModalFav();
+  }
+
   /* ================= 卡片 ================= */
+  function applySort(arr) {
+    const indexed = arr.map(function (lm, i) { return { lm: lm, i: i }; });
+    if (state.sort === "alpha") {
+      indexed.sort(function (a, b) {
+        return String(a.lm.en || "").localeCompare(String(b.lm.en || "")) || a.i - b.i;
+      });
+    } else if (state.sort === "continent") {
+      indexed.sort(function (a, b) {
+        const ca = CONT_ORDER.indexOf(a.lm.continent);
+        const cb = CONT_ORDER.indexOf(b.lm.continent);
+        return (ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb) || a.i - b.i;
+      });
+    } else if (state.sort === "photos") {
+      indexed.sort(function (a, b) {
+        return photoCountOf(b.lm.id) - photoCountOf(a.lm.id) || a.i - b.i;
+      });
+    }
+    return indexed.map(function (x) { return x.lm; });
+  }
+
   function filtered() {
     const kw = state.keyword.trim().toLowerCase();
-    return list().filter(function (lm) {
+    const base = list().filter(function (lm) {
       if (state.active !== "全部" && lm.continent !== state.active) return false;
+      if (state.favOnly && !isFav(lm.id)) return false;
       if (!kw) return true;
       const hay = [lm.name, lm.en, lm.country, lm.continent, lm.spot].join(" ").toLowerCase();
       return hay.indexOf(kw) >= 0;
     });
+    return applySort(base);
+  }
+
+  function filteredIds() {
+    return filtered().map(function (lm) { return lm.id; });
+  }
+
+  function setSort(key) {
+    if (["default", "continent", "alpha", "photos"].indexOf(key) !== -1) state.sort = key;
+    const sortSel = $("#atlasSort");
+    if (sortSel) sortSel.value = state.sort;
+    renderGrid();
+  }
+
+  function setFavOnly(v) {
+    state.favOnly = !!v;
+    renderFavUI();
+    renderGrid();
+  }
+
+  function reset() {
+    state.keyword = "";
+    state.active = "全部";
+    state.favOnly = false;
+    state.sort = "default";
+    const search = $("#atlasSearch");
+    if (search) search.value = "";
+    const sortSel = $("#atlasSort");
+    if (sortSel) sortSel.value = "default";
+    renderTabs();
+    renderFavUI();
+    renderGrid();
+  }
+
+  function renderFavUI() {
+    const btn = $("#atlasFavOnly");
+    const count = $("#atlasFavCount");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(state.favOnly));
+      btn.classList.toggle("is-on", state.favOnly);
+      const star = btn.querySelector(".afo-star");
+      if (star) star.textContent = state.favOnly ? "★" : "☆";
+    }
+    if (count) count.textContent = String(state.favs.length);
   }
 
   function renderGrid() {
@@ -132,13 +238,28 @@
     if (!grid) return;
 
     const items = filtered();
-    $("#atlasNone").hidden = items.length > 0;
+    const noneBox = $("#atlasNone");
+    if (noneBox) {
+      noneBox.hidden = items.length > 0;
+      const p = noneBox.querySelector("p");
+      if (p) {
+        if (state.favOnly && state.favs.length === 0) {
+          p.textContent = "还没有收藏的地方——点卡片上的 ☆ 把想去的地方收进来。";
+        } else if (state.favOnly) {
+          p.textContent = "当前大洲或关键词下没有已收藏的地方，换个筛选，或先收藏一处。";
+        } else {
+          p.textContent = "没有匹配的地方，换个关键词或大洲试试。";
+        }
+      }
+    }
 
     grid.innerHTML = items
       .map(function (lm) {
         const n = photoCountOf(lm.id);
+        const fav = isFav(lm.id);
         return (
-          '<button type="button" class="atlas-card" data-lm="' + esc(lm.id) + '">' +
+          '<div class="atlas-item' + (fav ? " is-fav" : "") + '">' +
+          '<button type="button" class="atlas-card" data-lm="' + esc(lm.id) + '" aria-label="打开 ' + esc(lm.name) + " 的详情\">" +
           "<figure>" +
           '<img src="' + esc((window.WFNet && window.WFNet.safeMediaUrl ? window.WFNet.safeMediaUrl(lm.cover) : lm.cover)) + '" alt="' + esc(lm.name) + '" loading="lazy">' +
           '<span class="ac-no">' + noOf(lm) + "</span>" +
@@ -148,7 +269,11 @@
           '<span class="ac-en">' + esc(lm.en) + "</span>" +
           '<div class="ac-meta"><span>' + esc(lm.country) + " · " + esc(lm.continent) + "</span>" +
           "<span>已有 <b>" + n + "</b> 张留影</span></div>" +
-          "</figcaption></figure></button>"
+          "</figcaption></figure></button>" +
+          '<button type="button" class="atlas-fav' + (fav ? " is-on" : "") + '" data-fav="' + esc(lm.id) + '"' +
+          ' aria-pressed="' + String(fav) + '" aria-label="' + (fav ? "取消收藏" : "收藏") + " " + esc(lm.name) + '">' +
+          (fav ? "★" : "☆") + "</button>" +
+          "</div>"
         );
       })
       .join("");
@@ -221,6 +346,21 @@
   }
 
   /* ================= 详情 ================= */
+  function syncModalFav() {
+    const b = $("#amFav");
+    if (!b) return;
+    if (!state.current) {
+      b.setAttribute("aria-pressed", "false");
+      b.classList.remove("is-on");
+      b.textContent = "☆ 收藏";
+      return;
+    }
+    const f = isFav(state.current.id);
+    b.setAttribute("aria-pressed", String(f));
+    b.classList.toggle("is-on", f);
+    b.textContent = f ? "★ 已收藏" : "☆ 收藏";
+  }
+
   function openModal(id) {
     const lm = list().find(function (x) {
       return x.id === id;
@@ -228,6 +368,7 @@
     if (!lm) return;
 
     state.current = lm;
+    syncModalFav();
 
     $("#amCover").src = (window.WFNet && window.WFNet.safeMediaUrl ? window.WFNet.safeMediaUrl(lm.cover) : lm.cover);
     $("#amCover").alt = lm.name;
@@ -292,8 +433,11 @@
       if (window.WFUI) window.WFUI.toast(window.WFNet ? window.WFNet.friendlyError(err, "读取图鉴") : "读取数据失败，稍后再试");
     }
 
+    state.favs = loadFavs();
+
     renderFigures();
     renderTabs();
+    renderFavUI();
     renderGrid();
 
     /* 大洲筛选 */
@@ -316,19 +460,55 @@
       }, 140);
     });
 
+    /* 排序 */
+    const sortSel = $("#atlasSort");
+    if (sortSel) {
+      sortSel.addEventListener("change", function () {
+        state.sort = sortSel.value;
+        renderGrid();
+      });
+    }
+
+    /* 只看收藏 */
+    const favOnlyBtn = $("#atlasFavOnly");
+    if (favOnlyBtn) {
+      favOnlyBtn.addEventListener("click", function () {
+        state.favOnly = !state.favOnly;
+        renderFavUI();
+        renderGrid();
+      });
+    }
+
     $("#atlasReset").addEventListener("click", function () {
       state.keyword = "";
       state.active = "全部";
+      state.favOnly = false;
+      state.sort = "default";
       if (search) search.value = "";
+      if (sortSel) sortSel.value = "default";
       renderTabs();
+      renderFavUI();
       renderGrid();
     });
 
-    /* 打开 / 关闭详情 */
+    /* 打开 / 关闭详情；收藏开关只切收藏，不打开详情 */
     $("#atlasGrid").addEventListener("click", function (e) {
+      const fav = e.target.closest("[data-fav]");
+      if (fav) {
+        toggleFav(fav.getAttribute("data-fav"));
+        return;
+      }
       const card = e.target.closest("[data-lm]");
       if (card) openModal(card.getAttribute("data-lm"));
     });
+
+    /* 详情弹窗里的收藏 */
+    const amFav = $("#amFav");
+    if (amFav) {
+      amFav.addEventListener("click", function () {
+        if (state.current) toggleFav(state.current.id);
+      });
+    }
 
     /* 详情里的留影 → 大图 */
     $("#amStripList").addEventListener("click", function (e) {
@@ -373,4 +553,16 @@
     const preset = new URLSearchParams(location.search).get("lm") || (hashId ? decodeURIComponent(hashId) : "");
     if (preset) setTimeout(function () { openModal(preset); }, 200);
   });
+
+  window.WFAtlas = {
+    state: state,
+    setSort: setSort,
+    setFavOnly: setFavOnly,
+    toggleFav: toggleFav,
+    isFav: isFav,
+    favs: function () { return state.favs.slice(); },
+    filtered: filtered,
+    filteredIds: filteredIds,
+    reset: reset
+  };
 })();

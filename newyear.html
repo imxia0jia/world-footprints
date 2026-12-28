@@ -133,6 +133,34 @@
       </div>
     </section>
 
+    <!-- 我的时区零点倒计时 -->
+    <section class="ny-tz" id="nyTz" aria-label="我的时区零点倒计时" data-state="before">
+      <div class="container">
+        <div class="ny-tz-head">
+          <p class="section-index">MY ZERO · 你的零点</p>
+          <h2 id="nyTzTitle">你这边，几点跨年</h2>
+        </div>
+        <div class="ny-tz-grid">
+          <div class="ny-tz-card ny-tz-clock-card">
+            <p class="ny-tz-row">
+              <span class="ny-tz-name" id="nyTzName">—</span>
+              <span class="ny-tz-offset" id="nyTzOffset">—</span>
+            </p>
+            <p class="ny-tz-clock" id="nyTzClock" aria-live="off">--:--:--</p>
+            <p class="ny-tz-cd-label" id="nyTzCdLabel">距你的零点</p>
+            <p class="ny-tz-cd" id="nyTzCd" aria-live="off">
+              <span class="ny-tz-days" id="nyTzDays">0</span><span class="ny-tz-days-unit">天</span>
+              <span class="ny-tz-hms" id="nyTzHms">--:--:--</span>
+            </p>
+          </div>
+          <div class="ny-tz-card ny-tz-lit-card">
+            <p class="ny-tz-lit-line" id="nyTzLit">你的零点亮起时，已有 <b id="nyTzLitNum">0</b> 盏灯亮着</p>
+            <p class="ny-tz-lit-note" id="nyTzLitNote"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 光路：36 盏灯 -->
     <section class="ny-track-sec" aria-labelledby="nyTrackTitle">
       <div class="container">

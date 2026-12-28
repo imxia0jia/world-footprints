@@ -716,6 +716,133 @@
   text-decoration: underline;
 }
 
+/* ---------- 我的时区零点 ---------- */
+.ny-tz {
+  padding: 46px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ny-tz-head {
+  margin-bottom: 18px;
+}
+
+.ny-tz-head .section-index {
+  margin: 0 0 8px;
+}
+
+.ny-tz-head h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+}
+
+.ny-tz-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+}
+
+.ny-tz-card {
+  padding: 22px 24px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(227, 181, 106, 0.1), rgba(14, 24, 38, 0.9) 46%, var(--bg-card));
+  box-shadow: var(--shadow);
+}
+
+.ny-tz-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.ny-tz-name {
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.ny-tz-offset {
+  color: var(--gold);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-tz-clock {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1.05;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-tz-cd-label {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+
+.ny-tz-cd {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.ny-tz-days {
+  font-family: var(--font-serif);
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-tz-days-unit {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ny-tz-hms {
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-tz-lit-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ny-tz-lit-line {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.ny-tz-lit-line b {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-tz-lit-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.ny-tz.is-after .ny-tz-cd-label {
+  color: var(--teal);
+}
+
 /* ---------- 动画 ---------- */
 @keyframes nyPulse {
   0% { box-shadow: 0 0 0 0 rgba(227, 181, 106, 0.55); }
@@ -752,6 +879,9 @@
   }
   .ny-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ny-tz-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -799,6 +929,12 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
+  }
+  .ny-tz-card {
+    padding: 16px 16px 14px;
+  }
+  .ny-tz-clock {
+    font-size: 1.9rem;
   }
 }
 

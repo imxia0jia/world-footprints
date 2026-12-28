@@ -21,6 +21,7 @@
   var state = {
     ready: false,
     nowOverride: null,
+    tzOffsetOverride: null,
     stations: [],
     info: null,
     edition: 0,
@@ -76,6 +77,21 @@
     state.heroKey = "";
     if (state.ready && !state.previewing) render();
     return true;
+  }
+
+  /* 用户本地偏移（分钟，东正西负）；override 仅内存，不写 URL / localStorage */
+  function resolveTzOffsetMin(ms) {
+    if (typeof state.tzOffsetOverride === "number" && isFinite(state.tzOffsetOverride)) return state.tzOffsetOverride;
+    var base = typeof ms === "number" && isFinite(ms) ? ms : nowMs();
+    return -new Date(base).getTimezoneOffset();
+  }
+
+  function fmtTzLabel(off) {
+    var sign = off >= 0 ? "+" : "-";
+    var a = Math.abs(off);
+    var h = Math.floor(a / 60);
+    var m = a % 60;
+    return "UTC" + sign + pad2(h) + ":" + pad2(m);
   }
 
   /* ============================================================
@@ -194,6 +210,50 @@
     };
   }
 
+  /* 我的零点：当前届 1 月 1 日 00:00 在本地偏移下的 UTC 时刻 */
+  function getMyZero(tzOffsetMin, nowParam) {
+    var now = (typeof nowParam === "number" && isFinite(nowParam)) ? nowParam : nowMs();
+    var off = (typeof tzOffsetMin === "number" && isFinite(tzOffsetMin)) ? Math.round(tzOffsetMin) : resolveTzOffsetMin(now);
+    var zone = "";
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { zone = ""; }
+    if (!zone) zone = "本地时区";
+    var st = state.stations.length ? state.stations : stationsData();
+    var year = state.edition || (state.info ? state.info.edition : new Date(now).getFullYear());
+    var zeroUtc = Date.UTC(year, 0, 1) - off * MS_MIN;
+    var remainMs = zeroUtc - now;
+    var after = remainMs <= 0;
+    var abs = Math.abs(remainMs);
+    var d = Math.floor(abs / MS_DAY); var rem = abs - d * MS_DAY;
+    var h = Math.floor(rem / MS_HOUR); rem -= h * MS_HOUR;
+    var m = Math.floor(rem / MS_MIN); rem -= m * MS_MIN;
+    var s = Math.floor(rem / 1000);
+    var litCount = 0, sameNames = [], nearest = null;
+    var best = Infinity;
+    for (var i = 0; i < st.length; i++) {
+      var so = st[i].offsetMin;
+      if (so >= off) litCount++;
+      if (so === off) sameNames.push(st[i].name);
+      var delta = so - off;
+      var ad = Math.abs(delta);
+      if (ad < best) { best = ad; nearest = { name: st[i].name, deltaMin: delta }; }
+    }
+    return {
+      tzOffsetMin: off, zone: zone, tzLabel: fmtTzLabel(off),
+      zeroUtc: zeroUtc, remainMs: remainMs, after: after,
+      d: d, h: h, m: m, s: s,
+      litCount: litCount, total: st.length,
+      sameNames: sameNames, nearest: nearest
+    };
+  }
+
+  function setTzOffset(min) {
+    if (min == null) { state.tzOffsetOverride = null; }
+    else if (typeof min === "number" && isFinite(min)) { state.tzOffsetOverride = Math.round(min); }
+    else return false;
+    if (state.ready && !state.previewing) render();
+    return true;
+  }
+
   /* ============================================================
      三、格式化
      ============================================================ */
@@ -205,6 +265,11 @@
   function fmtLocalClock(ms, offsetMin) {
     var d = new Date(ms + offsetMin * MS_MIN);
     return pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate()) + " " + pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes()) + ":" + pad2(d.getUTCSeconds());
+  }
+
+  function localClock(now, off) {
+    var d = new Date(now + off * MS_MIN);
+    return pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes()) + ":" + pad2(d.getUTCSeconds());
   }
 
   function splitCd(ms) {
@@ -417,6 +482,46 @@
     }
   }
 
+  function paintMyZero() {
+    var panel = byId("nyTz");
+    if (!panel) return;
+    var z = getMyZero();
+    setText("nyTzName", z.zone);
+    setText("nyTzOffset", z.tzLabel);
+    var clockEl = byId("nyTzClock");
+    if (clockEl) clockEl.textContent = localClock(nowMs(), z.tzOffsetMin);
+    panel.setAttribute("data-state", z.after ? "after" : "before");
+    panel.classList.toggle("is-after", z.after);
+    var daysEl = byId("nyTzDays");
+    var hmsEl = byId("nyTzHms");
+    var label = byId("nyTzCdLabel");
+    if (z.after) {
+      if (label) label.textContent = "你的新年已经开始";
+      var hh = z.d * 24 + z.h;
+      if (daysEl) daysEl.textContent = "0";
+      if (hmsEl) hmsEl.textContent = pad2(hh) + ":" + pad2(z.m) + ":" + pad2(z.s);
+    } else {
+      if (label) label.textContent = "距你的零点";
+      if (daysEl) daysEl.textContent = String(z.d);
+      if (hmsEl) hmsEl.textContent = pad2(z.h) + ":" + pad2(z.m) + ":" + pad2(z.s);
+    }
+    var litLine = byId("nyTzLit");
+    var litNum = byId("nyTzLitNum");
+    var note = byId("nyTzLitNote");
+    if (!z.total) {
+      if (litNum) litNum.textContent = "0";
+      if (note) note.textContent = "";
+      return;
+    }
+    if (litNum) litNum.textContent = String(z.litCount);
+    if (note) {
+      note.textContent = z.sameNames.length
+        ? "与 " + z.sameNames.join("、") + " 同处 " + z.tzLabel + "，同一刻亮灯"
+        : "";
+    }
+    if (litLine && !litLine.querySelector("#nyTzLitNum")) litLine.textContent = "你的零点亮起时，已有 " + z.litCount + " 盏灯亮着";
+  }
+
   /* ============================================================
      七、主渲染
      ============================================================ */
@@ -501,9 +606,10 @@
     var st = state.stations;
     if (!st.length) return;
     var now = nowMs();
-    if (state.previewing) { updateClocks(st, now); return; }
+    if (state.previewing) { updateClocks(st, now); paintMyZero(); return; }
     var info = editionInfo(now, st);
     renderInfo(info);
+    paintMyZero();
   }
 
   function render() {
@@ -671,6 +777,8 @@
     stationsData: stationsData,
     momentsFor: momentsFor,
     editionInfo: editionInfo,
+    getMyZero: getMyZero,
+    setTzOffset: setTzOffset,
     fmtBJ: fmtBJ,
     fmtLocalClock: fmtLocalClock,
     startPreview: startPreview,

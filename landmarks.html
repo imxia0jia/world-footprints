@@ -129,6 +129,22 @@
           <input id="atlasSearch" type="search" placeholder="搜地名或国家，比如：长城 / 日本" aria-label="搜索地标" />
         </label>
       </div>
+      <div class="container">
+        <div class="atlas-bar atlas-bar-tools">
+          <label class="atlas-sort" for="atlasSort">
+            <span>排序</span>
+            <select id="atlasSort" aria-label="排序方式">
+              <option value="default">默认 · 编号</option>
+              <option value="continent">按大洲</option>
+              <option value="alpha">字母 A–Z</option>
+              <option value="photos">留影最多</option>
+            </select>
+          </label>
+          <button type="button" class="atlas-fav-only" id="atlasFavOnly" aria-pressed="false">
+            <span class="afo-star" aria-hidden="true">☆</span>只看收藏<span class="atlas-fav-count" id="atlasFavCount">0</span>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ============ 卡片 ============ -->
@@ -166,6 +182,7 @@
         </dl>
 
         <div class="am-actions">
+          <button type="button" class="btn btn-ghost" id="amFav" aria-pressed="false">☆ 收藏</button>
           <a class="btn btn-primary" id="amCheckin" href="index.html#checkin">在这里打卡</a>
           <a class="btn btn-ghost" id="amGuide" href="guides.html">看这份攻略 →</a>
           <a class="btn btn-ghost" id="amWall" href="wall.html">去足迹墙逛逛</a>

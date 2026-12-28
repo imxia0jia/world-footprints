@@ -459,7 +459,14 @@
 }
 
 .map--3d.is-day::before {
-  opacity: 0;
+  opacity: 1;
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(96, 158, 222, 0.22);
+  mix-blend-mode: screen;
+  z-index: 1;
 }
 
 .map--3d.is-day::after {

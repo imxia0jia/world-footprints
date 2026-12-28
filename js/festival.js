@@ -34,8 +34,24 @@
     popOpen: false,
     card: null,
     cardOpener: null,
-    cardUrl: ""
+    cardUrl: "",
+    calOpen: false,
+    calRegion: "cn",
+    calYear: 2026,
+    calMonth: 12,
+    calSel: null,
+    calOpener: null,
+    calBackupHoliday: null
   };
+
+  var KIND_LABELS = { public: "公共假日", festival: "传统节日", solar: "节气", observance: "纪念日" };
+
+  function kindLabel(k) { return KIND_LABELS[k] || "节日"; }
+
+  function todayDay() {
+    if (state.nowOverride instanceof Date && !isNaN(state.nowOverride.getTime())) return state.nowOverride;
+    return new Date();
+  }
 
   /* ============================================================
      一、小工具
@@ -176,6 +192,29 @@
       if (v && /^\d{4}-\d{2}-\d{2}$/.test(String(v))) return String(v);
     }
     return null;
+  }
+
+  /* 日历纯函数：某地区某月节日，按日期升序 [{ date, holidays: [{id,name,emoji,kind}] }] */
+  function calEvents(regionId, year, month) {
+    regionId = String(regionId == null ? "" : regionId);
+    year = Number(year);
+    month = Number(month);
+    if (!isFinite(year) || year < 1900 || year > 2999 || !isFinite(month) || month < 1 || month > 12) return [];
+    var map = {};
+    holidaysList().forEach(function (h) {
+      if (!h) return;
+      var match;
+      if (regionId === "global") match = h.region === "global";
+      else match = h.region === regionId || h.region === "global";
+      if (!match) return;
+      var ds = expandDate(h, year);
+      if (!ds) return;
+      var p = parseYMD(ds);
+      if (!p || p.m !== month) return;
+      if (!map[ds]) map[ds] = { date: ds, holidays: [] };
+      map[ds].holidays.push({ id: h.id, name: h.name, emoji: h.emoji || "", kind: h.kind || "" });
+    });
+    return Object.keys(map).sort().map(function (k) { return map[k]; });
   }
 
   function makeTodayItem(h, date) {
@@ -395,8 +434,12 @@
       other = '<p class="fs-other" id="fsOther">同一天，世界另一端也在过节：' + names + "</p>";
     }
 
+    var calEntry = '<div class="fs-actions fs-cal-entry">' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="fsCalOpen" aria-label="打开世界节日日历">📅 节日日历</button>' +
+      "</div>";
+
     return '<div class="container"><article class="fs-card' + (mode === "today" ? " fs-card--today" : "") + '">' +
-      headHTML(rg) + main + other +
+      headHTML(rg) + main + other + calEntry +
       '<p class="fs-note">仅作祝福与提醒，不代表各地官方放假安排。</p>' +
       '<p class="sr-only" id="fsLive" aria-live="polite"></p>' +
       "</article></div>";
@@ -837,12 +880,229 @@
     if (!modal || !modal.classList.contains("is-open")) return false;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("is-locked");
+    var calOpenNow = !!(state.calOpen && byId("fsCalModal") && byId("fsCalModal").classList.contains("is-open"));
+    if (!calOpenNow) document.body.classList.remove("is-locked");
+    if (state.calBackupHoliday) { state.holiday = state.calBackupHoliday; state.calBackupHoliday = null; }
     var back = state.cardOpener;
     state.cardOpener = null;
     if (!back || !document.contains(back)) back = byId("fsCardBtn");
     tryFocus(back);
     return true;
+  }
+
+  /* ============================================================
+     六·补、节日日历弹层（#fsCalModal）
+     ============================================================ */
+  function ensureCalModal() {
+    if (byId("fsCalModal")) return;
+    var wrap = document.createElement("div");
+    wrap.innerHTML =
+      '<div class="fs-modal fs-cal-modal" id="fsCalModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="fsCalTitle" hidden>' +
+        '<div class="fs-modal-backdrop" data-fs-cal-close></div>' +
+        '<div class="fs-cal-panel" id="fsCalPanel" role="document">' +
+          '<button class="fs-modal-close" type="button" data-fs-cal-close aria-label="关闭日历（Esc）">×</button>' +
+          '<header class="fs-cal-head"><h2 id="fsCalTitle">世界节日日历</h2></header>' +
+          '<div class="fs-cal-regions" id="fsCalRegions" role="group" aria-label="选择日历地区"></div>' +
+          '<div class="fs-cal-nav">' +
+            '<button type="button" id="fsCalPrev" aria-label="上一月">‹</button>' +
+            '<div class="fs-cal-month" id="fsCalMonth"></div>' +
+            '<button type="button" id="fsCalNext" aria-label="下一月">›</button>' +
+          "</div>" +
+          '<div class="fs-cal-grid" id="fsCalGrid"></div>' +
+          '<div class="fs-cal-list" id="fsCalList"></div>' +
+        "</div>" +
+      "</div>";
+    var modal = wrap.firstChild;
+    if (!modal) return;
+    document.body.appendChild(modal);
+    modal.addEventListener("click", function (e) {
+      if (!e.target || !e.target.closest) return;
+      if (e.target === modal || e.target.closest("[data-fs-cal-close]")) { closeCalendar(); return; }
+      var reg = e.target.closest("[data-fs-region]");
+      if (reg) { setCalRegion(reg.getAttribute("data-fs-region")); return; }
+      var day = e.target.closest("[data-fs-date]");
+      if (day) { selectCalDate(day.getAttribute("data-fs-date")); return; }
+      var card = e.target.closest("[data-fs-card]");
+      if (card) { openCardFor(card.getAttribute("data-fs-card")); return; }
+      if (e.target.closest("#fsCalPrev")) { shiftMonth(-1); return; }
+      if (e.target.closest("#fsCalNext")) { shiftMonth(1); return; }
+    });
+  }
+
+  function renderCalRegions() {
+    var box = byId("fsCalRegions");
+    if (!box) return;
+    var chips = [{ id: "global", name: "全球", flag: "🌍" }].concat(regionsList().map(function (r) {
+      return { id: r.id, name: r.name, flag: r.flag || "" };
+    }));
+    box.innerHTML = chips.map(function (r) {
+      var on = r.id === state.calRegion;
+      return '<button type="button" class="fs-cal-chip' + (on ? " is-on" : "") + '" data-fs-region="' + esc(r.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="fs-flag" aria-hidden="true">' + esc(r.flag) + "</span><span>" + esc(r.name) + "</span></button>";
+    }).join("");
+  }
+
+  function renderCalGrid() {
+    var grid = byId("fsCalGrid");
+    if (!grid) return;
+    var y = state.calYear, mo = state.calMonth;
+    var firstDow = new Date(y, mo - 1, 1).getDay();
+    var days = new Date(y, mo, 0).getDate();
+    var events = calEvents(state.calRegion, y, mo);
+    var byDate = {};
+    events.forEach(function (e) { byDate[e.date] = e.holidays; });
+    var today = dateStrOf(todayDay());
+    var html = "";
+    ["日", "一", "二", "三", "四", "五", "六"].forEach(function (h) {
+      html += '<div class="fs-cal-head-cell">' + h + "</div>";
+    });
+    var i;
+    for (i = 0; i < firstDow; i++) html += '<div class="fs-cal-pad" aria-hidden="true"></div>';
+    for (var d = 1; d <= days; d++) {
+      var ds = y + "-" + pad2(mo) + "-" + pad2(d);
+      var evs = byDate[ds] || [];
+      var cls = "fs-cal-day";
+      if (ds === today) cls += " is-today";
+      if (ds === state.calSel) cls += " is-sel";
+      var label = d + "日" + (evs.length ? " · 有节日 " + evs.length + " 个" : "");
+      var dot = evs.length
+        ? '<span class="fs-cal-dot" aria-hidden="true">' + (evs.length > 1 ? evs.length : "•") + "</span>"
+        : "";
+      html += '<button type="button" class="' + cls + '" data-fs-date="' + ds + '" aria-pressed="' + (ds === state.calSel ? "true" : "false") + '" aria-label="' + esc(label) + '">' +
+        '<span class="fs-cal-num">' + d + "</span>" + dot + "</button>";
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderCalList() {
+    var box = byId("fsCalList");
+    if (!box) return;
+    if (!state.calSel) {
+      box.innerHTML = '<p class="fs-cal-empty">选一个日期，看看那天有什么节日。</p>';
+      return;
+    }
+    var ev = calEvents(state.calRegion, state.calYear, state.calMonth).find(function (e) { return e.date === state.calSel; });
+    if (!ev || !ev.holidays.length) {
+      box.innerHTML = '<p class="fs-cal-empty">这一天没有节日。</p>';
+      return;
+    }
+    var html = '<p class="fs-cal-list-date">' + esc(fmtDateDot(state.calSel)) + "</p>";
+    ev.holidays.forEach(function (h) {
+      html += '<div class="fs-cal-item">' +
+        '<span class="fs-cal-item-emoji" aria-hidden="true">' + esc(h.emoji || "🎉") + "</span>" +
+        '<span class="fs-cal-item-body"><b>' + esc(h.name) + '</b><span class="fs-cal-item-kind">' + esc(kindLabel(h.kind)) + "</span></span>" +
+        '<button type="button" class="btn btn-ghost btn-sm" data-fs-card="' + esc(h.id) + '">看贺卡</button>' +
+        "</div>";
+    });
+    box.innerHTML = html;
+  }
+
+  function renderCalendar() {
+    renderCalRegions();
+    var m = byId("fsCalMonth");
+    if (m) m.textContent = state.calYear + " 年 " + state.calMonth + " 月";
+    renderCalGrid();
+    renderCalList();
+  }
+
+  function shiftMonth(delta) {
+    var m = state.calMonth + delta, y = state.calYear;
+    if (m < 1) { m = 12; y -= 1; }
+    if (m > 12) { m = 1; y += 1; }
+    setCalMonth(y, m);
+  }
+
+  function setCalRegion(id) {
+    id = String(id == null ? "" : id);
+    var ok = id === "global" || isValidRegion(id);
+    if (!ok) return false;
+    state.calRegion = id;
+    renderCalendar();
+    return true;
+  }
+
+  function setCalMonth(year, month) {
+    year = Number(year);
+    month = Number(month);
+    if (!isFinite(year) || year < 1900 || year > 2999 || !isFinite(month) || month < 1 || month > 12) return false;
+    state.calYear = year;
+    state.calMonth = month;
+    var p = parseYMD(state.calSel);
+    if (!p || p.y !== year || p.m !== month) state.calSel = null;
+    renderCalendar();
+    return true;
+  }
+
+  function selectCalDate(ds) {
+    var p = parseYMD(ds);
+    if (!p) return false;
+    state.calSel = p.y + "-" + pad2(p.m) + "-" + pad2(p.d);
+    state.calYear = p.y;
+    state.calMonth = p.m;
+    renderCalendar();
+    return true;
+  }
+
+  function openCalendar() {
+    try {
+      if (!validData()) return false;
+      ensureCalModal();
+      var modal = byId("fsCalModal");
+      if (!modal) return false;
+      var now = todayDay();
+      state.calYear = now.getFullYear();
+      state.calMonth = now.getMonth() + 1;
+      state.calSel = dateStrOf(now);
+      if (!isValidRegion(state.region)) state.region = detectRegion();
+      state.calRegion = isValidRegion(state.region) ? state.region : "cn";
+      state.calOpen = true;
+      if (state.calOpener == null) {
+        state.calOpener = (window.WFUI && typeof window.WFUI.rememberFocus === "function")
+          ? window.WFUI.rememberFocus() : document.activeElement;
+      }
+      renderCalendar();
+      modal.hidden = false;
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("is-locked");
+      if (window.WFUI && typeof window.WFUI.trapFocus === "function") window.WFUI.trapFocus(modal);
+      tryFocus(byId("fsCalPrev"));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function closeCalendar() {
+    var modal = byId("fsCalModal");
+    if (!modal || !state.calOpen) return false;
+    state.calOpen = false;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    modal.hidden = true;
+    var cardOpenNow = !!(byId("fsCardModal") && byId("fsCardModal").classList.contains("is-open"));
+    if (!cardOpenNow) document.body.classList.remove("is-locked");
+    var back = state.calOpener;
+    state.calOpener = null;
+    if (!back || !document.contains(back)) back = byId("fsCalOpen");
+    tryFocus(back);
+    return true;
+  }
+
+  function openCardFor(id) {
+    var h = null;
+    holidaysList().forEach(function (x) { if (String(x.id) === String(id)) h = x; });
+    if (!h) return false;
+    var ds = expandDate(h, state.calYear) || expandDate(h, new Date().getFullYear());
+    if (!ds) return false;
+    state.calBackupHoliday = state.holiday;
+    state.holiday = {
+      id: h.id, name: h.name, en: h.en || "", emoji: h.emoji || "", kind: h.kind || "",
+      greeting: h.greeting || "", wish: h.wish || "", date: ds, region: h.region
+    };
+    var ok = openCard();
+    if (!ok) { state.holiday = state.calBackupHoliday; state.calBackupHoliday = null; }
+    return ok;
   }
 
   function legacyCopy(text) {
@@ -879,20 +1139,24 @@
   /* ============================================================
      七、事件绑定与启动
      ============================================================ */
-  function panelFocusables() {
-    var panel = byId("fsCardPanel");
+  function panelFocusables(sel) {
+    var panel = byId(sel || "fsCardPanel");
     if (!panel) return [];
     var list = panel.querySelectorAll('a[href],button:not([disabled]):not([hidden]),[tabindex]:not([tabindex="-1"])');
     return Array.prototype.slice.call(list).filter(function (el) { return el.offsetParent !== null || el === document.activeElement; });
   }
 
-  function trapTab(e) {
-    var list = panelFocusables();
+  function trapTabIn(sel, e) {
+    var list = panelFocusables(sel);
     if (!list.length) return;
     var first = list[0], last = list[list.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); tryFocus(last); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); tryFocus(first); }
   }
+
+  function trapTab(e) { trapTabIn("fsCardPanel", e); }
+
+  function trapCalTab(e) { trapTabIn("fsCalPanel", e); }
 
   function onSecClick(e) {
     if (!e.target || !e.target.closest) return;
@@ -916,6 +1180,10 @@
     }
     if (e.target.closest("#fsCardBtn")) {
       openCard();
+      return;
+    }
+    if (e.target.closest("#fsCalOpen")) {
+      openCalendar();
     }
   }
 
@@ -932,6 +1200,13 @@
     if (modalOpen) {
       if (e.key === "Escape") { e.preventDefault(); closeCard(); return; }
       if (e.key === "Tab") { trapTab(e); return; }
+      return;
+    }
+    var cal = byId("fsCalModal");
+    var calOpen = !!(cal && cal.classList.contains("is-open"));
+    if (calOpen) {
+      if (e.key === "Escape") { e.preventDefault(); closeCalendar(); return; }
+      if (e.key === "Tab") { trapCalTab(e); return; }
       return;
     }
     if (e.key === "Escape" && state.popOpen) {
@@ -958,6 +1233,7 @@
       if (!sec) return;
       bindDoc();
       ensureModal();
+      ensureCalModal();
       if (!validData()) { hideStrip(); return; }
       if (!sec._fsBound) {
         sec._fsBound = true;
@@ -984,7 +1260,13 @@
     openCard: openCard,
     closeCard: closeCard,
     getCardCanvas: getCardCanvas,
-    init: init
+    init: init,
+    openCalendar: openCalendar,
+    closeCalendar: closeCalendar,
+    calEvents: calEvents,
+    setCalMonth: setCalMonth,
+    setCalRegion: setCalRegion,
+    selectCalDate: selectCalDate
   };
 
   if (document.readyState !== "complete") document.addEventListener("DOMContentLoaded", init);

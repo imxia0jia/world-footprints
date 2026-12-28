@@ -31,6 +31,56 @@ window.WFPoster = (function () {
     return titleForCount(pp.count);
   }
 
+  var TIER_STARTS = [0, 1, 5, 12, 21, 30];
+  var TIER_TITLES = ["初来乍到", "刚刚启程", "跨洲旅人", "远行者", "环球候补", "环球集章家"];
+  var CONT_ORDER = ["亚洲", "欧洲", "非洲", "北美洲", "南美洲", "大洋洲"];
+
+  function contGot(pp) {
+    var conts = (pp && pp.continents) || {};
+    return CONT_ORDER.filter(function (c) { return conts[c] && conts[c].got > 0; }).length;
+  }
+
+  function totalOf(pp) {
+    if (pp && pp.total != null) return pp.total;
+    var ordered = (pp && pp.ordered) || [];
+    return ordered.length || (window.LANDMARKS && LANDMARKS.length) || 36;
+  }
+
+  function achievements(pp) {
+    pp = pp || {};
+    var count = pp.count != null ? pp.count : 0;
+    var ordered = pp.ordered || [];
+    var cGot = contGot(pp);
+    var total = totalOf(pp);
+    var repeat = ordered.some(function (it) { return it.on && it.rec && it.rec.count >= 2; });
+    return [
+      { id: "first", name: "启程之印", desc: "盖下第一枚汉字印章", got: count >= 1 },
+      { id: "repeat", name: "故地重游", desc: "同一处地标打卡 2 次以上", got: repeat },
+      { id: "three-continents", name: "跨洲旅人", desc: "集齐 3 个大洲的印章", got: cGot >= 3 },
+      { id: "six-continents", name: "六洲同辉", desc: "六大洲全部点亮", got: cGot >= 6 },
+      { id: "half", name: "半程远征", desc: "集满 18 枚印章", got: count >= 18 },
+      { id: "full", name: "环球集章家", desc: "36 枚全部集齐", got: count >= total },
+      { id: "free", name: "自由留影", desc: "留下第一张自由地点留影", got: (pp.customCount || 0) > 0 }
+    ];
+  }
+
+  function shareText(nick, pp) {
+    pp = pp || (window.WFStamp ? window.WFStamp.collect([], nick) : null) || {};
+    var name = String(nick || "旅人").trim() || "旅人";
+    var count = pp.count != null ? pp.count : 0;
+    var total = totalOf(pp);
+    var title = titleFor(pp);
+    var cGot = contGot(pp);
+    return "我是「" + name + "」，在世界足迹集了 " + count + "/" + total + " 枚世界印章，当前称号「" + title + "」，点亮 " + cGot + "/6 大洲。来世界足迹，把你的脚印也盖成一枚章。";
+  }
+
+  function nextTier(count) {
+    var idx = 0;
+    for (var i = 0; i < TIER_STARTS.length; i++) if (count >= TIER_STARTS[i]) idx = i;
+    if (idx >= TIER_TITLES.length - 1) return null;
+    return { title: TIER_TITLES[idx + 1], need: TIER_STARTS[idx + 1] - count };
+  }
+
   function pad2(n) { return String(n).padStart(2, "0"); }
 
   /* 文件名净化：去掉系统保留字符与控制符，避免下载/分享失败（老秦 P1-11） */
@@ -284,6 +334,182 @@ window.WFPoster = (function () {
     ctx.fillText("一本会生长的世界留言簿 · " + todayStr(), W / 2, 1276);
   }
 
+  function drawAchievement(canvas, nick, pp) {
+    var ctx = canvas.getContext("2d");
+    var dpr = Math.max(1, Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
+    var W = 1080;
+    var H = 1440;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+
+    var name = String(nick || "旅人").trim() || "旅人";
+    pp = pp || {};
+    var count = pp.count != null ? pp.count : 0;
+    var total = totalOf(pp);
+    var cGot = contGot(pp);
+    var list = achievements(pp);
+    var title = titleFor(pp);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#f8f3e7");
+    bg.addColorStop(1, "#f1e9d8");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(160,132,84,0.7)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(38, 38, W - 76, H - 76);
+    ctx.strokeStyle = "rgba(160,132,84,0.35)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(50, 50, W - 100, H - 100);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#a08454";
+    ctx.font = "600 24px " + SANS;
+    ctx.fillText("世 界 足 迹  ·  世 界 留 言 簿", W / 2, 120);
+
+    ctx.fillStyle = "#2a241c";
+    ctx.font = "700 66px " + SERIF;
+    ctx.fillText("集 章 成 就", W / 2, 210);
+    ctx.fillStyle = "#a08454";
+    ctx.font = "500 20px " + SANS;
+    ctx.fillText("WORLD FOOTPRINTS · ACHIEVEMENTS", W / 2, 250);
+
+    ctx.strokeStyle = "rgba(160,132,84,0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(170, 282);
+    ctx.lineTo(W - 170, 282);
+    ctx.stroke();
+
+    ctx.fillStyle = "#2a241c";
+    ctx.font = "700 48px " + SERIF;
+    fitText(ctx, name, W - 160, 48, 24);
+    ctx.fillText(name, W / 2, 360);
+
+    var tw = ctx.measureText(title).width;
+    var pillW = tw + 56;
+    var pillH = 46;
+    var pillX = W / 2 - pillW / 2;
+    var pillY = 396;
+    rr(ctx, pillX, pillY, pillW, pillH, 23);
+    ctx.fillStyle = "#b5342a";
+    ctx.fill();
+    ctx.fillStyle = "#fbf4e4";
+    ctx.textBaseline = "middle";
+    ctx.font = "600 24px " + SANS;
+    ctx.fillText(title, W / 2, pillY + pillH / 2 + 1);
+    ctx.textBaseline = "alphabetic";
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#a08454";
+    ctx.font = "600 24px " + SANS;
+    ctx.fillText("已 集 印 章", 112, 500);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#2a241c";
+    ctx.font = "700 60px " + SERIF;
+    ctx.fillText(count + " / " + total, W - 112, 510);
+
+    var barX = 112, barY = 540, barW = W - 224, barH = 12;
+    rr(ctx, barX, barY, barW, barH, 6);
+    ctx.fillStyle = "rgba(160,132,84,0.22)";
+    ctx.fill();
+    if (count > 0) {
+      rr(ctx, barX, barY, Math.max(barH, barW * Math.min(1, count / total)), barH, 6);
+      var g = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+      g.addColorStop(0, "#d9ab5d");
+      g.addColorStop(1, "#b5342a");
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#3a3127";
+    var contLine = "已点亮 " + cGot + " / 6 大洲" + (cGot ? " · " + CONT_ORDER.filter(function (c) { return (pp.continents && pp.continents[c].got > 0); }).join(" · ") : " · 还没有大洲亮起");
+    ctx.font = "600 26px " + SANS;
+    fitText(ctx, contLine, W - 224, 26, 16);
+    ctx.fillText(contLine, W / 2, 612);
+
+    var cols = 4;
+    var d = 150;
+    var gapX = (barW - cols * d) / (cols - 1);
+    var startX = 112;
+    var row1 = 760;
+    var row2 = 960;
+    list.forEach(function (a, i) {
+      var col = i % cols;
+      var row = Math.floor(i / cols);
+      var cx = startX + col * (d + gapX) + d / 2;
+      var cy = row === 0 ? row1 : row2;
+      var glyph = Array.from(a.name)[0] || "章";
+      if (a.got) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#b5342a";
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, d / 2 - 9, 0, Math.PI * 2);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(181,52,42,0.5)";
+        ctx.stroke();
+        ctx.fillStyle = "#b5342a";
+        ctx.font = "700 " + Math.round(d * 0.36) + "px " + SERIF;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(glyph, cx, cy + 2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
+        ctx.setLineDash([5, 6]);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(160,144,116,0.75)";
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(160,144,116,0.32)";
+        ctx.font = "600 " + Math.round(d * 0.32) + "px " + SERIF;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(glyph, cx, cy + 2);
+      }
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = a.got ? "#2a241c" : "rgba(90,78,60,0.55)";
+      ctx.font = "700 26px " + SERIF;
+      ctx.textAlign = "center";
+      ctx.fillText(a.name, cx, cy + d / 2 + 34);
+      ctx.fillStyle = a.got ? "#6f5c43" : "rgba(90,78,60,0.45)";
+      ctx.font = "500 18px " + SANS;
+      fitText(ctx, a.desc, d + 40, 18, 14);
+      ctx.fillText(a.desc, cx, cy + d / 2 + 62);
+    });
+
+    var nt = nextTier(count);
+    var hint;
+    if (!nt) hint = "36 枚已集齐 · 环球集章家";
+    else hint = "再集 " + nt.need + " 枚晋升「" + nt.title + "」";
+    ctx.fillStyle = "#a08454";
+    ctx.font = "600 26px " + SANS;
+    ctx.textAlign = "center";
+    fitText(ctx, hint, W - 224, 26, 16);
+    ctx.fillText(hint, W / 2, 1130);
+
+    ctx.strokeStyle = "rgba(160,132,84,0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(170, 1210);
+    ctx.lineTo(W - 170, 1210);
+    ctx.stroke();
+
+    ctx.fillStyle = "#2a241c";
+    ctx.font = "700 24px " + SERIF;
+    ctx.fillText("世界足迹 World Footprints", W / 2, 1250);
+    ctx.fillStyle = "#a08454";
+    ctx.font = "500 18px " + SANS;
+    ctx.fillText("一本会生长的世界留言簿 · " + todayStr(), W / 2, 1286);
+  }
+
   /* ---------- 弹层 ---------- */
   var modal = null;
 
@@ -411,9 +637,173 @@ window.WFPoster = (function () {
       });
   }
 
+  /* ---------- 成就分享卡弹层 ---------- */
+  var achModal = null;
+  var achLastUrl = "";
+  var achLastFile = null;
+  var achOpener = null;
+  var achShareText = "";
+
+  function ensureAchModal() {
+    if (achModal) return achModal;
+    achModal = document.createElement("div");
+    achModal.className = "poster-modal";
+    achModal.id = "achModal";
+    achModal.hidden = true;
+    achModal.setAttribute("role", "dialog");
+    achModal.setAttribute("aria-modal", "true");
+    achModal.setAttribute("aria-labelledby", "achTitle");
+    achModal.innerHTML =
+      '<div class="poster-dialog ach-dialog">' +
+        '<div class="poster-head">' +
+          '<b id="achTitle">我的集章成就</b>' +
+          '<button type="button" class="poster-close" data-ach-close aria-label="关闭">×</button>' +
+        "</div>" +
+        '<div class="poster-body">' +
+          '<div class="poster-preview"><img id="achImg" alt="集章成就分享卡预览" /></div>' +
+        "</div>" +
+        '<p class="poster-tip" id="achLive" role="status" aria-live="polite"></p>' +
+        '<div class="poster-actions">' +
+          '<a class="btn btn-primary poster-dl" id="achDl" download>保存成就卡 PNG</a>' +
+          '<button type="button" class="btn btn-ghost" id="achCopy">复制分享文案</button>' +
+          '<button type="button" class="btn btn-ghost" id="achShare" hidden>分享</button>' +
+          '<button type="button" class="btn btn-ghost" id="achNewTab">新窗口打开</button>' +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(achModal);
+    achModal.addEventListener("click", function (e) {
+      if (e.target === achModal || (e.target.closest && e.target.closest("[data-ach-close]"))) closeAch();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!achModal.hidden && e.key === "Escape") closeAch();
+    });
+    return achModal;
+  }
+
+  function closeAch() {
+    if (!achModal) return;
+    achModal.hidden = true;
+    document.body.classList.remove("is-locked");
+    if (achLastUrl) { try { URL.revokeObjectURL(achLastUrl); } catch (e) {} }
+    achLastUrl = "";
+    achLastFile = null;
+    if (achOpener && window.WFUI && window.WFUI.restoreFocus) { try { window.WFUI.restoreFocus(achOpener); } catch (e) {} }
+    achOpener = null;
+  }
+
+  function openAch(canvas, blob, nick) {
+    var m = ensureAchModal();
+    if (m.hidden && window.WFUI && window.WFUI.rememberFocus) { try { achOpener = window.WFUI.rememberFocus(); } catch (e) { achOpener = null; } }
+    if (achLastUrl) { try { URL.revokeObjectURL(achLastUrl); } catch (e) {} }
+    achLastUrl = URL.createObjectURL(blob);
+    var safeNick = safeFileName(nick);
+    achLastFile = new File([blob], "成就分享-" + safeNick + ".png", { type: "image/png" });
+
+    var img = m.querySelector("#achImg");
+    img.src = achLastUrl;
+    img.alt = "集章成就分享卡 · " + nick;
+
+    var dl = m.querySelector("#achDl");
+    dl.href = achLastUrl;
+    dl.download = "成就分享-" + safeNick + ".png";
+
+    var live = m.querySelector("#achLive");
+    if (live) live.textContent = "";
+
+    var copyBtn = m.querySelector("#achCopy");
+    copyBtn.onclick = function () {
+      var done = function () {
+        if (live) live.textContent = "分享文案已复制";
+        if (window.WFUI && window.WFUI.toast) window.WFUI.toast("分享文案已复制");
+      };
+      var fail = function () {
+        if (live) live.textContent = "复制失败，请长按文案手动复制";
+        if (window.WFUI && window.WFUI.toast) window.WFUI.toast("复制失败，请长按文案手动复制");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(achShareText).then(done).catch(fail);
+      } else {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = achShareText;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) done(); else fail();
+        } catch (e) { fail(); }
+      }
+    };
+
+    var shareBtn = m.querySelector("#achShare");
+    if (navigator.canShare && navigator.share && achLastFile) {
+      var can = false;
+      try { can = navigator.canShare({ files: [achLastFile] }); } catch (e) { can = false; }
+      shareBtn.hidden = !can;
+      shareBtn.onclick = function () {
+        navigator.share({ files: [achLastFile], title: "集章成就 · " + nick, text: achShareText }).catch(function () {});
+      };
+    } else {
+      shareBtn.hidden = true;
+    }
+
+    var newTab = m.querySelector("#achNewTab");
+    newTab.onclick = function () { window.open(achLastUrl, "_blank", "noopener"); };
+
+    m.hidden = false;
+    document.body.classList.add("is-locked");
+    var dlg = m.querySelector(".ach-dialog");
+    if (window.WFUI && window.WFUI.trapFocus && dlg) { try { window.WFUI.trapFocus(dlg); } catch (e) {} }
+    var closeBtn = m.querySelector("[data-ach-close]");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function generateAchievement(nick, pp) {
+    var canvas = document.createElement("canvas");
+    drawAchievement(canvas, nick, pp);
+    return new Promise(function (resolve, reject) {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (blob) resolve({ canvas: canvas, blob: blob });
+          else reject(new Error("toBlob 失败"));
+        }, "image/png");
+      } else {
+        reject(new Error("浏览器不支持 canvas.toBlob"));
+      }
+    });
+  }
+
+  function shareAchievement(opts) {
+    opts = opts || {};
+    var nick = String(opts.nick || "").trim() || "旅人";
+    var pp = opts.pp;
+    if (!pp && window.WFStamp) pp = window.WFStamp.collect([], nick);
+    pp = pp || {};
+    achShareText = shareText(nick, pp);
+    var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+    return fontsReady
+      .then(function () { return generateAchievement(nick, pp); })
+      .then(function (res) {
+        openAch(res.canvas, res.blob, nick);
+        return res;
+      })
+      .catch(function (err) {
+        if (window.WFUI && window.WFUI.toast) window.WFUI.toast("成就卡生成失败了，请再试一次");
+        if (window.console) console.warn("[WFPoster]", err);
+      });
+  }
+
   return {
     titleFor: titleFor,
     titleForCount: titleForCount,
+    achievements: achievements,
+    shareText: shareText,
+    drawAchievement: drawAchievement,
+    generateAchievement: generateAchievement,
+    shareAchievement: shareAchievement,
+    closeAch: closeAch,
     draw: drawPoster,
     generate: generate,
     download: download,

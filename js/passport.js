@@ -239,6 +239,24 @@
     });
   }
 
+  function renderAchievements(pp, count) {
+    var box = $("#ppAchList"), countEl = $("#ppAchCount");
+    var btn = $("#ppAchShareBtn"), tip = $("#ppAchShareTip");
+    if (!box || !window.WFPoster || !window.WFPoster.achievements) return;
+    var list = window.WFPoster.achievements(pp);
+    var gotN = list.filter(function (a) { return a.got; }).length;
+    if (countEl) countEl.textContent = "已解锁 " + gotN + " / " + list.length + " 项成就";
+    box.innerHTML = list.map(function (a) {
+      var glyph = Array.from(a.name)[0] || "章";
+      return '<div class="pp-ach' + (a.got ? " is-on" : " is-off") + '" data-ach-id="' + esc(a.id) + '" data-got="' + (a.got ? "1" : "0") + '">' +
+        '<span class="pp-ach-seal" aria-hidden="true"><b>' + esc(glyph) + "</b></span>" +
+        '<span class="pp-ach-main"><b class="pp-ach-name">' + esc(a.name) + "</b><i class=\"pp-ach-desc\">" + esc(a.desc) + "</i></span>" +
+        "</div>";
+    }).join("");
+    if (btn) btn.disabled = !(count > 0);
+    if (tip) tip.hidden = count > 0;
+  }
+
   function renderView() {
     var gate = $("#ppGate"), view = $("#ppView"), err = $("#ppErrorWrap");
     if (gate) gate.hidden = true;
@@ -407,6 +425,8 @@
       if (posterBtn) posterBtn.hidden = true;
       if (posterTip) posterTip.hidden = true;
     }
+
+    renderAchievements(pp, count);
 
     /* 0 章引导 */
     var guide = $("#ppGuide");
@@ -738,6 +758,15 @@
       posterBtn.addEventListener("click", function () {
         if (window.WFPoster && window.WFPoster.download) {
           window.WFPoster.download({ nick: state.nick, pp: state.pp });
+        }
+      });
+    }
+
+    var achBtn = $("#ppAchShareBtn");
+    if (achBtn) {
+      achBtn.addEventListener("click", function () {
+        if (window.WFPoster && window.WFPoster.shareAchievement) {
+          window.WFPoster.shareAchievement({ nick: state.nick, pp: state.pp });
         }
       });
     }

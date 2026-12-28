@@ -27,6 +27,7 @@ window.WFSeal = (function () {
       accent: "#a08454", title: "#2a241c", legend: "#6f5c43", footer: "#2a241c",
       sealRing: "#b5342a", sealSoft: "rgba(181,52,42,0.5)", sealFace: "rgba(181,52,42,0.06)", sealChar: "#b5342a",
       chipRing: "#b5342a", chipChar: "#b5342a", chipFace: "rgba(181,52,42,0.055)", chipSub: "#8a7554",
+      trayRing: "#b5342a", trayChar: "#d4564a", trayFace: "rgba(181,52,42,0.09)", traySoft: "rgba(181,52,42,0.22)",
       btnBorder: "rgba(90,60,30,0.32)", btnBg: "rgba(255,255,255,0.46)", btnColor: "#4a3a26"
     },
     {
@@ -37,6 +38,7 @@ window.WFSeal = (function () {
       accent: "#e3b56a", title: "#f3e7c8", legend: "#c9b88f", footer: "#f3e7c8",
       sealRing: "#e3b56a", sealSoft: "rgba(227,181,106,0.4)", sealFace: "rgba(227,181,106,0.1)", sealChar: "#f0cd8f",
       chipRing: "#e3b56a", chipChar: "#f0cd8f", chipFace: "rgba(227,181,106,0.1)", chipSub: "#c9b88f",
+      trayRing: "#e3b56a", trayChar: "#f0cd8f", trayFace: "rgba(227,181,106,0.1)", traySoft: "rgba(227,181,106,0.4)",
       btnBorder: "rgba(227,181,106,0.35)", btnBg: "rgba(227,181,106,0.08)", btnColor: "#f3e7c8"
     },
     {
@@ -47,6 +49,7 @@ window.WFSeal = (function () {
       accent: "#3f7d68", title: "#1f3d34", legend: "#4a6b5e", footer: "#1f3d34",
       sealRing: "#2f7d63", sealSoft: "rgba(47,125,99,0.45)", sealFace: "rgba(47,125,99,0.07)", sealChar: "#2f7d63",
       chipRing: "#2f7d63", chipChar: "#2f7d63", chipFace: "rgba(47,125,99,0.07)", chipSub: "#4a6b5e",
+      trayRing: "#2f7d63", trayChar: "#2f7d63", trayFace: "rgba(47,125,99,0.07)", traySoft: "rgba(47,125,99,0.45)",
       btnBorder: "rgba(47,125,99,0.35)", btnBg: "rgba(255,255,255,0.35)", btnColor: "#1f3d34"
     },
     {
@@ -57,6 +60,7 @@ window.WFSeal = (function () {
       accent: "#6b675c", title: "#26241f", legend: "#55524a", footer: "#26241f",
       sealRing: "#2b2b2b", sealSoft: "rgba(43,43,43,0.4)", sealFace: "rgba(43,43,43,0.06)", sealChar: "#2b2b2b",
       chipRing: "#2b2b2b", chipChar: "#2b2b2b", chipFace: "rgba(43,43,43,0.06)", chipSub: "#55524a",
+      trayRing: "#2b2b2b", trayChar: "#2b2b2b", trayFace: "rgba(43,43,43,0.06)", traySoft: "rgba(43,43,43,0.4)",
       btnBorder: "rgba(70,68,60,0.3)", btnBg: "rgba(255,255,255,0.4)", btnColor: "#26241f"
     }
   ];
@@ -799,6 +803,13 @@ window.WFSeal = (function () {
       paper.style.setProperty("--sw-btn-border", pal.btnBorder);
       paper.style.setProperty("--sw-btn-bg", pal.btnBg);
       paper.style.setProperty("--sw-btn-color", pal.btnColor);
+    }
+    var main = byId("swMain");
+    if (main) {
+      main.style.setProperty("--sw-seal-ring", pal.trayRing);
+      main.style.setProperty("--sw-seal-char", pal.trayChar);
+      main.style.setProperty("--sw-seal-face", pal.trayFace);
+      main.style.setProperty("--sw-seal-soft", pal.traySoft);
     }
     var btns = document.querySelectorAll("#swThemes [data-sw-theme]");
     for (var i = 0; i < btns.length; i++) {

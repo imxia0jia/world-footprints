@@ -945,8 +945,7 @@
         mode: "class",
         panel: "#fsCalPanel",
         closeSelector: "[data-fs-cal-close]",
-        trap: false,
-        focus: false,
+        focusFirst: "#fsCalPrev",
         backdrop: false,
         restore: false,
         onClose: function () {

@@ -33,6 +33,23 @@ window.WFMap3D = (function () {
   let cometLat = null;
   let cloudShift = 0;
   let cloudTimer = 0;
+  let dayMode = "auto";
+  let pulseTimer = 0;
+  let pulseT = 0;
+  let tourScrollIds = [];
+
+  const NIGHT_LAYERS = [
+    "night",
+    "twilight-civil",
+    "twilight-nautical",
+    "twilight-astro",
+    "terminator-wide",
+    "terminator-glow",
+    "terminator-core",
+    "lights-glow",
+    "lights-halo",
+    "lights"
+  ];
 
   const entries = [];
   const markers = {};
@@ -1087,6 +1104,8 @@ window.WFMap3D = (function () {
       }
     }
     const lm = tourList[tourIdx];
+    if (tourScrollIds.indexOf(lm.id) === -1) tourScrollIds.push(lm.id);
+    renderTourScroll();
     clearActive();
     activeId = lm.id;
     const item = markers[lm.id];
@@ -1124,6 +1143,7 @@ window.WFMap3D = (function () {
     if (!tourList.length) return false;
     touring = true;
     tourCompleted = false;
+    tourScrollIds = [];
     tourCumKm = tourCumulative(tourList);
     tourTotalKm = tourCumKm[tourCumKm.length - 1] || 0;
     setTourRouteData("tourPlan", tourRouteFeatures(tourList, tourList.length - 1));
@@ -1142,6 +1162,8 @@ window.WFMap3D = (function () {
       tourTimer = 0;
     }
     clearTourRoute();
+    tourScrollIds = [];
+    renderTourScroll();
     const card = document.getElementById("map3dTour");
     if (card) card.hidden = true;
     renderTourButton();
@@ -1182,6 +1204,13 @@ window.WFMap3D = (function () {
   }
 
   function bindTourUi() {
+    const dayBtn = document.getElementById("map3dDay");
+    if (dayBtn && dayBtn.getAttribute("data-wf-day-bound") !== "1") {
+      dayBtn.setAttribute("data-wf-day-bound", "1");
+      dayBtn.addEventListener("click", function () {
+        setDayMode(dayMode === "day" ? "auto" : "day");
+      });
+    }
     const btn = document.getElementById("mapTourBtn");
     if (btn && btn.getAttribute("data-wf-tour-bound") !== "1") {
       btn.setAttribute("data-wf-tour-bound", "1");
@@ -1314,6 +1343,7 @@ window.WFMap3D = (function () {
       setTimeout(collapseAttrib, 0);
       startOrbit();
       startCloudDrift();
+      startNightPulse();
     });
     map.on("resize", function () {
       setTimeout(collapseAttrib, 0);
@@ -1557,12 +1587,15 @@ window.WFMap3D = (function () {
   }
 
   function cloudOpacityAt(z) {
+    let base;
     if (z <= 1.6) {
       const t = Math.max(0, Math.min(1, z / 1.6));
-      return 0.30 + (0.34 - 0.30) * t;
+      base = 0.30 + (0.34 - 0.30) * t;
+    } else {
+      const t = Math.max(0, Math.min(1, (z - 1.6) / 1.4));
+      base = 0.34 - (0.34 - 0.24) * t;
     }
-    const t = Math.max(0, Math.min(1, (z - 1.6) / 1.4));
-    return 0.34 - (0.34 - 0.24) * t;
+    return base + (dayMode === "day" ? 0.06 : 0);
   }
 
   function applyCloudShift() {
@@ -1585,6 +1618,105 @@ window.WFMap3D = (function () {
       window.clearInterval(cloudTimer);
       cloudTimer = 0;
     }
+  }
+
+  function applyDayMode() {
+    if (!map) return;
+    const day = dayMode === "day";
+    NIGHT_LAYERS.forEach(function (id) {
+      const l = map.getLayer(id);
+      if (l) map.setLayoutProperty(id, "visibility", day ? "none" : "visible");
+    });
+    const sat = map.getLayer("sat");
+    if (sat) {
+      map.setPaintProperty("sat", "raster-brightness-max", day ? 0.64 : 0.56);
+      map.setPaintProperty("sat", "raster-brightness-min", day ? 0.05 : 0.03);
+      map.setPaintProperty("sat", "raster-contrast", day ? 0.20 : 0.18);
+    }
+    const cl = map.getLayer("clouds");
+    if (cl) {
+      map.setPaintProperty("clouds", "raster-opacity", ["interpolate", ["linear"], ["zoom"], 0, day ? 0.36 : 0.30, 1.6, day ? 0.40 : 0.34, 3, day ? 0.30 : 0.24]);
+    }
+    if (day) stopNightPulse(); else startNightPulse();
+  }
+
+  function setDayMode(mode) {
+    if (mode !== "auto" && mode !== "day") return;
+    dayMode = mode;
+    applyDayMode();
+    const btn = document.getElementById("map3dDay");
+    if (btn) {
+      const day = dayMode === "day";
+      btn.textContent = day ? "☾ 昼夜" : "☀ 白昼";
+      btn.setAttribute("aria-pressed", day ? "true" : "false");
+      btn.classList.toggle("is-on", day);
+    }
+  }
+
+  function getDayMode() {
+    return dayMode;
+  }
+
+  function startNightPulse() {
+    if (pulseTimer || reduceMotion() || dayMode === "day") return;
+    pulseT = 0;
+    pulseTimer = window.setInterval(function () {
+      pulseT += 0.7;
+      const k = (Math.sin((pulseT / 4.5) * Math.PI * 2) + 1) / 2;
+      const halo = 0.7 + (k - 0.5) * 0.20;
+      const glow = 0.5 + (k - 0.5) * 0.10;
+      const h = map && map.getLayer("lights-halo");
+      if (h) map.setPaintProperty("lights-halo", "circle-opacity", Math.round(halo * 100) / 100);
+      const g = map && map.getLayer("lights-glow");
+      if (g) map.setPaintProperty("lights-glow", "circle-opacity", Math.round(glow * 100) / 100);
+    }, 700);
+  }
+
+  function stopNightPulse() {
+    if (pulseTimer) {
+      window.clearInterval(pulseTimer);
+      pulseTimer = 0;
+    }
+    const h = map && map.getLayer("lights-halo");
+    if (h) map.setPaintProperty("lights-halo", "circle-opacity", 0.7);
+    const g = map && map.getLayer("lights-glow");
+    if (g) map.setPaintProperty("lights-glow", "circle-opacity", 0.5);
+  }
+
+  function getNightPulse() {
+    const h = map && map.getLayer("lights-halo");
+    const halo = h ? Number(map.getPaintProperty("lights-halo", "circle-opacity")) : 0.7;
+    return { enabled: !!pulseTimer && !reduceMotion() && dayMode === "auto", haloOpacity: Math.round(halo * 100) / 100 };
+  }
+
+  function renderTourScroll() {
+    const box = document.getElementById("map3dScroll");
+    if (!box) return;
+    const seals = document.getElementById("map3dScrollSeals");
+    const title = document.getElementById("map3dScrollTitle");
+    if (!touring) { box.hidden = true; return; }
+    box.hidden = false;
+    const total = tourList.length || tourScrollIds.length;
+    if (title) {
+      title.textContent = tourScrollIds.length >= total && total > 0
+        ? "环球印卷 · " + total + " 枚已盖满"
+        : "环球印卷 · 已落印 " + tourScrollIds.length + " / " + total;
+    }
+    if (seals) {
+      seals.innerHTML = "";
+      tourScrollIds.forEach(function (id, i) {
+        const lm = (window.LANDMARKS || []).find(function (x) { return x.id === id; });
+        const chip = document.createElement("b");
+        chip.className = "map3d-scroll-seal" + (i === tourScrollIds.length - 1 ? " is-latest" : "");
+        chip.textContent = lm ? (lm.stamp || "") : "";
+        seals.appendChild(chip);
+      });
+      seals.scrollLeft = seals.scrollWidth;
+    }
+  }
+
+  function getTourScroll() {
+    return { shown: touring, count: tourScrollIds.length, ids: tourScrollIds.slice() };
   }
 
   function getClouds() {
@@ -1622,6 +1754,12 @@ window.WFMap3D = (function () {
     getStamp: getStamp,
     startCloudDrift: startCloudDrift,
     stopCloudDrift: stopCloudDrift,
+    setDayMode: setDayMode,
+    getDayMode: getDayMode,
+    getNightPulse: getNightPulse,
+    getTourScroll: getTourScroll,
+    startNightPulse: startNightPulse,
+    stopNightPulse: stopNightPulse,
     isSupported: isSupported
   };
 })();

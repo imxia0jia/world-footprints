@@ -86,6 +86,7 @@ window.WFMap = (function () {
     }
     mode = "2d";
     if (window.WFMap3D && window.WFMap3D.stopCloudDrift) window.WFMap3D.stopCloudDrift();
+    if (window.WFMap3D && window.WFMap3D.stopNightPulse) window.WFMap3D.stopNightPulse();
     window.WFMap2D.refreshSize();
     replay("2d");
     return true;
@@ -129,6 +130,7 @@ window.WFMap = (function () {
     window.WFMap3D.refreshSize();
     replay("3d");
     if (window.WFMap3D.startCloudDrift) window.WFMap3D.startCloudDrift();
+    if (window.WFMap3D.startNightPulse) window.WFMap3D.startNightPulse();
     return true;
   }
 
@@ -179,6 +181,8 @@ window.WFMap = (function () {
     }
     if (wrap) wrap.classList.toggle("is-3d", mode === "3d");
     if (hint) hint.hidden = mode !== "3d";
+    const dayBtn = document.getElementById("map3dDay");
+    if (dayBtn) dayBtn.hidden = !showTour;
     if (tourBtn) tourBtn.hidden = !showTour;
     if (!showTour) {
       if (window.WFMap3D && window.WFMap3D.isTouring && window.WFMap3D.isTouring()) window.WFMap3D.stopTour();
@@ -329,6 +333,24 @@ window.WFMap = (function () {
     return null;
   }
 
+  function setDayMode(mode) {
+    if (window.WFMap3D && window.WFMap3D.setDayMode) window.WFMap3D.setDayMode(mode);
+  }
+
+  function getDayMode() {
+    return window.WFMap3D && window.WFMap3D.getDayMode ? window.WFMap3D.getDayMode() : "auto";
+  }
+
+  function getNightPulse() {
+    if (window.WFMap3D && window.WFMap3D.getNightPulse) return window.WFMap3D.getNightPulse();
+    return { enabled: false, haloOpacity: 0.7 };
+  }
+
+  function getTourScroll() {
+    if (window.WFMap3D && window.WFMap3D.getTourScroll) return window.WFMap3D.getTourScroll();
+    return { shown: false, count: 0, ids: [] };
+  }
+
   function initPicker(onPick) {
     if (window.WFMap2D) return window.WFMap2D.initPicker(onPick);
   }
@@ -368,6 +390,10 @@ window.WFMap = (function () {
     getComet: getComet,
     getClouds: getClouds,
     getStamp: getStamp,
+    setDayMode: setDayMode,
+    getDayMode: getDayMode,
+    getNightPulse: getNightPulse,
+    getTourScroll: getTourScroll,
     initPicker: initPicker,
     refreshPicker: refreshPicker,
     clearPick: clearPick,

@@ -7,7 +7,9 @@
 .map3d-hint[hidden],
 .map-mode[hidden],
 .map-tour[hidden],
-.map3d-tour[hidden] {
+.map3d-tour[hidden],
+.map3d-day[hidden],
+.map3d-scroll[hidden] {
   display: none !important;
 }
 
@@ -306,6 +308,102 @@
   font-family: "KaiTi", "STKaiti", "SimSun", serif;
 }
 
+.map3d-day {
+  position: absolute;
+  right: 10px;
+  bottom: 322px;
+  z-index: 7;
+  padding: 6px 12px;
+  border: 1px solid rgba(227, 181, 106, 0.48);
+  border-radius: 999px;
+  background: rgba(227, 181, 106, 0.1);
+  color: #f2d29b;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s;
+}
+
+.map3d-day:hover {
+  background: rgba(227, 181, 106, 0.2);
+  color: #ffe9bd;
+}
+
+.map3d-day.is-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0b1220;
+  font-weight: 700;
+}
+
+.map3d-scroll {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 62px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  padding: 7px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(227, 181, 106, 0.32);
+  background: linear-gradient(160deg, rgba(11, 19, 32, 0.92), rgba(6, 11, 20, 0.86));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+}
+
+.map3d-scroll-title {
+  flex: none;
+  font-size: 11px;
+  color: #f2d29b;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.map3d-scroll-seals {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 220px;
+  scrollbar-width: none;
+}
+
+.map3d-scroll-seals::-webkit-scrollbar {
+  display: none;
+}
+
+.map3d-scroll-seal {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #b8382a, #9c2a1f);
+  border: 1px solid #f0c878;
+  color: #ffe6bd;
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1;
+  font-family: "KaiTi", "STKaiti", "SimSun", serif;
+}
+
+.map3d-scroll-seal.is-latest {
+  animation: scrollSealIn 0.4s ease-out;
+}
+
+@keyframes scrollSealIn {
+  0% { opacity: 0; transform: scale(1.6) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
 .map3d-tour-meta {
   margin: 4px 0 3px;
   font-size: 11px;
@@ -496,6 +594,7 @@
   .pin-wrap--3d .pin--3d { animation: none; }
   .pin--3d.is-active .pin-halo::after { animation: none; opacity: 0; }
   .pin--3d.is-active .pin-stamp { animation: none; opacity: 1; transform: translateX(-50%) scale(1); }
+  .map3d-scroll-seal.is-latest { animation: none; }
 }
 
 .pin--3d .pin-label {
@@ -661,6 +760,26 @@
   .map3d-tour-seal {
     width: 16px;
     height: 16px;
+  }
+
+  .map3d-scroll {
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  .map3d-scroll-title {
+    font-size: 10px;
+  }
+
+  .map3d-scroll-seals {
+    max-width: 150px;
+  }
+
+  .map3d-day {
+    top: auto;
+    bottom: 118px;
+    padding: 6px 10px;
+    font-size: 0.72rem;
   }
 
   .map-tour {

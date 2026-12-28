@@ -18,10 +18,54 @@ window.WFSeal = (function () {
   var SANS = '"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif';
   var TILTS = [-3, 2, -1.5, 3, -2, 1.5, -2.5];
 
+  var SEAL_THEMES = [
+    {
+      id: "cinnabar", name: "朱砂 · 宣纸",
+      paperTop: "#f8f3e7", paperBottom: "#f1e9d8", paperDot: "rgba(160,132,84,0.07)",
+      border1: "rgba(160,132,84,0.7)", border2: "rgba(160,132,84,0.35)",
+      line: "rgba(160,132,84,0.45)", lineSoft: "rgba(160,132,84,0.35)",
+      accent: "#a08454", title: "#2a241c", legend: "#6f5c43", footer: "#2a241c",
+      sealRing: "#b5342a", sealSoft: "rgba(181,52,42,0.5)", sealFace: "rgba(181,52,42,0.06)", sealChar: "#b5342a",
+      chipRing: "#b5342a", chipChar: "#b5342a", chipFace: "rgba(181,52,42,0.055)", chipSub: "#8a7554",
+      btnBorder: "rgba(90,60,30,0.32)", btnBg: "rgba(255,255,255,0.46)", btnColor: "#4a3a26"
+    },
+    {
+      id: "gold", name: "鎏金 · 夜墨",
+      paperTop: "#161d2c", paperBottom: "#0e1420", paperDot: "rgba(227,181,106,0.10)",
+      border1: "rgba(227,181,106,0.65)", border2: "rgba(227,181,106,0.28)",
+      line: "rgba(227,181,106,0.4)", lineSoft: "rgba(227,181,106,0.25)",
+      accent: "#e3b56a", title: "#f3e7c8", legend: "#c9b88f", footer: "#f3e7c8",
+      sealRing: "#e3b56a", sealSoft: "rgba(227,181,106,0.4)", sealFace: "rgba(227,181,106,0.1)", sealChar: "#f0cd8f",
+      chipRing: "#e3b56a", chipChar: "#f0cd8f", chipFace: "rgba(227,181,106,0.1)", chipSub: "#c9b88f",
+      btnBorder: "rgba(227,181,106,0.35)", btnBg: "rgba(227,181,106,0.08)", btnColor: "#f3e7c8"
+    },
+    {
+      id: "jade", name: "青绿 · 山水",
+      paperTop: "#e9f1e7", paperBottom: "#d7e7d6", paperDot: "rgba(47,125,99,0.09)",
+      border1: "rgba(47,125,99,0.55)", border2: "rgba(47,125,99,0.25)",
+      line: "rgba(47,125,99,0.4)", lineSoft: "rgba(47,125,99,0.25)",
+      accent: "#3f7d68", title: "#1f3d34", legend: "#4a6b5e", footer: "#1f3d34",
+      sealRing: "#2f7d63", sealSoft: "rgba(47,125,99,0.45)", sealFace: "rgba(47,125,99,0.07)", sealChar: "#2f7d63",
+      chipRing: "#2f7d63", chipChar: "#2f7d63", chipFace: "rgba(47,125,99,0.07)", chipSub: "#4a6b5e",
+      btnBorder: "rgba(47,125,99,0.35)", btnBg: "rgba(255,255,255,0.35)", btnColor: "#1f3d34"
+    },
+    {
+      id: "ink", name: "墨拓 · 素纸",
+      paperTop: "#f3f2ed", paperBottom: "#e6e4db", paperDot: "rgba(70,68,60,0.08)",
+      border1: "rgba(70,68,60,0.5)", border2: "rgba(70,68,60,0.25)",
+      line: "rgba(70,68,60,0.35)", lineSoft: "rgba(70,68,60,0.22)",
+      accent: "#6b675c", title: "#26241f", legend: "#55524a", footer: "#26241f",
+      sealRing: "#2b2b2b", sealSoft: "rgba(43,43,43,0.4)", sealFace: "rgba(43,43,43,0.06)", sealChar: "#2b2b2b",
+      chipRing: "#2b2b2b", chipChar: "#2b2b2b", chipFace: "rgba(43,43,43,0.06)", chipSub: "#55524a",
+      btnBorder: "rgba(70,68,60,0.3)", btnBg: "rgba(255,255,255,0.4)", btnColor: "#26241f"
+    }
+  ];
+
   var state = {
     ready: false,
     seals: [],
     chars: [],
+    theme: "cinnabar",
     fromShare: false,
     dropped: 0,
     shareChars: "",
@@ -32,6 +76,11 @@ window.WFSeal = (function () {
     lastFile: null,
     lastKind: ""
   };
+
+  function themeOf(id) {
+    for (var i = 0; i < SEAL_THEMES.length; i++) if (SEAL_THEMES[i].id === id) return SEAL_THEMES[i];
+    return SEAL_THEMES[0];
+  }
 
   function byId(id) { return document.getElementById(id); }
 
@@ -410,7 +459,7 @@ window.WFSeal = (function () {
     return lines;
   }
 
-  function drawSeal(ctx, cx, cy, r, ch, idx) {
+  function drawSeal(ctx, cx, cy, r, ch, idx, pal) {
     ctx.save();
     ctx.translate(cx, cy);
     var tilt = (((idx * 37) % 11) - 5) * 0.011;
@@ -418,22 +467,22 @@ window.WFSeal = (function () {
 
     ctx.beginPath();
     ctx.arc(0, 0, r - 2, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(181,52,42,0.06)";
+    ctx.fillStyle = pal.sealFace;
     ctx.fill();
 
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.lineWidth = Math.max(4, r * 0.072);
-    ctx.strokeStyle = "#b5342a";
+    ctx.strokeStyle = pal.sealRing;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(0, 0, r - Math.max(8, r * 0.118), 0, Math.PI * 2);
     ctx.lineWidth = Math.max(1.2, r * 0.015);
-    ctx.strokeStyle = "rgba(181,52,42,0.5)";
+    ctx.strokeStyle = pal.sealSoft;
     ctx.stroke();
 
-    ctx.fillStyle = "#b5342a";
+    ctx.fillStyle = pal.sealChar;
     ctx.font = "700 " + Math.round(r * 0.9) + "px " + SERIF;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -441,8 +490,9 @@ window.WFSeal = (function () {
     ctx.restore();
   }
 
-  function drawPoster(canvas, kind, ids) {
+  function drawPoster(canvas, kind, ids, themeOpt) {
     kind = kind === "v" ? "v" : "sq";
+    var pal = themeOf(typeof themeOpt === "string" ? themeOpt : state.theme);
     var seals = state.seals.length ? state.seals : sealsData();
     var map = {};
     seals.forEach(function (s) { map[s.id] = s; });
@@ -457,16 +507,16 @@ window.WFSeal = (function () {
     if (!ctx) return false;
 
     var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#f8f3e7");
-    bg.addColorStop(1, "#f1e9d8");
+    bg.addColorStop(0, pal.paperTop);
+    bg.addColorStop(1, pal.paperBottom);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     var m1 = kind === "v" ? 38 : 36, m2 = kind === "v" ? 50 : 50;
-    ctx.strokeStyle = "rgba(160,132,84,0.7)";
+    ctx.strokeStyle = pal.border1;
     ctx.lineWidth = 2;
     ctx.strokeRect(m1, m1, W - m1 * 2, H - m1 * 2);
-    ctx.strokeStyle = "rgba(160,132,84,0.35)";
+    ctx.strokeStyle = pal.border2;
     ctx.lineWidth = 1;
     ctx.strokeRect(m2, m2, W - m2 * 2, H - m2 * 2);
 
@@ -475,16 +525,16 @@ window.WFSeal = (function () {
     var centerY = 470;
 
     if (kind === "v") {
-      ctx.fillStyle = "#a08454";
+      ctx.fillStyle = pal.accent;
       ctx.font = "600 21px " + SANS;
       ctx.fillText("世 界 留 言 簿  ·  印 章 工 坊", W / 2, 116);
-      ctx.fillStyle = "#2a241c";
+      ctx.fillStyle = pal.title;
       ctx.font = "700 62px " + SERIF;
       ctx.fillText("印 章 拼 句", W / 2, 204);
-      ctx.fillStyle = "#a08454";
+      ctx.fillStyle = pal.accent;
       ctx.font = "500 16px " + SANS;
       ctx.fillText("W O R L D  F O O T P R I N T S  ·  S E A L  W O R K S H O P", W / 2, 242);
-      ctx.strokeStyle = "rgba(160,132,84,0.45)";
+      ctx.strokeStyle = pal.line;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(170, 274);
@@ -492,13 +542,13 @@ window.WFSeal = (function () {
       ctx.stroke();
       centerY = 640;
     } else {
-      ctx.fillStyle = "#a08454";
+      ctx.fillStyle = pal.accent;
       ctx.font = "600 24px " + SANS;
       ctx.fillText("世 界 足 迹  ·  印 章 工 坊", W / 2, 104);
-      ctx.fillStyle = "#a08454";
+      ctx.fillStyle = pal.accent;
       ctx.font = "500 19px " + SANS;
       ctx.fillText("用 " + seals.length + " 枚汉字印章，拼一句只有你懂的话", W / 2, 152);
-      ctx.strokeStyle = "rgba(160,132,84,0.45)";
+      ctx.strokeStyle = pal.line;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(200, 184);
@@ -526,7 +576,7 @@ window.WFSeal = (function () {
       for (var c = 0; c < cnt; c++) {
         var it = items[k++];
         if (!it) break;
-        drawSeal(ctx, sx + c * (2 * r + hgap), cy, r, it.char, k);
+        drawSeal(ctx, sx + c * (2 * r + hgap), cy, r, it.char, k, pal);
       }
     });
 
@@ -551,33 +601,33 @@ window.WFSeal = (function () {
       if (lines.length <= maxLines) break;
     }
     ctx.font = "500 " + size + "px " + SANS;
-    ctx.fillStyle = "#6f5c43";
+    ctx.fillStyle = pal.legend;
     var legendY = kind === "v" ? 1014 : 800;
     lines.forEach(function (line, i) {
       ctx.fillText(line, W / 2, legendY + i * (size + 14));
     });
 
     var lineY = kind === "v" ? 1150 : 912;
-    ctx.strokeStyle = "rgba(160,132,84,0.35)";
+    ctx.strokeStyle = pal.lineSoft;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(170, lineY);
     ctx.lineTo(W - 170, lineY);
     ctx.stroke();
 
-    ctx.fillStyle = "#2a241c";
+    ctx.fillStyle = pal.footer;
     ctx.font = "700 " + (kind === "v" ? 26 : 26) + "px " + SERIF;
     ctx.fillText("世界足迹 World Footprints", W / 2, lineY + (kind === "v" ? 46 : 42));
-    ctx.fillStyle = "#a08454";
+    ctx.fillStyle = pal.accent;
     ctx.font = "500 18px " + SANS;
     ctx.fillText("一本会生长的世界留言簿 · " + todayStr(), W / 2, lineY + (kind === "v" ? 84 : 78));
 
     return true;
   }
 
-  function generate(kind, ids) {
+  function generate(kind, ids, themeOpt) {
     var canvas = document.createElement("canvas");
-    var ok = drawPoster(canvas, kind, ids);
+    var ok = drawPoster(canvas, kind, ids, themeOpt);
     if (!ok) return Promise.reject(new Error("没有可绘制的印章"));
     return new Promise(function (resolve, reject) {
       if (canvas.toBlob) {
@@ -717,6 +767,54 @@ window.WFSeal = (function () {
     return Promise.resolve(false);
   }
 
+  function themes() {
+    return SEAL_THEMES.map(function (t) { return { id: t.id, name: t.name }; });
+  }
+
+  function buildThemes() {
+    var box = byId("swThemes");
+    if (!box) return;
+    box.innerHTML = SEAL_THEMES.map(function (t) {
+      return '<button type="button" class="sw-theme" data-sw-theme="' + esc(t.id) + '" aria-pressed="false">' + esc(t.name) + "</button>";
+    }).join("");
+  }
+
+  function syncThemeDom() {
+    var pal = themeOf(state.theme);
+    var paper = byId("swPaper");
+    if (paper) {
+      paper.setAttribute("data-theme", state.theme);
+      paper.style.setProperty("--sw-paper-top", pal.paperTop);
+      paper.style.setProperty("--sw-paper-bottom", pal.paperBottom);
+      paper.style.setProperty("--sw-paper-dot", pal.paperDot);
+      paper.style.setProperty("--sw-paper-border", pal.border1);
+      paper.style.setProperty("--sw-paper-inner", pal.border2);
+      paper.style.setProperty("--sw-ink", pal.title);
+      paper.style.setProperty("--sw-sub", pal.chipSub);
+      paper.style.setProperty("--sw-accent", pal.accent);
+      paper.style.setProperty("--sw-seal-ring", pal.chipRing);
+      paper.style.setProperty("--sw-seal-char", pal.chipChar);
+      paper.style.setProperty("--sw-seal-face", pal.chipFace);
+      paper.style.setProperty("--sw-seal-soft", pal.sealSoft);
+      paper.style.setProperty("--sw-btn-border", pal.btnBorder);
+      paper.style.setProperty("--sw-btn-bg", pal.btnBg);
+      paper.style.setProperty("--sw-btn-color", pal.btnColor);
+    }
+    var btns = document.querySelectorAll("#swThemes [data-sw-theme]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-sw-theme") === state.theme ? "true" : "false");
+    }
+  }
+
+  function setTheme(id) {
+    var hit = false;
+    for (var i = 0; i < SEAL_THEMES.length; i++) if (SEAL_THEMES[i].id === id) { hit = true; break; }
+    if (!hit) return false;
+    state.theme = id;
+    syncThemeDom();
+    return true;
+  }
+
   /* ============================================================
      六、事件与启动
      ============================================================ */
@@ -766,6 +864,15 @@ window.WFSeal = (function () {
       });
     }
 
+    var themeBox = byId("swThemes");
+    if (themeBox) {
+      themeBox.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-sw-theme]") : null;
+        if (!b) return;
+        setTheme(b.getAttribute("data-sw-theme"));
+      });
+    }
+
     var modal = byId("swModal");
     if (modal) {
       modal.addEventListener("click", function (e) {
@@ -807,6 +914,8 @@ window.WFSeal = (function () {
     }
     state.ready = true;
     buildTray();
+    buildThemes();
+    syncThemeDom();
 
     var raw = null;
     try { raw = new URLSearchParams(location.search).get("seal"); } catch (e) { raw = null; }
@@ -837,6 +946,8 @@ window.WFSeal = (function () {
     useSample: useSample,
     shareUrl: shareUrl,
     copyLink: copyLink,
+    themes: themes,
+    setTheme: setTheme,
     drawPoster: drawPoster,
     generate: generate,
     openPoster: openPoster,

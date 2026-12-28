@@ -9,6 +9,9 @@
   const NICK_KEY = "wf_nickname";
   const PAGE = 8;
 
+  const REGIONS = ["全部", "亚洲", "欧洲", "非洲", "北美洲", "南美洲", "大洋洲", "其他"];
+  const TIMES = ["all", "7d", "30d", "year"];
+
   const state = {
     rows: [],
     comments: [],
@@ -19,6 +22,9 @@
     filter: "all",
     sort: "new",
     keyword: "",
+    region: "全部",
+    time: "all",
+    nowOverride: null,
     shown: PAGE,
     threads: new Set(),
     expanded: new Set(),
@@ -226,6 +232,28 @@
     return rank;
   }
 
+  function nowMs() {
+    return typeof state.nowOverride === "number" && isFinite(state.nowOverride) ? state.nowOverride : Date.now();
+  }
+
+  function regionOf(row) {
+    const p = placeOf(row);
+    return p.continent || "其他";
+  }
+
+  function timeMatch(row) {
+    if (state.time === "all") return true;
+    const t = new Date(row.created_at).getTime();
+    if (isNaN(t)) return false;
+    const now = nowMs();
+    if (state.time === "7d") return t >= now - 7 * 86400000;
+    if (state.time === "30d") return t >= now - 30 * 86400000;
+    if (state.time === "year") {
+      return new Date(t).getFullYear() === new Date(now).getFullYear();
+    }
+    return true;
+  }
+
   /* ================= 过滤 ================= */
   function filtered() {
     const kw = state.keyword.trim().toLowerCase();
@@ -237,6 +265,8 @@
       if (state.filter === "custom" && r.kind !== "custom") return false;
       if (state.filter === "saved" && !savedByMe(r.id)) return false;
       if (state.filter === "mine" && !isMine(r)) return false;
+      if (state.region !== "全部" && regionOf(r) !== state.region) return false;
+      if (!timeMatch(r)) return false;
       if (!kw) return true;
       const p = placeOf(r);
       return (
@@ -343,6 +373,77 @@
     if (manage) manage.hidden = state.tab !== "follow";
   }
 
+  function syncFilterChips() {
+    const box = $("#feedChips");
+    if (!box) return;
+    box.querySelectorAll(".fchip").forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-filter") === state.filter);
+    });
+  }
+
+  function syncRegionChips() {
+    const box = $("#feedRegions");
+    if (!box) return;
+    box.querySelectorAll("[data-region]").forEach(function (b) {
+      const on = b.getAttribute("data-region") === state.region;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function syncTimeChips() {
+    const box = $("#feedTimes");
+    if (!box) return;
+    box.querySelectorAll("[data-time]").forEach(function (b) {
+      const on = b.getAttribute("data-time") === state.time;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function syncFilterMeta() {
+    const count = $("#feedCount");
+    if (count) count.textContent = "共 " + filtered().length + " 条";
+    const clear = $("#feedClear");
+    if (clear) {
+      const dirty = state.filter !== "all" || state.region !== "全部" || state.time !== "all" || !!state.keyword.trim();
+      clear.hidden = !dirty;
+    }
+  }
+
+  function setRegionState(v) {
+    if (REGIONS.indexOf(v) === -1) return false;
+    state.region = v;
+    state.shown = PAGE;
+    syncRegionChips();
+    render();
+    return true;
+  }
+
+  function setTimeState(v) {
+    if (TIMES.indexOf(v) === -1) return false;
+    state.time = v;
+    state.shown = PAGE;
+    syncTimeChips();
+    render();
+    return true;
+  }
+
+  function resetFilters() {
+    state.filter = "all";
+    state.region = "全部";
+    state.time = "all";
+    state.keyword = "";
+    const search = $("#feedSearch");
+    if (search) search.value = "";
+    state.shown = PAGE;
+    syncFilterChips();
+    syncRegionChips();
+    syncTimeChips();
+    renderTabs();
+    render();
+  }
+
   function threadHTML(row) {
     const list = commentsOf(row.id);
     const open = state.threads.has(String(row.id));
@@ -420,7 +521,7 @@
           "</div>"
         : row.photo_url
         ? '<button class="msg-shot" type="button" data-shot-index="' + index + '" aria-label="看大图">' +
-          '<img src="' + esc(safeMedia(row.photo_url)) + '" alt="' + esc(p.name) + ' 留影" loading="lazy">' +
+          '<img src="' + esc(safeMedia(row.photo_url)) + '" alt="' + esc(p.name) + ' 留影" loading="lazy" decoding="async">' +
           (row.media_type === "video" ? '<span class="msg-vtag">▶ 视频</span>' : "") +
           "</button>"
         : row.media_type === "video"
@@ -527,6 +628,10 @@
     const shown = rows.slice(0, state.shown);
     const scrolled = window.scrollY;
 
+    syncRegionChips();
+    syncTimeChips();
+    syncFilterMeta();
+
     state.lb = rows.filter(function (r) {
       return r.photo_url;
     });
@@ -560,7 +665,11 @@
       const title = $("#feedEmptyTitle");
       const text = $("#feedEmptyText");
 
-      if (state.tab === "follow" && !myNick()) {
+      const regionTimeOn = state.region !== "全部" || state.time !== "all";
+      if (regionTimeOn) {
+        title.textContent = "这一片暂时没有足迹";
+        text.textContent = "换个大洲或时间段试试，也可以清空筛选看看全部。";
+      } else if (state.tab === "follow" && !myNick()) {
         title.textContent = "登录后，这里只留下你关注的人";
         text.textContent = "注册一个昵称，看到喜欢的人就点一下「+ 关注」。";
       } else if (state.tab === "follow") {
@@ -579,8 +688,8 @@
 
       const cta = $("#feedEmptyCta");
       if (cta) {
-        const jump = state.tab === "follow" || state.filter === "saved";
-        cta.textContent = jump ? "回「最新」看看" : "去打卡";
+        const jump = state.tab === "follow" || state.filter === "saved" || regionTimeOn;
+        cta.textContent = regionTimeOn ? "清空筛选" : (jump ? "回「最新」看看" : "去打卡");
         cta.href = jump ? "#" : "index.html#checkin";
         cta.setAttribute("data-jump-all", jump ? "1" : "");
       }
@@ -627,7 +736,7 @@
         return (
           '<button class="wall-now-item" type="button" data-now-index="' + idx + '">' +
           '<span class="wall-now-thumb">' +
-          (safeMedia(src) ? '<img src="' + esc(safeMedia(src)) + '" alt="" loading="lazy">' : "") +
+          (safeMedia(src) ? '<img src="' + esc(safeMedia(src)) + '" alt="" loading="lazy" decoding="async">' : "") +
           "</span>" +
           '<span class="wall-now-meta">' +
           "<b>" + esc(row.nickname || "匿名旅人") + " · " + esc(p.name) + "</b>" +
@@ -986,6 +1095,14 @@
       syncTablist($("#feedChips"), ".fchip");
       render();
     }
+    function pickRegion(btn) {
+      if (!btn) return;
+      setRegionState(btn.getAttribute("data-region"));
+    }
+    function pickTime(btn) {
+      if (!btn) return;
+      setTimeState(btn.getAttribute("data-time"));
+    }
     syncTablist($("#feedChips"), ".fchip");
     bindRovingKeys($("#feedTabs"), ".ftab", pickTab);
     bindRovingKeys($("#feedChips"), ".fchip", pickChip);
@@ -996,6 +1113,15 @@
     /* 筛选 */
     $("#feedChips").addEventListener("click", function (e) {
       pickChip(e.target.closest("[data-filter]"));
+    });
+    $("#feedRegions").addEventListener("click", function (e) {
+      pickRegion(e.target.closest("[data-region]"));
+    });
+    $("#feedTimes").addEventListener("click", function (e) {
+      pickTime(e.target.closest("[data-time]"));
+    });
+    $("#feedClear").addEventListener("click", function () {
+      resetFilters();
     });
 
     /* 排序 */
@@ -1028,19 +1154,15 @@
       render();
     });
 
-    /* 空状态里的「回最新看看」 */
+    /* 空状态里的「回最新看看 / 清空筛选」 */
     const emptyCta = $("#feedEmptyCta");
     if (emptyCta) {
       emptyCta.addEventListener("click", function (e) {
         if (!emptyCta.getAttribute("data-jump-all")) return;
         e.preventDefault();
+        resetFilters();
         state.tab = "all";
-        state.filter = "all";
         state.shown = PAGE;
-        $("#feedChips").querySelectorAll(".fchip").forEach(function (b) {
-          b.classList.toggle("is-active", b.getAttribute("data-filter") === "all");
-        });
-        syncTablist($("#feedChips"), ".fchip");
         renderTabs();
         render();
       });
@@ -1149,4 +1271,38 @@
       if (e.key === "ArrowRight") stepLightbox(1);
     });
   });
+
+  window.WFWall = {
+    state: state,
+    setRegion: setRegionState,
+    setTime: setTimeState,
+    setFilter: function (v) {
+      if (["all", "photo", "commented", "custom", "saved", "mine"].indexOf(v) === -1) return false;
+      state.filter = v;
+      state.shown = PAGE;
+      syncFilterChips();
+      render();
+      return true;
+    },
+    setSort: function (v) {
+      if (["new", "hot"].indexOf(v) === -1) return false;
+      state.sort = v;
+      state.shown = PAGE;
+      const sortBox = $("#feedSort");
+      if (sortBox) sortBox.querySelectorAll(".fsort").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-sort") === v);
+      });
+      render();
+      return true;
+    },
+    setNow: function (ms) {
+      state.nowOverride = typeof ms === "number" && isFinite(ms) ? ms : null;
+      render();
+    },
+    filtered: filtered,
+    filteredIds: function () {
+      return filtered().map(function (r) { return String(r.id); });
+    },
+    resetFilters: resetFilters
+  };
 })();

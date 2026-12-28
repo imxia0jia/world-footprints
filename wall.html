@@ -158,6 +158,35 @@
           <a class="feed-manage" id="feedManage" href="follows.html" hidden>管理关注 →</a>
         </div>
       </div>
+
+      <div class="container feed-filters">
+        <div class="feed-filter-group" role="group" aria-label="按大洲筛选">
+          <span class="feed-filter-label">大洲</span>
+          <div class="feed-chips feed-region-chips" id="feedRegions">
+            <button class="fchip fchip-opt is-active" type="button" data-region="全部" aria-pressed="true">全部</button>
+            <button class="fchip fchip-opt" type="button" data-region="亚洲" aria-pressed="false">亚洲</button>
+            <button class="fchip fchip-opt" type="button" data-region="欧洲" aria-pressed="false">欧洲</button>
+            <button class="fchip fchip-opt" type="button" data-region="非洲" aria-pressed="false">非洲</button>
+            <button class="fchip fchip-opt" type="button" data-region="北美洲" aria-pressed="false">北美洲</button>
+            <button class="fchip fchip-opt" type="button" data-region="南美洲" aria-pressed="false">南美洲</button>
+            <button class="fchip fchip-opt" type="button" data-region="大洋洲" aria-pressed="false">大洋洲</button>
+            <button class="fchip fchip-opt" type="button" data-region="其他" aria-pressed="false">其他</button>
+          </div>
+        </div>
+        <div class="feed-filter-group" role="group" aria-label="按时间筛选">
+          <span class="feed-filter-label">时间</span>
+          <div class="feed-chips feed-time-chips" id="feedTimes">
+            <button class="fchip fchip-opt is-active" type="button" data-time="all" aria-pressed="true">全部</button>
+            <button class="fchip fchip-opt" type="button" data-time="7d" aria-pressed="false">近 7 天</button>
+            <button class="fchip fchip-opt" type="button" data-time="30d" aria-pressed="false">近 30 天</button>
+            <button class="fchip fchip-opt" type="button" data-time="year" aria-pressed="false">今年</button>
+          </div>
+        </div>
+        <div class="feed-filter-meta">
+          <span class="feed-count" id="feedCount" aria-live="polite">共 0 条</span>
+          <button class="feed-clear" type="button" id="feedClear" hidden>清空筛选</button>
+        </div>
+      </div>
     </section>
 
     <!-- ============ 消息流 ============ -->

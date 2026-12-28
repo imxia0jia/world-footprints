@@ -375,6 +375,64 @@
   background: rgba(227, 181, 106, 0.12);
 }
 
+/* ---------- 大洲 × 时间 筛选条 ---------- */
+.feed-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 10px;
+}
+
+.feed-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.feed-filter-label {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.feed-region-chips,
+.feed-time-chips {
+  flex-wrap: wrap;
+}
+
+.feed-filter-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.feed-count {
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.feed-clear {
+  padding: 6px 13px;
+  border: 1px solid rgba(227, 181, 106, 0.36);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.28s;
+}
+
+.feed-clear:hover {
+  background: rgba(227, 181, 106, 0.12);
+}
+
 /* ---------- 消息流 ---------- */
 .feed-wrap {
   max-width: 820px;
@@ -511,8 +569,10 @@
 .msg-shot img {
   display: block;
   width: 100%;
+  min-height: 100px;
   max-height: 340px;
   object-fit: cover;
+  background: #0a121e;
   transition: transform 0.9s var(--ease);
 }
 
@@ -980,6 +1040,40 @@
   }
 
   .feed-tools {
+    justify-content: space-between;
+  }
+
+  .feed-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .feed-filter-group {
+    flex: 0 0 100%;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .feed-filter-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feed-filter-group .fchip {
+    flex: 0 0 auto;
+  }
+
+  .feed-region-chips,
+  .feed-time-chips {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .feed-filter-meta {
+    flex: 0 0 100%;
+    margin-left: 0;
     justify-content: space-between;
   }
 

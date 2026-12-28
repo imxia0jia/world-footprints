@@ -60,7 +60,7 @@ window.WFSeal = (function () {
       accent: "#6b675c", title: "#26241f", legend: "#55524a", footer: "#26241f",
       sealRing: "#2b2b2b", sealSoft: "rgba(43,43,43,0.4)", sealFace: "rgba(43,43,43,0.06)", sealChar: "#2b2b2b",
       chipRing: "#2b2b2b", chipChar: "#2b2b2b", chipFace: "rgba(43,43,43,0.06)", chipSub: "#55524a",
-      trayRing: "#2b2b2b", trayChar: "#2b2b2b", trayFace: "rgba(43,43,43,0.06)", traySoft: "rgba(43,43,43,0.4)",
+      trayRing: "#6f6a5e", trayChar: "#cfc8b8", trayFace: "rgba(111,106,94,0.14)", traySoft: "rgba(111,106,94,0.32)",
       btnBorder: "rgba(70,68,60,0.3)", btnBg: "rgba(255,255,255,0.4)", btnColor: "#26241f"
     }
   ];

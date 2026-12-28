@@ -43,6 +43,8 @@
     calOpener: null,
     calBackupHoliday: null
   };
+  var cardCtrl = null;
+  var calCtrl = null;
 
   var KIND_LABELS = { public: "公共假日", festival: "传统节日", solar: "节气", observance: "纪念日" };
 
@@ -798,6 +800,26 @@
     if (!modal) return;
     document.body.appendChild(modal);
 
+    if (window.WFUI && window.WFUI.bindModal) {
+      cardCtrl = window.WFUI.bindModal(modal, {
+        aria: true,
+        mode: "class",
+        panel: "#fsCardPanel",
+        closeSelector: "[data-fs-close]",
+        focusFirst: "#fsCardClose",
+        trap: false,
+        backdrop: false,
+        restore: false,
+        onClose: function () {
+          if (state.calBackupHoliday) { state.holiday = state.calBackupHoliday; state.calBackupHoliday = null; }
+          var back = state.cardOpener;
+          state.cardOpener = null;
+          if (!back || !document.contains(back)) back = byId("fsCardBtn");
+          tryFocus(back);
+        }
+      });
+    }
+
     modal.addEventListener("click", function (e) {
       if (e.target === modal || (e.target.closest && e.target.closest("[data-fs-close]"))) closeCard();
     });
@@ -858,17 +880,19 @@
       drawCard();
       prepDownload(card);
 
-      modal.classList.add("is-open");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.classList.add("is-locked");
-
-      var closeBtn = byId("fsCardClose");
-      tryFocus(closeBtn);
-      setTimeout(function () {
-        if (!modal.classList.contains("is-open")) return;
-        var a = document.activeElement;
-        if (!a || !a.closest || !a.closest("#fsCardPanel")) tryFocus(closeBtn);
-      }, 40);
+      if (cardCtrl) { cardCtrl.open(state.cardOpener); }
+      else {
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} } else { document.body.classList.add("is-locked"); }
+        var closeBtn = byId("fsCardClose");
+        tryFocus(closeBtn);
+        setTimeout(function () {
+          if (!modal.classList.contains("is-open")) return;
+          var a = document.activeElement;
+          if (!a || !a.closest || !a.closest("#fsCardPanel")) tryFocus(closeBtn);
+        }, 40);
+      }
       return true;
     } catch (e) {
       return false;
@@ -878,10 +902,10 @@
   function closeCard() {
     var modal = byId("fsCardModal");
     if (!modal || !modal.classList.contains("is-open")) return false;
+    if (cardCtrl) { cardCtrl.close(); return true; }
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    var calOpenNow = !!(state.calOpen && byId("fsCalModal") && byId("fsCalModal").classList.contains("is-open"));
-    if (!calOpenNow) document.body.classList.remove("is-locked");
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} } else { document.body.classList.remove("is-locked"); }
     if (state.calBackupHoliday) { state.holiday = state.calBackupHoliday; state.calBackupHoliday = null; }
     var back = state.cardOpener;
     state.cardOpener = null;
@@ -915,6 +939,25 @@
     var modal = wrap.firstChild;
     if (!modal) return;
     document.body.appendChild(modal);
+    if (window.WFUI && window.WFUI.bindModal) {
+      calCtrl = window.WFUI.bindModal(modal, {
+        aria: true,
+        mode: "class",
+        panel: "#fsCalPanel",
+        closeSelector: "[data-fs-cal-close]",
+        trap: false,
+        focus: false,
+        backdrop: false,
+        restore: false,
+        onClose: function () {
+          state.calOpen = false;
+          var back = state.calOpener;
+          state.calOpener = null;
+          if (!back || !document.contains(back)) back = byId("fsCalOpen");
+          tryFocus(back);
+        }
+      });
+    }
     modal.addEventListener("click", function (e) {
       if (!e.target || !e.target.closest) return;
       if (e.target === modal || e.target.closest("[data-fs-cal-close]")) { closeCalendar(); return; }
@@ -1061,12 +1104,15 @@
           ? window.WFUI.rememberFocus() : document.activeElement;
       }
       renderCalendar();
-      modal.hidden = false;
-      modal.classList.add("is-open");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.classList.add("is-locked");
-      if (window.WFUI && typeof window.WFUI.trapFocus === "function") window.WFUI.trapFocus(modal);
-      tryFocus(byId("fsCalPrev"));
+      if (calCtrl) { calCtrl.open(state.calOpener); }
+      else {
+        modal.hidden = false;
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} } else { document.body.classList.add("is-locked"); }
+        if (window.WFUI && typeof window.WFUI.trapFocus === "function") window.WFUI.trapFocus(modal);
+        tryFocus(byId("fsCalPrev"));
+      }
       return true;
     } catch (e) {
       return false;
@@ -1077,11 +1123,11 @@
     var modal = byId("fsCalModal");
     if (!modal || !state.calOpen) return false;
     state.calOpen = false;
+    if (calCtrl) { calCtrl.close(); return true; }
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     modal.hidden = true;
-    var cardOpenNow = !!(byId("fsCardModal") && byId("fsCardModal").classList.contains("is-open"));
-    if (!cardOpenNow) document.body.classList.remove("is-locked");
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} } else { document.body.classList.remove("is-locked"); }
     var back = state.calOpener;
     state.calOpener = null;
     if (!back || !document.contains(back)) back = byId("fsCalOpen");
@@ -1198,14 +1244,12 @@
     var modal = byId("fsCardModal");
     var modalOpen = !!(modal && modal.classList.contains("is-open"));
     if (modalOpen) {
-      if (e.key === "Escape") { e.preventDefault(); closeCard(); return; }
       if (e.key === "Tab") { trapTab(e); return; }
       return;
     }
     var cal = byId("fsCalModal");
     var calOpen = !!(cal && cal.classList.contains("is-open"));
     if (calOpen) {
-      if (e.key === "Escape") { e.preventDefault(); closeCalendar(); return; }
       if (e.key === "Tab") { trapCalTab(e); return; }
       return;
     }

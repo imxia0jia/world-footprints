@@ -42,6 +42,7 @@
     confirmBusy: false,
     confirmErr: ""
   };
+  var confirmCtrl = null;
 
   /* ============================================================
      一、小工具
@@ -588,15 +589,18 @@
       if (ok) { ok.disabled = false; ok.textContent = isFp ? "确认删除足迹" : "确认删除评论"; }
       if (cancel) cancel.disabled = false;
 
-      modal.classList.add("is-open");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.classList.add("is-locked");
-      tryFocus(cancel);
-      setTimeout(function () {
-        if (!modal.classList.contains("is-open")) return;
-        var a = document.activeElement;
-        if (!a || !a.closest || !a.closest("#adConfirmPanel")) tryFocus(cancel);
-      }, 40);
+      if (confirmCtrl) { confirmCtrl.open(state.confirmOpener); }
+      else {
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} } else { document.body.classList.add("is-locked"); }
+        tryFocus(cancel);
+        setTimeout(function () {
+          if (!modal.classList.contains("is-open")) return;
+          var a = document.activeElement;
+          if (!a || !a.closest || !a.closest("#adConfirmPanel")) tryFocus(cancel);
+        }, 40);
+      }
       return true;
     } catch (e) { return false; }
   }
@@ -605,9 +609,10 @@
     var modal = byId("adConfirmModal");
     if (!modal || !modal.classList.contains("is-open")) return false;
     if (state.confirmBusy && !force) return false;
+    if (confirmCtrl) { confirmCtrl.close(); return true; }
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("is-locked");
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} } else { document.body.classList.remove("is-locked"); }
     state.confirm = null;
     state.confirmBusy = false;
     state.confirmErr = "";
@@ -764,6 +769,28 @@
     if (view) view.addEventListener("click", onViewClick);
     var modal = byId("adConfirmModal");
     if (modal) modal.addEventListener("click", onModalClick);
+    if (modal && window.WFUI && window.WFUI.bindModal) {
+      confirmCtrl = window.WFUI.bindModal(modal, {
+        aria: true,
+        mode: "class",
+        panel: "#adConfirmPanel",
+        closeSelector: "[data-ad-close]",
+        focusFirst: "#adConfirmCancel",
+        stack: false,
+        backdrop: false,
+        trap: false,
+        restore: false,
+        onClose: function () {
+          state.confirm = null;
+          state.confirmBusy = false;
+          state.confirmErr = "";
+          var back = state.confirmOpener;
+          state.confirmOpener = null;
+          if (!back || !document.contains(back)) back = byId("adRefresh");
+          tryFocus(back);
+        }
+      });
+    }
     var cancel = byId("adConfirmCancel");
     if (cancel) cancel.addEventListener("click", function () { if (!state.confirmBusy) closeConfirm(); });
     var ok = byId("adConfirmOk");

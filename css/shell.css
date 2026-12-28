@@ -11,6 +11,15 @@
   --hd-h: 68px;
 }
 
+/* ---------- v3.22 全站通用：键盘焦点环 ----------
+   只在 :focus-visible（键盘 Tab / 方向键聚焦）时描边，鼠标点击不出框。
+   页面内更具体的选择器（.gd-* / .pp-* / .sw-* 等）在层叠上覆盖本默认规则；
+   这里只补 outline 类规则，不改任何既有颜色。 */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 2px;
+}
+
 /* ---------- 左侧竖排导航 ---------- */
 .rail {
   position: fixed;
@@ -660,6 +669,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* v3.22 全局降级：动画 / 过渡 / 平滑滚动近乎失效；E2E 为 no-preference，不触发本块 */
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
   .rail-logo,
   .rail-item,
   .rail-me {
@@ -668,5 +687,77 @@
 
   .rail-logo:hover {
     transform: none;
+  }
+}
+
+/* ============================================================
+   v3.22 移动端快捷导航（<nav id="quickNav" class="quick-nav">，
+   由 js/site.js 注入 <main> 首个子节点；本文件只提供样式，不操作 DOM）
+   二次裁定：页首静态流内横条（随页面滚动，不 fixed、不盖吸顶 tabs）；
+   底部仍归旧 rail 标签栏。main 用 padding-top 让出固定顶栏高度，
+   避免首子元素 margin-top 折叠把横条顶到 0。
+   ============================================================ */
+.quick-nav {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  body.has-quicknav main {
+    padding-top: var(--hd-h);
+  }
+
+  .quick-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 6px 6px;
+    background: rgba(6, 10, 17, 0.94);
+    border-bottom: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+    backdrop-filter: blur(18px) saturate(1.1);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  }
+
+  .qn-item {
+    flex: 1 1 0;
+    min-width: 56px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .qn-item svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+  }
+
+  .qn-txt {
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .qn-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .qn-item[aria-current="page"] {
+    color: var(--gold);
   }
 }

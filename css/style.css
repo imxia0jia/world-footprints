@@ -2822,7 +2822,7 @@ video.uploader-preview {
    ============================================================ */
 
 /* ---------- 键盘焦点：统一金色描边（v2 §3.6） ---------- */
-:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }

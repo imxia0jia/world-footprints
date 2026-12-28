@@ -537,24 +537,26 @@ window.WFPoster = (function () {
       "</div>";
     document.body.appendChild(modal);
 
-    modal.addEventListener("click", function (e) {
-      if (e.target === modal || e.target.closest("[data-poster-close]")) close();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (!modal.hidden && e.key === "Escape") close();
-    });
+    posterCtrl = window.WFUI && window.WFUI.bindModal ? window.WFUI.bindModal(modal, {
+      aria: false,
+      mode: "hidden",
+      panel: ".poster-dialog",
+      closeSelector: "[data-poster-close]",
+      focusFirst: modal.querySelector(".poster-close"),
+      onClose: function () { openerEl = null; }
+    }) : null;
     return modal;
   }
 
   var lastUrl = "";
   var lastFile = null;
   var openerEl = null;
+  var posterCtrl = null;
 
   function close() {
+    if (posterCtrl) { posterCtrl.close(); return; }
     if (!modal) return;
     modal.hidden = true;
-    document.body.classList.remove("is-locked");
-    /* 关闭后把焦点还给触发按钮（老秦 P2-12） */
     if (openerEl && window.WFUI && window.WFUI.restoreFocus) { try { window.WFUI.restoreFocus(openerEl); } catch (e) {} }
     openerEl = null;
   }
@@ -592,9 +594,9 @@ window.WFPoster = (function () {
       shareBtn.hidden = true;
     }
 
+    if (posterCtrl) { posterCtrl.open(openerEl); return; }
     m.hidden = false;
-    document.body.classList.add("is-locked");
-    /* 焦点圈定在海报弹层内（老秦 P2-12） */
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} } else { document.body.classList.add("is-locked"); }
     var dlg = m.querySelector(".poster-dialog");
     if (window.WFUI && window.WFUI.trapFocus && dlg) { try { window.WFUI.trapFocus(dlg); } catch (e) {} }
     var closeBtn = m.querySelector(".poster-close");
@@ -639,6 +641,7 @@ window.WFPoster = (function () {
 
   /* ---------- 成就分享卡弹层 ---------- */
   var achModal = null;
+  var achCtrl = null;
   var achLastUrl = "";
   var achLastFile = null;
   var achOpener = null;
@@ -671,19 +674,27 @@ window.WFPoster = (function () {
         "</div>" +
       "</div>";
     document.body.appendChild(achModal);
-    achModal.addEventListener("click", function (e) {
-      if (e.target === achModal || (e.target.closest && e.target.closest("[data-ach-close]"))) closeAch();
-    });
-    document.addEventListener("keydown", function (e) {
-      if (!achModal.hidden && e.key === "Escape") closeAch();
-    });
+    achCtrl = window.WFUI && window.WFUI.bindModal ? window.WFUI.bindModal(achModal, {
+      aria: true,
+      mode: "hidden",
+      panel: ".ach-dialog",
+      labelledBy: "achTitle",
+      closeSelector: "[data-ach-close]",
+      focusFirst: achModal.querySelector("[data-ach-close]"),
+      onClose: function () {
+        if (achLastUrl) { try { URL.revokeObjectURL(achLastUrl); } catch (e) {} }
+        achLastUrl = "";
+        achLastFile = null;
+        achOpener = null;
+      }
+    }) : null;
     return achModal;
   }
 
   function closeAch() {
+    if (achCtrl) { achCtrl.close(); return; }
     if (!achModal) return;
     achModal.hidden = true;
-    document.body.classList.remove("is-locked");
     if (achLastUrl) { try { URL.revokeObjectURL(achLastUrl); } catch (e) {} }
     achLastUrl = "";
     achLastFile = null;
@@ -752,8 +763,9 @@ window.WFPoster = (function () {
     var newTab = m.querySelector("#achNewTab");
     newTab.onclick = function () { window.open(achLastUrl, "_blank", "noopener"); };
 
+    if (achCtrl) { achCtrl.open(achOpener); return; }
     m.hidden = false;
-    document.body.classList.add("is-locked");
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} } else { document.body.classList.add("is-locked"); }
     var dlg = m.querySelector(".ach-dialog");
     if (window.WFUI && window.WFUI.trapFocus && dlg) { try { window.WFUI.trapFocus(dlg); } catch (e) {} }
     var closeBtn = m.querySelector("[data-ach-close]");

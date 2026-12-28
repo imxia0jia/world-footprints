@@ -348,7 +348,22 @@ window.WFMap = (function () {
 
   function getTourScroll() {
     if (window.WFMap3D && window.WFMap3D.getTourScroll) return window.WFMap3D.getTourScroll();
-    return { shown: false, count: 0, ids: [] };
+    return { shown: false, count: 0, ids: [], final: false };
+  }
+
+  function getDayLook() {
+    if (window.WFMap3D && window.WFMap3D.getDayLook) return window.WFMap3D.getDayLook();
+    return null;
+  }
+
+  function getSunMark() {
+    if (mode !== "3d" || !(window.WFMap3D && window.WFMap3D.getSunMark)) return { lat: 0, lng: 0, visible: false, label: "" };
+    return window.WFMap3D.getSunMark();
+  }
+
+  function getTerrainLift() {
+    if (mode !== "3d" || !(window.WFMap3D && window.WFMap3D.getTerrainLift)) return { zoom: 0, exaggeration: 0, applied: 0, maxPx: 0, sample: null };
+    return window.WFMap3D.getTerrainLift();
   }
 
   function initPicker(onPick) {
@@ -394,6 +409,9 @@ window.WFMap = (function () {
     getDayMode: getDayMode,
     getNightPulse: getNightPulse,
     getTourScroll: getTourScroll,
+    getDayLook: getDayLook,
+    getSunMark: getSunMark,
+    getTerrainLift: getTerrainLift,
     initPicker: initPicker,
     refreshPicker: refreshPicker,
     clearPick: clearPick,

@@ -154,6 +154,30 @@
           <button type="button" class="gd-search-clear" id="gdSearchClear" aria-label="清空搜索" hidden>×</button>
         </label>
       </div>
+      <div class="gd-bar gdq-bar" id="gdQuickBar" aria-label="季节与天数速查">
+        <div class="gdq-row">
+          <span class="gdq-label" id="gdqSeasonLabel">季节</span>
+          <div class="gdq-chips" id="gdqSeasonChips" role="group" aria-labelledby="gdqSeasonLabel">
+            <button type="button" class="gdq-chip is-on" data-gdq-season="all" aria-pressed="true">全部</button>
+            <button type="button" class="gdq-chip" data-gdq-season="spring" aria-pressed="false">春</button>
+            <button type="button" class="gdq-chip" data-gdq-season="summer" aria-pressed="false">夏</button>
+            <button type="button" class="gdq-chip" data-gdq-season="autumn" aria-pressed="false">秋</button>
+            <button type="button" class="gdq-chip" data-gdq-season="winter" aria-pressed="false">冬</button>
+            <button type="button" class="gdq-chip" data-gdq-season="mild" aria-pressed="false">四季</button>
+          </div>
+        </div>
+        <div class="gdq-row">
+          <span class="gdq-label" id="gdqDaysLabel">天数</span>
+          <div class="gdq-chips" id="gdqDaysChips" role="group" aria-labelledby="gdqDaysLabel">
+            <button type="button" class="gdq-chip is-on" data-gdq-days="all" aria-pressed="true">全部</button>
+            <button type="button" class="gdq-chip" data-gdq-days="short" aria-pressed="false">半日–1 天</button>
+            <button type="button" class="gdq-chip" data-gdq-days="d2" aria-pressed="false">2 天</button>
+            <button type="button" class="gdq-chip" data-gdq-days="d3" aria-pressed="false">3 天+</button>
+          </div>
+        </div>
+        <p class="gdq-meta" id="gdQuickCount" aria-live="polite"></p>
+        <button type="button" class="gdq-clear" id="gdqQuickClear" hidden>清空筛选</button>
+      </div>
     </section>
 
     <!-- ============ 攻略卡片 / 总目录 ============ -->

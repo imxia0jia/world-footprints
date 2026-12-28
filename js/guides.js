@@ -71,6 +71,8 @@ window.WFGuides = (function () {
     view: "hub", /* hub = 大洲入口；continent = 大洲页；all = 全部攻略索引 */
     active: "全部",
     keyword: "",
+    seasonFilter: "all", /* all | spring | summer | autumn | winter | mild */
+    daysFilter: "all", /* all | short | d2 | d3 */
     current: null, /* 当前打开的攻略 id */
     planDays: 3,
     planRound: 0,
@@ -216,8 +218,49 @@ window.WFGuides = (function () {
     return groupByCountry(list).length;
   }
 
-  /* ---------- 筛选（大洲 + 关键词：名称 / 英文名 / 国家） ---------- */
-  function filtered() {
+  /* ---------- v3.18 季节标签解析（从 season 自由文本确定性提取） ---------- */
+  var SEASON_MONTH = { 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring", 6: "summer", 7: "summer", 8: "summer", 9: "autumn", 10: "autumn", 11: "autumn", 12: "winter" };
+  function seasonTagsText(text) {
+    var raw = String(text || "");
+    var tags = [];
+    function add(t) { if (tags.indexOf(t) === -1) tags.push(t); }
+    if (/全年|四季|常年|皆宜/.test(raw)) add("mild");
+    var norm = raw.replace(/[–—~]/g, "-").replace(/（/g, "(").replace(/）/g, ")");
+    function expand(a, b, nextYear) {
+      var months = [];
+      if (nextYear && b < a) {
+        for (var x = a; x <= 12; x++) months.push(x);
+        for (var y = 1; y <= b; y++) months.push(y);
+      } else {
+        for (var z = a; z <= b; z++) months.push(z);
+      }
+      months.forEach(function (mo) { var t = SEASON_MONTH[mo]; if (t) add(t); });
+    }
+    var reA = /(\d{1,2})\s*月\s*-\s*(次年\s*)?(\d{1,2})\s*月/g;
+    var reB = /(\d{1,2})\s*-\s*(\d{1,2})\s*月/g;
+    var m;
+    while ((m = reA.exec(norm))) expand(+m[1], +m[3], !!m[2]);
+    while ((m = reB.exec(norm))) expand(+m[1], +m[2], false);
+    if (!tags.length) add("mild");
+    return tags;
+  }
+  function seasonTags(id) {
+    var it = byId(id);
+    return it ? seasonTagsText(it.g.season) : [];
+  }
+
+  function daysBucket(g) {
+    var d = Number(g.days) || 0;
+    if (d <= 1 + EPS) return "short";
+    if (Math.abs(d - 2) < EPS) return "d2";
+    return "d3";
+  }
+  function quickActive() {
+    return state.seasonFilter !== "all" || state.daysFilter !== "all";
+  }
+
+  /* ---------- 筛选（大洲 + 关键词 + 季节 + 天数，取交集） ---------- */
+  function baseList() {
     var kw = String(state.keyword || "").trim().toLowerCase();
     return items().filter(function (it) {
       if (state.active !== "全部" && it.lm.continent !== state.active) return false;
@@ -225,6 +268,54 @@ window.WFGuides = (function () {
       var hay = [it.lm.name, it.lm.en, it.lm.country].join(" ").toLowerCase();
       return hay.indexOf(kw) !== -1;
     });
+  }
+  function filtered() {
+    return baseList().filter(function (it) {
+      if (state.seasonFilter !== "all" && seasonTagsText(it.g.season).indexOf(state.seasonFilter) === -1) return false;
+      if (state.daysFilter !== "all" && daysBucket(it.g) !== state.daysFilter) return false;
+      return true;
+    });
+  }
+  function quickCounts() {
+    var base = baseList();
+    var seasons = { all: base.length, spring: 0, summer: 0, autumn: 0, winter: 0, mild: 0 };
+    var days = { all: base.length, short: 0, d2: 0, d3: 0 };
+    base.forEach(function (it) {
+      seasonTagsText(it.g.season).forEach(function (t) { if (seasons[t] != null) seasons[t]++; });
+      days[daysBucket(it.g)]++;
+    });
+    return { season: seasons, days: days };
+  }
+  function renderQuick() {
+    var sBox = $("#gdqSeasonChips"), dBox = $("#gdqDaysChips");
+    if (sBox) Array.prototype.forEach.call(sBox.querySelectorAll("[data-gdq-season]"), function (b) {
+      var on = b.getAttribute("data-gdq-season") === state.seasonFilter;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (dBox) Array.prototype.forEach.call(dBox.querySelectorAll("[data-gdq-days]"), function (b) {
+      var on = b.getAttribute("data-gdq-days") === state.daysFilter;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var clear = $("#gdqQuickClear");
+    if (clear) clear.hidden = !quickActive();
+    var count = $("#gdQuickCount");
+    if (count) count.textContent = quickActive() ? "速查命中 " + filtered().length + " / " + items().length + " 份" : "";
+  }
+  function applyQuick() {
+    renderChrome();
+    renderGrid();
+    renderQuick();
+    var live = $("#gdLive");
+    if (live) live.textContent = "速查筛选：命中 " + filtered().length + " 份攻略";
+  }
+  function setQuickFilter(opts) {
+    opts = opts || {};
+    if (opts.season) state.seasonFilter = String(opts.season);
+    if (opts.days) state.daysFilter = String(opts.days);
+    render();
+    return state;
   }
 
   function continentCounts() {
@@ -482,7 +573,7 @@ window.WFGuides = (function () {
     var meta = state.view === "continent" ? contMeta(state.active) : null;
     if (clear) clear.hidden = !kw;
 
-    if (state.view === "hub" && !isSearch) {
+    if (state.view === "hub" && !isSearch && !quickActive()) {
       grid.className = "gd-grid is-directory";
       grid.innerHTML = directoryHTML();
       grid.hidden = false;
@@ -534,6 +625,8 @@ window.WFGuides = (function () {
       if (reset) reset.textContent = "看全部 " + all.length + " 份攻略";
       if (noneSub) setText(noneSub, "换个关键词（地标名或国家），或者回到全部 " + all.length + " 份攻略看看。");
     }
+    if (noneSub && quickActive()) setText(noneSub, "按这个季节和天数，暂时没有匹配的攻略，换个组合试试。");
+    renderQuick();
   }
 
   function renderFigures() {
@@ -934,6 +1027,29 @@ window.WFGuides = (function () {
       });
     }
 
+    var sBox = $("#gdqSeasonChips");
+    if (sBox) sBox.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-gdq-season]");
+      if (!b) return;
+      state.seasonFilter = b.getAttribute("data-gdq-season") || "all";
+      applyQuick();
+    });
+
+    var dBox = $("#gdqDaysChips");
+    if (dBox) dBox.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-gdq-days]");
+      if (!b) return;
+      state.daysFilter = b.getAttribute("data-gdq-days") || "all";
+      applyQuick();
+    });
+
+    var qClear = $("#gdqQuickClear");
+    if (qClear) qClear.addEventListener("click", function () {
+      state.seasonFilter = "all";
+      state.daysFilter = "all";
+      applyQuick();
+    });
+
     var grid = $("#gdGrid");
     if (grid) {
       grid.addEventListener("click", function (e) {
@@ -1064,6 +1180,9 @@ window.WFGuides = (function () {
     openGuide: openGuide,
     closeGuide: closeGuide,
     daysText: daysText,
-    dayTag: dayTag
+    dayTag: dayTag,
+    seasonTags: seasonTags,
+    setQuickFilter: setQuickFilter,
+    quickCounts: quickCounts
   };
 })();

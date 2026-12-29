@@ -83,6 +83,16 @@ window.WFGuides = (function () {
   var bound = false;
   var searchTimer = null;
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function $(sel, root) {
     return (root || document).querySelector(sel);
   }
@@ -841,9 +851,10 @@ window.WFGuides = (function () {
     state.current = it.lm.id;
     body.innerHTML = modalHTML(it);
     body.scrollTop = 0;
+    var wasOpen = modal.classList.contains("is-open");
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     var hashBase = location.pathname + location.search;
     try { history.replaceState(null, "", hashBase + "#" + encodeURIComponent(it.lm.id)); } catch (e) {}
     var closeBtn = $("#gdmClose");
@@ -869,7 +880,7 @@ window.WFGuides = (function () {
     var id = state.current;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("is-locked");
+    unlockBody();
     state.current = null;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     var back = lastFocus && document.contains(lastFocus) ? lastFocus : (id ? focusCardOf(id) : null);

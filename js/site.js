@@ -339,6 +339,9 @@
       if (lockCount === 0) document.body.classList.remove("is-locked");
     },
 
+    /* 只读访问器：返回当前 body 锁引用计数（供探针 / 自检核对守恒，不修改状态） */
+    lockCount: function () { return lockCount; },
+
     /* 通用弹层绑定：补齐 aria、焦点圈、焦点记忆/归还、Esc 栈顶优先、遮罩/关闭按钮关闭。
        opts: { mode: "hidden"|"class", panel, labelledBy, closeSelector, focusFirst, onOpen, onClose }
        返回 { open(opener), close(), isOpen() }；不抢占业务关闭回调，关闭时仅调用 onClose。 */

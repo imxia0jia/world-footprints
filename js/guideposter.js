@@ -38,6 +38,16 @@ window.WFGuidePoster = (function () {
     bound: false
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function byId(id) {
     return document.getElementById(id);
   }
@@ -795,12 +805,13 @@ window.WFGuidePoster = (function () {
       }
     }
 
+    var wasOpen = state.open;
     if (!state.open) state.opener = state.pendingOpener || document.activeElement;
     state.pendingOpener = null;
     state.open = true;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     var card = modal.querySelector(".gq-poster-card");
     if (card && window.WFUI && typeof window.WFUI.trapFocus === "function") window.WFUI.trapFocus(card);
     var closeBtn = modal.querySelector(".modal-close");
@@ -825,9 +836,7 @@ window.WFGuidePoster = (function () {
       state.lastUrl = "";
     }
     state.lastFile = null;
-    if (!document.querySelector(".modal.is-open, .atlas-modal.is-open, .lightbox.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    unlockBody();
     var op = state.opener;
     state.opener = null;
     if (op && op.focus) {

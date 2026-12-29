@@ -39,6 +39,16 @@ window.WFParallel = (function () {
     bound: false
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function byId(id) {
     return document.getElementById(id);
   }
@@ -968,9 +978,11 @@ window.WFParallel = (function () {
       }
     }
     state.certOpener = byId("ppParCert") || document.activeElement;
+    var wasCertOpen = state.certOpen;
     state.certOpen = true;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
+    if (!wasCertOpen) lockBody();
     var card = modal.querySelector(".pp-cert-card");
     if (card && window.WFUI && typeof window.WFUI.trapFocus === "function") window.WFUI.trapFocus(card);
     var closeBtn = modal.querySelector(".modal-close");
@@ -988,6 +1000,7 @@ window.WFParallel = (function () {
       modal.classList.remove("is-open");
       modal.setAttribute("aria-hidden", "true");
     }
+    unlockBody();
     if (state.lastCertUrl) {
       try { URL.revokeObjectURL(state.lastCertUrl); } catch (e) {}
       state.lastCertUrl = "";
@@ -1054,7 +1067,7 @@ window.WFParallel = (function () {
     state.open = true;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    lockBody();
     var card = modal.querySelector(".pp-par-card");
     if (card && window.WFUI && typeof window.WFUI.trapFocus === "function") window.WFUI.trapFocus(card);
     var closeBtn = modal.querySelector(".modal-close");
@@ -1086,9 +1099,7 @@ window.WFParallel = (function () {
     var op = state.opener;
     state.opener = null;
     state.info = null;
-    if (!document.querySelector(".modal.is-open, .atlas-modal.is-open, .lightbox.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    unlockBody();
     if (op && op.focus) {
       try { op.focus(); } catch (e) {}
     }

@@ -569,6 +569,7 @@
     try {
       var modal = byId("adConfirmModal");
       if (!modal) return false;
+      var wasOpen = modal.classList.contains("is-open");
       state.confirm = spec;
       state.confirmErr = "";
       state.confirmBusy = false;
@@ -593,7 +594,9 @@
       else {
         modal.classList.add("is-open");
         modal.setAttribute("aria-hidden", "false");
-        if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} } else { document.body.classList.add("is-locked"); }
+        if (!wasOpen) {
+          if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} } else { document.body.classList.add("is-locked"); }
+        }
         tryFocus(cancel);
         setTimeout(function () {
           if (!modal.classList.contains("is-open")) return;
@@ -843,11 +846,15 @@
   function destroy() {
     document.removeEventListener("keydown", onKeydown);
     var modal = byId("adConfirmModal");
+    var wasOpen = !!(modal && modal.classList.contains("is-open"));
     if (modal) {
       modal.classList.remove("is-open");
       modal.setAttribute("aria-hidden", "true");
     }
-    document.body.classList.remove("is-locked");
+    if (wasOpen) {
+      if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+      else document.body.classList.remove("is-locked");
+    }
     state.confirm = null;
     state.confirmOpener = null;
     state.confirmBusy = false;

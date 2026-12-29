@@ -34,6 +34,16 @@
     ready: false
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function $(sel, root) {
     return (root || document).querySelector(sel);
   }
@@ -981,10 +991,11 @@
     state.lbIndex = i;
     paintLightbox();
     const box = $("#lightbox");
-    if (!box.classList.contains("is-open") && window.WFUI) lightboxOpener = window.WFUI.rememberFocus();
+    const wasOpen = box.classList.contains("is-open");
+    if (!wasOpen && window.WFUI) lightboxOpener = window.WFUI.rememberFocus();
     box.classList.add("is-open");
     box.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     /* 焦点圈定在大图弹层内并移到关闭键（老秦 P2-12）；灯箱用 visibility 过渡，补两次延迟重试 */
     if (window.WFUI) {
       window.WFUI.trapFocus(box);
@@ -1007,9 +1018,10 @@
 
   function closeLightbox() {
     const box = $("#lightbox");
+    if (!box.classList.contains("is-open")) return;
     box.classList.remove("is-open");
     box.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("is-locked");
+    unlockBody();
     if (window.WFUI) window.WFUI.restoreFocus(lightboxOpener);
     lightboxOpener = null;
   }

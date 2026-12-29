@@ -18,6 +18,16 @@
     loadFailed: false
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   const FAV_KEY = "wf_atlas_favs_v1";
   const CONT_ORDER = ["亚洲", "欧洲", "非洲", "北美洲", "南美洲", "大洋洲", "其他"];
 
@@ -325,9 +335,10 @@
     state.lbIndex = i;
     paintLightbox();
     const box = $("#lightbox");
+    const wasOpen = box.classList.contains("is-open");
     box.classList.add("is-open");
     box.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
   }
 
   function stepLightbox(dir) {
@@ -338,11 +349,10 @@
 
   function closeLightbox() {
     const box = $("#lightbox");
+    if (!box.classList.contains("is-open")) return;
     box.classList.remove("is-open");
     box.setAttribute("aria-hidden", "true");
-    if (!document.querySelector(".modal.is-open, .atlas-modal.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    unlockBody();
   }
 
   /* ================= 详情 ================= */
@@ -392,18 +402,18 @@
     if (window.WFNotes) window.WFNotes.show(lm, state.rows);
 
     const modal = $("#atlasModal");
+    const wasOpen = modal.classList.contains("is-open");
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
   }
 
   function closeModal() {
     const modal = $("#atlasModal");
+    if (!modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    if (!document.querySelector(".modal.is-open, .lightbox.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    unlockBody();
   }
 
   /* ================= 启动 ================= */

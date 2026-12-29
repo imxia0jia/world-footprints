@@ -13,7 +13,8 @@
     follows: [],
     profiles: [],
     tab: "following",
-    ready: false
+    ready: false,
+    soulEnabled: true
   };
 
   function $(sel, root) {
@@ -175,7 +176,7 @@
         ? '<button class="fol-btn is-on" type="button" data-toggle="' + esc(u.nick) + '">已关注</button>'
         : '<button class="fol-btn" type="button" data-toggle="' + esc(u.nick) + '">+ 关注</button>';
 
-    /* 互关好友（有 profile → 有 uid）才显示「发消息」 */
+    /* 互相关注（有 profile → 有 uid）才显示「发消息」 */
     const prof = (state.profiles || []).find(function (p) {
       return String(p.nickname || "").trim().toLowerCase() === String(u.nick || "").trim().toLowerCase();
     });
@@ -252,31 +253,15 @@
     renderSoulmates();
   }
 
-  /* ================= v2.3 同路人 · 足迹重合度 =================
+  /* ================= v2.3 / v3.24 同路人 · 足迹重合度 =================
      数据来源：与页面其它区块相同的全站公开 footprints（state.rows = WFStore.list()，本地/云端同一套读法）；
-     口径：WFMatch 的 Jaccard 相似度；排除自己、已关注的人、匿名旅人、无地标 / 自由地点者；按 pct 降序取 Top 3。 */
+     口径：WFMatch.recommend 的 Jaccard 重合度 + 大洲 / 季节弱信号；排除自己、已关注的人、匿名旅人、无地标 / 自由地点者；
+     只取结构化地标足迹，不读 message / mood / 自由文本标签；按 pct 降序取 Top 3。 */
   function soulCandidates() {
     const me = myNick();
     if (!me || !window.WFMatch) return [];
     const meRows = state.rows.filter(function (r) { return String(r.nickname || "").trim() === me; });
-    const byNick = {};
-    state.rows.forEach(function (r) {
-      const n = String(r.nickname || "").trim();
-      if (!n || n === "匿名旅人" || n === me) return;
-      if (!r.landmark_id || r.landmark_id === "custom" || r.kind === "custom") return;
-      (byNick[n] = byNick[n] || []).push(r);
-    });
-    const fo = followingSet();
-    const out = [];
-    Object.keys(byNick).forEach(function (n) {
-      if (fo.has(n)) return;
-      const m = window.WFMatch.match(meRows, byNick[n]);
-      if (m.pct > 0) out.push({ nick: n, pct: m.pct, common: m.common });
-    });
-    out.sort(function (a, b) {
-      return b.pct - a.pct || b.common.length - a.common.length || (a.nick < b.nick ? -1 : a.nick > b.nick ? 1 : 0);
-    });
-    return out.slice(0, 3);
+    return window.WFMatch.recommend(me, meRows, state.rows, { exclude: followingSet(), topN: 3 });
   }
 
   function soulCardHTML(u, i) {
@@ -284,13 +269,30 @@
     const chips = nm.names.map(function (name) {
       return '<span class="soul-chip">' + esc(name) + "</span>";
     }).join("") + (nm.more > 0 ? '<span class="soul-chip soul-chip--more">+' + nm.more + "</span>" : "");
+
+    let why = "";
+    if (u.reasons && u.reasons.length) {
+      const whyChips = u.reasons.map(function (r) {
+        return '<span class="soul-chip soul-chip--why">' + esc(r.label) + "</span>";
+      }).join("");
+      why = (
+        '<div class="soul-why">' +
+          '<span class="soul-why-lab">为什么推荐 TA</span>' +
+          '<span class="soul-why-chips">' + whyChips + "</span>" +
+        "</div>"
+      );
+    }
+
     return (
       '<article class="soul-card" data-nick="' + esc(u.nick) + '" aria-labelledby="soulName' + i + '">' +
+        '<span class="soul-seal" aria-hidden="true">同路</span>' +
         '<div class="soul-main">' +
           '<a class="soul-name" id="soulName' + i + '" href="passport.html?nick=' + encodeURIComponent(u.nick) + '">' + esc(u.nick) + "</a>" +
           '<span class="soul-pct" aria-label="足迹重合度 ' + u.pct + '%"><b>' + u.pct + "</b>% 重合</span>" +
         "</div>" +
+        '<span class="soul-clue" aria-hidden="true"><i style="width:' + u.pct + '%"></i></span>' +
         '<p class="soul-common">你们都去过：<span class="soul-chips">' + chips + "</span></p>" +
+        why +
         '<div class="soul-actions">' +
           '<button type="button" class="soul-follow" data-soul-follow="' + esc(u.nick) + '" aria-label="关注 ' + esc(u.nick) + '">+ 关注</button>' +
           '<a class="soul-parallel" href="passport.html?nick=' + encodeURIComponent(u.nick) + '&parallel=1" aria-label="查看与 ' + esc(u.nick) + ' 的双色平行地图">看平行地图 →</a>' +
@@ -299,16 +301,45 @@
     );
   }
 
+  function setSoulStatus(text) {
+    const st = $("#soulStatus");
+    if (st && st.textContent !== (text || "")) st.textContent = text || "";
+  }
+
   function renderSoulmates() {
     const box = $("#folSoulmates"), list = $("#soulList"), emptyEl = $("#soulEmpty");
     if (!box || !list) return;
+
     if (!meUser()) {
       box.hidden = true;
       list.innerHTML = "";
       if (emptyEl) emptyEl.hidden = true;
+      const off = $("#soulOff"), priv = $("#soulPrivacy");
+      if (off) off.hidden = true;
+      if (priv) priv.hidden = true;
       return;
     }
+
+    const toggle = $("#soulToggle"), toggleText = $("#soulToggleText"), priv = $("#soulPrivacy"), off = $("#soulOff");
     box.hidden = false;
+
+    if (!state.soulEnabled) {
+      if (toggle) toggle.setAttribute("aria-pressed", "false");
+      if (toggleText) toggleText.textContent = "同路人推荐：关";
+      if (priv) priv.hidden = true;
+      if (off) off.hidden = false;
+      list.innerHTML = "";
+      list.hidden = true;
+      if (emptyEl) emptyEl.hidden = true;
+      setSoulStatus("已关闭同路人推荐");
+      return;
+    }
+
+    if (toggle) toggle.setAttribute("aria-pressed", "true");
+    if (toggleText) toggleText.textContent = "同路人推荐：开";
+    if (off) off.hidden = true;
+    if (priv) priv.hidden = false;
+
     const cands = soulCandidates();
     if (!cands.length) {
       list.innerHTML = "";
@@ -446,6 +477,26 @@
         const btn = e.target.closest("[data-soul-follow]");
         if (!btn) return;
         onToggle(btn.getAttribute("data-soul-follow"), btn);
+      });
+    }
+
+    /* 同路人推荐开关：纯内存状态，刷新复位；不写 URL / hash / 本地存储 / 云端 */
+    const soulToggle = $("#soulToggle");
+    if (soulToggle) {
+      soulToggle.addEventListener("click", function () {
+        state.soulEnabled = !state.soulEnabled;
+        renderSoulmates();
+        setSoulStatus(state.soulEnabled ? "已重新打开同路人推荐" : "已关闭同路人推荐");
+      });
+    }
+    const soulReopen = $("#soulReopen");
+    if (soulReopen) {
+      soulReopen.addEventListener("click", function () {
+        state.soulEnabled = true;
+        renderSoulmates();
+        setSoulStatus("已重新打开同路人推荐");
+        const t = $("#soulToggle");
+        if (t) t.focus();
       });
     }
 

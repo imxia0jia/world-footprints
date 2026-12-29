@@ -81,6 +81,16 @@ window.WFSeal = (function () {
     lastKind: ""
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function themeOf(id) {
     for (var i = 0; i < SEAL_THEMES.length; i++) if (SEAL_THEMES[i].id === id) return SEAL_THEMES[i];
     return SEAL_THEMES[0];
@@ -684,10 +694,11 @@ window.WFSeal = (function () {
     var openBtn = byId("swPosterNewTab");
     if (openBtn) openBtn.onclick = function () { window.open(state.lastUrl, "_blank", "noopener"); };
 
+    var wasOpen = state.modalOpen;
     state.opener = document.activeElement;
     m.hidden = false;
     state.modalOpen = true;
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     var closeBtn = byId("swModalClose");
     if (closeBtn) { try { closeBtn.focus(); } catch (e) {} }
   }
@@ -697,7 +708,7 @@ window.WFSeal = (function () {
     if (!m || m.hidden) return false;
     m.hidden = true;
     state.modalOpen = false;
-    document.body.classList.remove("is-locked");
+    unlockBody();
     if (state.opener && state.opener.focus) { try { state.opener.focus(); } catch (e) {} }
     state.opener = null;
     return true;

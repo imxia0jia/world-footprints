@@ -139,14 +139,30 @@
           <button class="btn btn-primary" type="button" id="folLoginBtn">登录 / 注册</button>
         </div>
 
-        <!-- ============ v2.3 同路人 · 足迹重合度（独立分区，不影响上面 tab / #folFigs 的 ARIA 结构） ============ -->
+        <!-- ============ v2.3 / v3.24 同路人 · 足迹重合度（独立分区，不影响上面 tab / #folFigs 的 ARIA 结构） ============ -->
         <section class="fol-soulmates" id="folSoulmates" aria-labelledby="soulTitle" hidden>
           <div class="fol-soul-head">
-            <h2 id="soulTitle">同路人</h2>
-            <p class="fol-soul-sub">和你在同一处地标留下过脚印的人，按足迹重合度排的前三位。</p>
+            <div class="fol-soul-head-main">
+              <h2 id="soulTitle">同路人</h2>
+              <p class="fol-soul-sub">和你在同一处地标留下过脚印的人，按足迹重合度排的前三位。</p>
+            </div>
+            <button type="button" class="soul-toggle" id="soulToggle" aria-pressed="true"
+                    aria-controls="soulPrivacy soulList soulEmpty soulOff" aria-label="同路人推荐，可随时关闭">
+              <span class="soul-toggle-dot" aria-hidden="true"></span>
+              <span class="soul-toggle-text" id="soulToggleText">同路人推荐：开</span>
+            </button>
+          </div>
+          <div class="soul-privacy" id="soulPrivacy" role="note">
+            <p class="soul-privacy-text">这里的同路人只在你这台电脑上按足迹算出来，只你自己看得见；不会发给对方，也不会存成偏好画像，随时可以关掉。</p>
           </div>
           <div class="fol-soul-list" id="soulList"></div>
-          <p class="fol-soul-empty" id="soulEmpty" role="status" hidden>还没有和你踩过同一块砖的旅人——多留几个脚印，同路人会自己找上门。</p>
+          <p class="fol-soul-empty" id="soulEmpty" role="status" hidden>现在还没有和你踩过同一处地标的人，多留几个脚印，同路人会自己找上门。</p>
+          <div class="soul-off" id="soulOff" hidden>
+            <p class="soul-off-title">同路人推荐已关闭</p>
+            <p class="soul-off-desc">已关闭同路人推荐，这里不会再为你挑人。你的足迹记录没有被改动，也不会发给任何人。</p>
+            <button type="button" class="soul-reopen" id="soulReopen">重新打开同路人推荐</button>
+          </div>
+          <p class="soul-status sr-only" id="soulStatus" role="status" aria-live="polite"></p>
         </section>
       </div>
     </section>

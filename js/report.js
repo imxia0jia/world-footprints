@@ -55,6 +55,16 @@ window.WFReport = (function () {
     spy: null
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   /* ---------------- 小工具 ---------------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function byId(id) { return document.getElementById(id); }
@@ -1016,11 +1026,12 @@ window.WFReport = (function () {
     if (!modal) return false;
     if (!state.model) render();
     if (!state.model) return false;
+    var wasOpen = modal.classList.contains("is-open");
     state.posterOpener = window.WFUI ? window.WFUI.rememberFocus() : document.activeElement;
     drawPoster();
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     if (window.WFUI && window.WFUI.trapFocus) window.WFUI.trapFocus(modal);
     var closeBtn = byId("rpPosterClose");
     var focusClose = function () {
@@ -1059,7 +1070,7 @@ window.WFReport = (function () {
     if (!modal || !modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("is-locked");
+    unlockBody();
     if (window.WFUI && window.WFUI.restoreFocus) window.WFUI.restoreFocus(state.posterOpener);
     else if (state.posterOpener && state.posterOpener.focus) { try { state.posterOpener.focus(); } catch (e) {} }
     state.posterOpener = null;

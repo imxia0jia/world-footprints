@@ -40,6 +40,16 @@
   };
   var imgCache = {};
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function byId(id) {
     return document.getElementById(id);
   }
@@ -766,6 +776,7 @@
     var modal = byId("wsModal");
     if (!modal) return false;
     opts = opts || {};
+    var wasOpen = state.open;
     state.open = true;
     state.row = row;
     state.token += 1;
@@ -823,7 +834,7 @@
 
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     if (window.WFUI) {
       var card = modal.querySelector(".ws-modal-card");
       if (card) window.WFUI.trapFocus(card);
@@ -905,9 +916,7 @@
       state.lastUrl = "";
     }
     state.lastFile = null;
-    if (!document.querySelector(".modal.is-open, .lightbox.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    unlockBody();
     if (window.WFUI) window.WFUI.restoreFocus(state.opener);
     state.opener = null;
   }

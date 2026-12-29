@@ -26,6 +26,16 @@
     bound: false
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function byId(id) {
     return document.getElementById(id);
   }
@@ -603,10 +613,11 @@
       };
     }
 
+    var wasOpen = state.modalOpen;
     state.opener = document.activeElement;
     m.hidden = false;
     state.modalOpen = true;
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     var dlg = m.querySelector(".poster-dialog");
     if (dlg && window.WFUI && window.WFUI.trapFocus) window.WFUI.trapFocus(dlg);
     var closeBtn = byId("noteModalClose");
@@ -622,9 +633,7 @@
     if (!m || m.hidden) return false;
     m.hidden = true;
     state.modalOpen = false;
-    if (!document.querySelector(".atlas-modal.is-open, .modal.is-open, .lightbox.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    unlockBody();
     if (state.opener && state.opener.focus) {
       try {
         state.opener.focus();

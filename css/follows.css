@@ -311,10 +311,267 @@
   }
 }
 
+/* ============================================================
+   v3.24 同路人 2.0（#folSoulmates 作用域；不改动 v2.css 既有 .soul-*）
+   开关 / 隐私说明条 / 理由行 / 关闭态 / 卡顶小印 / 双色线索条
+   仅复用既有 token：--ink / --ink-soft / --muted / --gold / --gold-soft /
+   --teal / --line / --line-strong / --radius-sm；印章红沿用项目既有
+   #b5342a（seal.css / v2.css 同一色值，带 --sw-seal-ring 回退）。
+   ============================================================ */
+
+/* ---------- 头部：标题块 + 开关 ---------- */
+#folSoulmates .fol-soul-head {
+  align-items: flex-start;
+  gap: 12px 16px;
+}
+
+.fol-soul-head-main {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fol-soul-head-main .fol-soul-sub {
+  overflow-wrap: anywhere;
+}
+
+/* 开关：<button aria-pressed>，触控高 ≥40px；焦点环沿用 shell.css 全局金环 */
+.soul-toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.22s var(--ease, ease), border-color 0.22s var(--ease, ease), color 0.22s var(--ease, ease);
+}
+
+.soul-toggle-dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  border: 1px solid var(--line-strong);
+  transition: background 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease);
+}
+
+.soul-toggle-text {
+  white-space: nowrap;
+}
+
+.soul-toggle[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.soul-toggle[aria-pressed="true"] .soul-toggle-dot {
+  background: var(--gold);
+  box-shadow: 0 0 0 4px var(--gold-soft);
+}
+
+.soul-toggle[aria-pressed="false"]:hover {
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.soul-toggle[aria-pressed="true"]:hover {
+  border-color: var(--gold);
+}
+
+/* ---------- 隐私说明条（开启态常驻，role="note"） ---------- */
+.soul-privacy {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--gold-soft);
+}
+
+.soul-privacy[hidden] {
+  display: none;
+}
+
+.soul-privacy-text {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 理由行：为什么推荐 TA（结构化派生，不读自由文本） ---------- */
+.soul-why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.soul-why-lab {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.soul-why-chips {
+  display: inline-flex;
+  flex: 1 1 140px;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+#folSoulmates .soul-chip--why {
+  background: rgba(90, 210, 196, 0.1);
+  color: var(--teal);
+  border: 1px solid rgba(90, 210, 196, 0.3);
+}
+
+/* ---------- 卡顶小印「同路」（aria-hidden 装饰） ---------- */
+.soul-seal {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--sw-seal-ring, #b5342a);
+  border-radius: 8px;
+  background: rgba(181, 52, 42, 0.08);
+  color: var(--sw-seal-ring, #b5342a);
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  transform: rotate(-3deg);
+}
+
+/* ---------- 金青双色线索条（宽度 = 重合度 pct%，内联 style 设定） ---------- */
+.soul-clue {
+  display: block;
+  height: 3px;
+  min-width: 0;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.soul-clue > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--teal));
+}
+
+/* ---------- 关闭态降级 ---------- */
+.soul-off {
+  margin: 4px 0 0;
+  padding: 26px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.soul-off[hidden] {
+  display: none;
+}
+
+.soul-off-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.soul-off-desc {
+  max-width: 420px;
+  margin: 0 auto 16px;
+  font-size: 0.84rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.soul-reopen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.22s var(--ease, ease), border-color 0.22s var(--ease, ease);
+}
+
+.soul-reopen:hover {
+  background: rgba(227, 181, 106, 0.22);
+  border-color: var(--gold);
+}
+
+/* 切换播报：沿用全局 .sr-only 视觉隐藏，此处仅补 hidden 兜底 */
+.soul-status[hidden] {
+  display: none;
+}
+
+/* ---------- 卡片 / chips 防溢出约束（390 零横向溢出） ---------- */
+#folSoulmates .soul-card,
+#folSoulmates .soul-main,
+#folSoulmates .soul-common,
+#folSoulmates .soul-actions,
+#folSoulmates .soul-chips,
+#folSoulmates .soul-name,
+#folSoulmates .soul-off-desc {
+  min-width: 0;
+}
+
+#folSoulmates .soul-name,
+#folSoulmates .soul-common {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 窄屏（≤620px）：标题块占满，开关另起一行 ---------- */
+@media (max-width: 620px) {
+  .fol-soul-head-main {
+    flex: 1 1 100%;
+  }
+
+  .soul-toggle {
+    align-self: flex-start;
+  }
+
+  /* 区块底部净空 ≥102px，避让底部快捷导航（.fol-wrap 已有 110px 下垫，此处不叠加） */
+  #folSoulmates {
+    margin-bottom: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fol-item,
   .fol-btn,
-  .fol-avatar {
+  .fol-avatar,
+  .soul-toggle,
+  .soul-toggle-dot,
+  .soul-reopen {
     transition: none;
   }
 

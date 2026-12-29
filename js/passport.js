@@ -33,6 +33,16 @@
     parallelOpened: false
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function params() {
     return new URLSearchParams(location.search);
   }
@@ -592,10 +602,11 @@
 
     var modal = $("#ppModal");
     if (!modal) return;
+    const wasOpen = modal.classList.contains("is-open");
     state.modalOpener = window.WFUI ? window.WFUI.rememberFocus() : document.activeElement;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     if (window.WFUI && window.WFUI.trapFocus) window.WFUI.trapFocus(modal);
     var focusEl = body.querySelector(".pp-detail-actions .btn, [data-close-pp]");
     setTimeout(function () { if (focusEl) { try { focusEl.focus(); } catch (e) {} } }, 60);
@@ -606,7 +617,7 @@
     if (!modal || !modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("is-locked");
+    unlockBody();
     if (window.WFUI) window.WFUI.restoreFocus(state.modalOpener);
   }
 
@@ -614,6 +625,7 @@
   function openFinish() {
     var modal = $("#ppFinish");
     if (!modal) return;
+    const wasOpen = modal.classList.contains("is-open");
     var pp = state.pp || window.WFStamp.collect(state.rows, state.nick);
     var stampsBox = $("#ppFinishStamps");
     if (stampsBox) {
@@ -627,7 +639,7 @@
     state.finishOpener = window.WFUI ? window.WFUI.rememberFocus() : document.activeElement;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     if (window.WFUI && window.WFUI.trapFocus) window.WFUI.trapFocus(modal);
     var closeBtn = $("#ppFinishClose");
     setTimeout(function () { if (closeBtn) { try { closeBtn.focus(); } catch (e) {} } }, 60);
@@ -638,7 +650,7 @@
     if (!modal || !modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
-    document.body.classList.remove("is-locked");
+    unlockBody();
     if (window.WFUI) window.WFUI.restoreFocus(state.finishOpener);
   }
 

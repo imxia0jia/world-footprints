@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/v2.css" />
   <link rel="stylesheet" href="css/notes.css" />
   <link rel="stylesheet" href="css/weather.css" />
+  <link rel="stylesheet" href="css/chronicle.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -114,6 +115,7 @@
           <div><b id="figSpots">36</b><span>收录地标</span></div>
           <div><b id="figContinents">6</b><span>个大洲</span></div>
           <div><b id="figPhotos">0</b><span>张留影</span></div>
+          <div><b id="figPages">0</b><span>编年史页</span></div>
         </div>
       </div>
     </section>
@@ -204,6 +206,20 @@
             <a class="am-note-first" id="amNoteFirst" href="index.html#checkin">去这里留一句 →</a>
           </div>
         </section>
+
+        <section class="am-chronicle" id="amChronicle" aria-label="地标编年史">
+          <header class="am-chronicle-head" id="amChronicleHead">
+            <h3 class="am-chronicle-title" id="amChronicleTitle">地标编年史</h3>
+            <span class="am-chronicle-count" id="amChronicleCount">还没有</span>
+          </header>
+          <p class="am-chronicle-lead" id="amChronicleLead">每一位到达的人，都是这本留言簿上的一页。</p>
+          <ol class="am-chronicle-list" id="amChronicleList"></ol>
+          <button class="am-chronicle-more" type="button" id="amChronicleMore" aria-expanded="false" hidden></button>
+          <div class="am-chronicle-empty" id="amChronicleEmpty" hidden>
+            <p>这里还没有到达记录——你可以是写下第一页的人。</p>
+            <a class="am-chronicle-first" id="amChronicleFirst" href="index.html#checkin">在这里打卡 →</a>
+          </div>
+        </section>
       </div>
 
       <section class="am-strip" id="amStrip" aria-label="这里已有的留影">
@@ -290,6 +306,7 @@
   <script defer src="js/inbox.js"></script>
   <script defer src="js/site.js"></script>
   <script defer src="js/weather.js"></script>
+  <script defer src="js/chronicle.js"></script>
   <script defer src="js/atlas.js"></script>
   <script defer src="js/notes.js"></script>
 </body>

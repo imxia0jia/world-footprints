@@ -124,6 +124,11 @@
     $("#figContinents").textContent = String(continents.size);
     /* 读取失败时显示「—」而不是误导性的 0（老秦 P2-28） */
     $("#figPhotos").textContent = state.loadFailed ? "—" : String(photos);
+    let pages = "—";
+    if (!state.loadFailed && window.WFChronicle && typeof window.WFChronicle.pagesOf === "function") {
+      try { pages = String(window.WFChronicle.pagesOf(state.rows)); } catch (e) { pages = "—"; }
+    }
+    $("#figPages").textContent = pages;
   }
 
   /* ================= 大洲 tab ================= */
@@ -405,6 +410,7 @@
 
     renderStrip(lm);
     if (window.WFNotes) window.WFNotes.show(lm, state.rows);
+    try { if (window.WFChronicle && typeof window.WFChronicle.show === "function") window.WFChronicle.show(lm, state.rows); } catch (e) {}
 
     const modal = $("#atlasModal");
     const wasOpen = modal.classList.contains("is-open");

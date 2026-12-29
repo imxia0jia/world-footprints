@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/worldstamp.css" />
   <link rel="stylesheet" href="css/blindbox.css" />
   <link rel="stylesheet" href="css/timeletter.css" />
+  <link rel="stylesheet" href="css/weather.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -206,6 +207,20 @@
             <h3 id="dailyHotTitle">本周最热地标 <span>TOP 3</span></h3>
             <ol class="daily-hot-list" id="dailyHotList"></ol>
           </aside>
+        </article>
+      </div>
+    </section>
+
+    <section class="moodcast-strip mc-strip" id="moodcast" aria-labelledby="mcTitle" hidden>
+      <div class="container">
+        <article class="mc-card">
+          <p class="mc-eyebrow"><span class="mc-eyebrow-dot" aria-hidden="true"></span>MOOD FORECAST · 世界情绪气象台</p>
+          <h2 class="mc-title" id="mcTitle">今天，世界的心情是什么<em>天气</em></h2>
+          <p class="mc-sub">近 7 天到过这里的人随手写下的感受，只按心情归类，不排先后。</p>
+          <div class="mc-chips" id="mcChips" role="group" aria-label="六种心情天气"></div>
+          <div class="mc-list" id="mcList" aria-live="polite"></div>
+          <p class="mc-empty" id="mcEmpty" hidden>这几天还没有人写这种心情；路过时，替它留一笔。</p>
+          <p class="sr-only" id="mcLive" aria-live="polite"></p>
         </article>
       </div>
     </section>
@@ -626,6 +641,7 @@
   <script defer src="data/holidays.js"></script>
   <script defer src="js/festival.js"></script>
   <script defer src="js/blindbox.js"></script>
+  <script defer src="js/weather.js"></script>
   <script defer src="js/timeletter.js"></script>
   <script defer src="js/app.js"></script>
 </body>

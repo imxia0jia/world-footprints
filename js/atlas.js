@@ -267,6 +267,9 @@
       .map(function (lm) {
         const n = photoCountOf(lm.id);
         const fav = isFav(lm.id);
+        const wb = window.WFWeather && typeof window.WFWeather.badgeOf === "function"
+          ? (function () { try { return window.WFWeather.badgeOf(state.rows || [], lm.id); } catch (e) { return null; } })()
+          : null;
         return (
           '<div class="atlas-item' + (fav ? " is-fav" : "") + '">' +
           '<button type="button" class="atlas-card" data-lm="' + esc(lm.id) + '" aria-label="打开 ' + esc(lm.name) + " 的详情\">" +
@@ -283,6 +286,8 @@
           '<button type="button" class="atlas-fav' + (fav ? " is-on" : "") + '" data-fav="' + esc(lm.id) + '"' +
           ' aria-pressed="' + String(fav) + '" aria-label="' + (fav ? "取消收藏" : "收藏") + " " + esc(lm.name) + '">' +
           (fav ? "★" : "☆") + "</button>" +
+          '<span class="ac-weather' + (wb ? "" : " is-empty") + '" data-weather="' + esc(wb ? wb.weather : "") + '" aria-hidden="true">今日心情：' + (wb ? esc(wb.icon + " " + wb.weather) : "今日无风，等你来写") + "</span>" +
+          '<span class="sr-only">' + esc(wb ? "今日心情：" + wb.weather : "今日无风，等你来写") + "</span>" +
           "</div>"
         );
       })

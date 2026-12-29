@@ -319,6 +319,19 @@
    #b5342a（seal.css / v2.css 同一色值，带 --sw-seal-ring 回退）。
    ============================================================ */
 
+/* v3.25 P2-3：同路人区块作用域 token（暗面默认值与 v3.24 一致；浅色面覆写见文末） */
+#folSoulmates {
+  --fol-ghost: rgba(255, 255, 255, 0.03);
+  --why-chip-fg: var(--teal);
+  --why-chip-bg: rgba(90, 210, 196, 0.1);
+  --why-chip-line: rgba(90, 210, 196, 0.3);
+  --fol-seal-soft: rgba(181, 52, 42, 0.08);
+  --fol-gold-hover: rgba(227, 181, 106, 0.22);
+  --fol-priv-fg: var(--ink-soft);
+  --fol-priv-bg: var(--gold-soft);
+  --fol-priv-line: var(--line-strong);
+}
+
 /* ---------- 头部：标题块 + 开关 ---------- */
 #folSoulmates .fol-soul-head {
   align-items: flex-start;
@@ -348,7 +361,7 @@
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--fol-ghost);
   color: var(--muted);
   font-family: inherit;
   font-size: 0.8rem;
@@ -395,9 +408,9 @@
 .soul-privacy {
   margin: 0 0 16px;
   padding: 12px 14px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--fol-priv-line);
   border-radius: 14px;
-  background: var(--gold-soft);
+  background: var(--fol-priv-bg);
 }
 
 .soul-privacy[hidden] {
@@ -409,7 +422,7 @@
   min-width: 0;
   font-size: 0.82rem;
   line-height: 1.75;
-  color: var(--ink-soft);
+  color: var(--fol-priv-fg);
   overflow-wrap: anywhere;
 }
 
@@ -438,9 +451,9 @@
 }
 
 #folSoulmates .soul-chip--why {
-  background: rgba(90, 210, 196, 0.1);
-  color: var(--teal);
-  border: 1px solid rgba(90, 210, 196, 0.3);
+  background: var(--why-chip-bg);
+  color: var(--why-chip-fg);
+  border: 1px solid var(--why-chip-line);
 }
 
 /* ---------- 卡顶小印「同路」（aria-hidden 装饰） ---------- */
@@ -453,7 +466,7 @@
   height: 38px;
   border: 1.5px solid var(--sw-seal-ring, #b5342a);
   border-radius: 8px;
-  background: rgba(181, 52, 42, 0.08);
+  background: var(--fol-seal-soft);
   color: var(--sw-seal-ring, #b5342a);
   font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
   font-size: 13px;
@@ -524,7 +537,7 @@
 }
 
 .soul-reopen:hover {
-  background: rgba(227, 181, 106, 0.22);
+  background: var(--fol-gold-hover);
   border-color: var(--gold);
 }
 
@@ -578,4 +591,16 @@
   .fol-btn:hover {
     transform: none;
   }
+}
+
+/* ---------- v3.25 前瞻浅色面覆写（产品默认不挂载 data-fol-surface="light"，无可见变化） ----------
+   覆写理由 chip 为深青系、隐私条为深棕灰 + 浅金棕软底；叠 ink 纸面 #f3f2ed / #e6e4db 合成 ≥4.5:1。
+   新 hex 仅落在本作用域 token 内，不外溢到 :root 与其他区块。 */
+#folSoulmates[data-fol-surface="light"] {
+  --why-chip-fg: #1f5c4e;
+  --why-chip-bg: rgba(31, 92, 78, 0.1);
+  --why-chip-line: rgba(31, 92, 78, 0.3);
+  --fol-priv-fg: #4f4a3f;
+  --fol-priv-bg: rgba(120, 95, 55, 0.1);
+  --fol-priv-line: rgba(120, 95, 55, 0.3);
 }

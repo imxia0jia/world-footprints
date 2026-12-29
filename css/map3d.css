@@ -451,26 +451,36 @@
   100% { opacity: 1; transform: scale(1) rotate(0); }
 }
 
-.map--3d.is-day {
+/* v3.25 碧海：白昼海面通透深青蓝 + 近地平线薄蓝雾；仅 #map3d.map--3d.is-day，不命中 2D #map.map */
+#map3d.map--3d.is-day {
+  --sea-veil-top: 0.04;
+  --sea-veil-mid: 0.06;
+  --sea-veil-bottom: 0.04;
   background-color: #2a5a8c;
   background-image:
-    radial-gradient(circle 320px at 50% 50%, rgba(150, 210, 248, 0.2) 0 236px, rgba(96, 158, 214, 0.1) 268px, rgba(0, 0, 0, 0) 320px),
-    linear-gradient(180deg, #1d4368 0%, #3f749f 55%, #2a5a8c 100%);
+    radial-gradient(ellipse 120% 58% at 50% 80%, rgba(120, 190, 220, 0.10) 0%, rgba(96, 158, 214, 0.06) 46%, rgba(0, 0, 0, 0) 70%),
+    radial-gradient(circle 320px at 50% 50%, rgba(150, 210, 248, 0.10) 0 236px, rgba(96, 158, 214, 0.05) 268px, rgba(0, 0, 0, 0) 320px),
+    linear-gradient(180deg, #1d4368 0%, #35749a 48%, #2a5a8c 100%);
 }
 
-.map--3d.is-day::before {
+#map3d.map--3d.is-day::before {
   opacity: 1;
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: rgba(96, 158, 222, 0.22);
+  background:
+    linear-gradient(180deg,
+      rgba(120, 196, 224, var(--sea-veil-top, 0.10)) 0%,
+      rgba(96, 158, 214, var(--sea-veil-mid, 0.14)) 55%,
+      rgba(70, 140, 190, var(--sea-veil-bottom, 0.10)) 100%);
   mix-blend-mode: screen;
   z-index: 1;
 }
 
-.map--3d.is-day::after {
-  opacity: 0.35;
+#map3d.map--3d.is-day::after {
+  opacity: 0.12;
+  background: radial-gradient(circle 280px at 72% 40%, rgba(190, 226, 240, 0.05), transparent 70%);
 }
 
 .sun-mark {

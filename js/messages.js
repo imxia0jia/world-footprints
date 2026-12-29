@@ -43,7 +43,10 @@
     /* v2.4 实时私信（Realtime INSERT，3s 轮询保留作兜底） */
     rtOff: null,
     rtUid: null,
-    rtStatus: "IDLE"
+    rtStatus: "IDLE",
+    /* v3.25 P2-4 a11y：记录触发会话项 uid 用于返回列表时焦点归还（左栏节点会随渲染重建，按 uid 回查） */
+    lastFocusUid: null,
+    sidePane: null
   };
 
   /* ---------------- 小工具 ---------------- */
@@ -287,6 +290,8 @@
     if (searchEl) searchEl.value = "";
     var app = $("#msgApp");
     if (app) app.classList.remove("is-chat");
+    S.lastFocusUid = null;
+    syncPaneA11y();
     var tn = $("#msgLocalTrimNote");
     if (tn) tn.hidden = true;
     setUrlWith(null);
@@ -544,8 +549,10 @@
   function itemHTML(p) {
     var active = S.selected && S.selected.uid === p.uid;
     var unread = p.unread > 0;
+    var label = esc(p.nick) + (unread ? "，" + p.unread + " 条未读" : "，已读");
     return '<button type="button" class="msg-item' + (active ? " is-active" : "") + (unread ? " is-unread" : "") + '"' +
-      ' data-uid="' + esc(p.uid) + '" data-nick="' + esc(p.nick) + '"' + (active ? ' aria-current="true"' : "") + ">" +
+      ' data-uid="' + esc(p.uid) + '" data-nick="' + esc(p.nick) + '"' + (active ? ' aria-current="true"' : "") +
+      ' aria-label="' + label + '">' +
       '<span class="msg-avatar" aria-hidden="true">' + esc(Array.from(String(p.nick || "旅"))[0] || "旅") + "</span>" +
       '<span class="msg-item-main">' +
       '<span class="msg-item-top"><b class="msg-nick">' + esc(p.nick) + '</b><time class="msg-time">' + esc(p.time ? fmtListTime(p.time) : "") + "</time></span>" +
@@ -644,6 +651,7 @@
     var uid = item.getAttribute("data-uid");
     var nick = item.getAttribute("data-nick");
     if (!uid) return;
+    S.lastFocusUid = uid;
     selectPeer(uid, nick);
   }
 
@@ -657,6 +665,51 @@
     } catch (e) {}
   }
 
+  /* v3.25 P2-4：窄屏会话态返回列表；与 #msgBack 同一逻辑，返回时把焦点归还触发项（缺失则回搜索框）。
+     页内视图，不进 WFUI 模态栈、不加 body 锁、不挂 aria-modal。 */
+  function backToList() {
+    var app = $("#msgApp");
+    if (app) app.classList.remove("is-chat");
+    setUrlWith(null);
+    syncPaneA11y();
+    var uid = S.lastFocusUid;
+    S.lastFocusUid = null;
+    var target = null;
+    if (uid) {
+      var nodes = document.querySelectorAll("#msgRecentList .msg-item, #msgFriendList .msg-item");
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].getAttribute("data-uid") === uid) { target = nodes[i]; break; }
+      }
+    }
+    if (target) { target.focus(); return; }
+    var search = $("#msgSearch");
+    if (search) search.focus();
+  }
+
+  /* 窄屏判定与 css/messages.css @media (max-width: 768px) 单栏断点一致；宽屏双栏两侧均可见 */
+  function isNarrow() {
+    return !!(window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
+  }
+
+  /* 窄屏单栏 / 宽屏双栏切换时，把不可见栏的 aria-hidden 与可见态同步；不改动 hidden 与布局。
+     仅窄屏按会话态翻转 aria-hidden；宽屏两侧共存，均不挂 aria-hidden。 */
+  function syncPaneA11y() {
+    var app = $("#msgApp");
+    if (!app) return;
+    var narrow = isNarrow();
+    var chatOpen = app.classList.contains("is-chat");
+    if (!S.sidePane) S.sidePane = document.querySelector("#msgApp > aside");
+    if (S.sidePane) {
+      if (narrow) S.sidePane.setAttribute("aria-hidden", chatOpen ? "true" : "false");
+      else S.sidePane.removeAttribute("aria-hidden");
+    }
+    var chat = $("#msgChat");
+    if (chat) {
+      if (narrow) chat.setAttribute("aria-hidden", chatOpen ? "false" : "true");
+      else chat.removeAttribute("aria-hidden");
+    }
+  }
+
   function openByUid(uid) {
     if (!uid || uid === S.me.id) return;
     var prof = S.byId.get(uid);
@@ -666,6 +719,7 @@
       showPane("noprof");
       var app = $("#msgApp");
       if (app) app.classList.add("is-chat");
+      syncPaneA11y();
       renderLists();
     }
   }
@@ -680,6 +734,7 @@
 
     var app = $("#msgApp");
     if (app && !opts.silent) app.classList.add("is-chat");
+    syncPaneA11y();
 
     renderLists();
     showNewTip(false);
@@ -990,11 +1045,20 @@
     });
 
     var back = $("#msgBack");
-    if (back) back.addEventListener("click", function () {
+    if (back) back.addEventListener("click", backToList);
+
+    /* v3.25 P2-4：仅窄屏会话态 Esc 返回列表；宽屏双栏共存不拦截（不清深链、不跳焦点），非会话态同样不拦截 */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (!isNarrow()) return;
       var app = $("#msgApp");
-      if (app) app.classList.remove("is-chat");
-      setUrlWith(null);
+      if (!app || !app.classList.contains("is-chat")) return;
+      var t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+      e.preventDefault();
+      backToList();
     });
+    syncPaneA11y();
 
     var form = $("#msgForm"), input = $("#msgInput");
     if (form) form.addEventListener("submit", onSubmit);

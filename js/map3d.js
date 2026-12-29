@@ -65,6 +65,9 @@ window.WFMap3D = (function () {
     "sky-color": "#1d4368", "sky-horizon-blend": 0.85, "horizon-color": "#8ecff7",
     "horizon-fog-blend": 0.85, "fog-color": "#3f749f", "fog-ground-blend": 0.35, "atmosphere-blend": 0.8
   };
+  /* v3.25 夜云：夜半球云层压暗 / 去饱和；白昼还原基线。仅动未被断言的 raster paint，opacity 区间与源定义冻结 */
+  const NIGHT_CLOUD_TONE = { bmax: 0.70, bmin: 0, contrast: 0.04, saturation: -0.28, hueRotate: 0 };
+  const DAY_CLOUD_TONE = { bmax: 1, bmin: 0, contrast: 0, saturation: 0, hueRotate: 0 };
 
   const entries = [];
   const markers = {};
@@ -1364,7 +1367,7 @@ window.WFMap3D = (function () {
       setTimeout(collapseAttrib, 0);
       startOrbit();
       startCloudDrift();
-      startNightPulse();
+      applyDayMode();
     });
     map.on("resize", function () {
       setTimeout(collapseAttrib, 0);
@@ -1761,6 +1764,12 @@ window.WFMap3D = (function () {
     const cl = map.getLayer("clouds");
     if (cl) {
       map.setPaintProperty("clouds", "raster-opacity", ["interpolate", ["linear"], ["zoom"], 0, day ? 0.36 : 0.30, 1.6, day ? 0.40 : 0.34, 3, day ? 0.30 : 0.24]);
+      const ct = day ? DAY_CLOUD_TONE : NIGHT_CLOUD_TONE;
+      map.setPaintProperty("clouds", "raster-brightness-max", ct.bmax);
+      map.setPaintProperty("clouds", "raster-brightness-min", ct.bmin);
+      map.setPaintProperty("clouds", "raster-contrast", ct.contrast);
+      map.setPaintProperty("clouds", "raster-saturation", ct.saturation);
+      map.setPaintProperty("clouds", "raster-hue-rotate", ct.hueRotate);
     }
     try { map.setSky(day ? DAY_SKY : AUTO_SKY); } catch (e) {}
     const box = document.getElementById("map3d");
@@ -1834,9 +1843,11 @@ window.WFMap3D = (function () {
   function getDayLook() {
     const hill = map && map.getLayer("hillshade");
     const sat = map && map.getLayer("sat");
+    const cl = map && map.getLayer("clouds");
     const sky = map.getSky ? map.getSky() : AUTO_SKY;
     const box = document.getElementById("map3d");
     const getP = (id, prop) => map && map.getPaintProperty(id, prop);
+    const ct = dayMode === "day" ? DAY_CLOUD_TONE : NIGHT_CLOUD_TONE;
     return {
       mode: dayMode,
       hillshadeExaggeration: evalExaggeration(),
@@ -1854,6 +1865,20 @@ window.WFMap3D = (function () {
         horizonColor: sky["horizon-color"],
         fogColor: sky["fog-color"],
         atmosphereBlend: sky["atmosphere-blend"]
+      },
+      clouds: {
+        opacity: getClouds().opacity,
+        brightnessMax: cl ? getP("clouds", "raster-brightness-max") : ct.bmax,
+        brightnessMin: cl ? getP("clouds", "raster-brightness-min") : ct.bmin,
+        contrast: cl ? getP("clouds", "raster-contrast") : ct.contrast,
+        saturation: cl ? getP("clouds", "raster-saturation") : ct.saturation,
+        hueRotate: cl ? getP("clouds", "raster-hue-rotate") : ct.hueRotate,
+        nightTone: dayMode !== "day"
+      },
+      sea: {
+        cssTint: !!(box && box.classList.contains("is-day")),
+        tintBg: "",
+        tintBlend: "screen"
       },
       stageDay: !!(box && box.classList.contains("is-day"))
     };

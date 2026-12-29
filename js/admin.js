@@ -845,21 +845,31 @@
 
   function destroy() {
     document.removeEventListener("keydown", onKeydown);
-    var modal = byId("adConfirmModal");
-    var wasOpen = !!(modal && modal.classList.contains("is-open"));
-    if (modal) {
-      modal.classList.remove("is-open");
-      modal.setAttribute("aria-hidden", "true");
+    /* v3.25 P2-2：打开态优先走 confirmCtrl.close()（清 opened 标志 / body 锁 / 焦点归还 / onClose 复位）；
+       ctrl 不可用时才走 wasOpen 手动剥离兜底。随后释放 ctrl 引用，避免重新 boot 后 open() 被 opened 早退挡住。 */
+    var ctrlOpen = !!(confirmCtrl && typeof confirmCtrl.isOpen === "function" && confirmCtrl.isOpen());
+    if (ctrlOpen) {
+      try { confirmCtrl.close(); } catch (e) {}
+    } else {
+      var modal = byId("adConfirmModal");
+      var wasOpen = !!(modal && modal.classList.contains("is-open"));
+      if (modal) {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+      if (wasOpen) {
+        if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+        else document.body.classList.remove("is-locked");
+      }
     }
-    if (wasOpen) {
-      if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
-      else document.body.classList.remove("is-locked");
-    }
+    confirmCtrl = null;
     state.confirm = null;
     state.confirmOpener = null;
     state.confirmBusy = false;
+    state.confirmErr = "";
     state.booted = false;
     state.mode = "";
+    bound = false; /* v3.25 P2-1：复位监听守卫，使 boot→destroy→boot 路径闭合 */
     clearData();
   }
 

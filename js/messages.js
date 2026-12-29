@@ -672,6 +672,7 @@
     if (app) app.classList.remove("is-chat");
     setUrlWith(null);
     syncPaneA11y();
+    showPane("empty"); /* v3.26 P2-10：复位 pane，#msgChat.hidden 回到 true、空 pane 可见 */
     var uid = S.lastFocusUid;
     S.lastFocusUid = null;
     var target = null;
@@ -1059,6 +1060,13 @@
       backToList();
     });
     syncPaneA11y();
+
+    /* v3.26 P2-5：跨 768 断点重算 a11y；监听仅在 bindEvents 注册一次，matchMedia 缺失静默跳过，旧内核回退 addListener */
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(max-width: 768px)");
+      if (mq.addEventListener) mq.addEventListener("change", syncPaneA11y);
+      else if (mq.addListener) mq.addListener(syncPaneA11y);
+    }
 
     var form = $("#msgForm"), input = $("#msgInput");
     if (form) form.addEventListener("submit", onSubmit);

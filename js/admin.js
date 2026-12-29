@@ -763,6 +763,16 @@
     }
   }
 
+  /* v3.26 P2-6：click 处理提为具名函数，便于 destroy() 对称移除，避免 boot→destroy→boot 重复绑定 */
+  function onCancelClick() { if (!state.confirmBusy) closeConfirm(); }
+  function onOkClick() { doConfirm().catch(function () {}); }
+  function onRefreshClick() { refresh().catch(function () {}); }
+  function onGateLoginClick() {
+    /* 线上冒烟补丁：已登录 + 核对失败（error 态）→ 点「重试」重新核对，不再弹登录框 */
+    if (state.mode === "error" && state.me) { evaluate().catch(function () {}); return; }
+    try { if (window.WFAuth && typeof window.WFAuth.open === "function") window.WFAuth.open("in"); } catch (e) {}
+  }
+
   var bound = false;
   function bindEvents() {
     if (bound) return;
@@ -795,17 +805,13 @@
       });
     }
     var cancel = byId("adConfirmCancel");
-    if (cancel) cancel.addEventListener("click", function () { if (!state.confirmBusy) closeConfirm(); });
+    if (cancel) cancel.addEventListener("click", onCancelClick);
     var ok = byId("adConfirmOk");
-    if (ok) ok.addEventListener("click", function () { doConfirm().catch(function () {}); });
+    if (ok) ok.addEventListener("click", onOkClick);
     var refreshBtn = byId("adRefresh");
-    if (refreshBtn) refreshBtn.addEventListener("click", function () { refresh().catch(function () {}); });
+    if (refreshBtn) refreshBtn.addEventListener("click", onRefreshClick);
     var gateLogin = byId("adGateLogin");
-    if (gateLogin) gateLogin.addEventListener("click", function () {
-      /* 线上冒烟补丁：已登录 + 核对失败（error 态）→ 点「重试」重新核对，不再弹登录框 */
-      if (state.mode === "error" && state.me) { evaluate().catch(function () {}); return; }
-      try { if (window.WFAuth && typeof window.WFAuth.open === "function") window.WFAuth.open("in"); } catch (e) {}
-    });
+    if (gateLogin) gateLogin.addEventListener("click", onGateLoginClick);
   }
 
   function waitAuth() {
@@ -845,6 +851,19 @@
 
   function destroy() {
     document.removeEventListener("keydown", onKeydown);
+    /* v3.26 P2-6：与 bindEvents 对称移除全部 click 监听，避免 boot→destroy→boot 重复绑定 */
+    var viewEl = byId("adView");
+    if (viewEl) viewEl.removeEventListener("click", onViewClick);
+    var modalEl = byId("adConfirmModal");
+    if (modalEl) modalEl.removeEventListener("click", onModalClick);
+    var cancelEl = byId("adConfirmCancel");
+    if (cancelEl) cancelEl.removeEventListener("click", onCancelClick);
+    var okEl = byId("adConfirmOk");
+    if (okEl) okEl.removeEventListener("click", onOkClick);
+    var refreshEl = byId("adRefresh");
+    if (refreshEl) refreshEl.removeEventListener("click", onRefreshClick);
+    var gateLoginEl = byId("adGateLogin");
+    if (gateLoginEl) gateLoginEl.removeEventListener("click", onGateLoginClick);
     /* v3.25 P2-2：打开态优先走 confirmCtrl.close()（清 opened 标志 / body 锁 / 焦点归还 / onClose 复位）；
        ctrl 不可用时才走 wasOpen 手动剥离兜底。随后释放 ctrl 引用，避免重新 boot 后 open() 被 opened 早退挡住。 */
     var ctrlOpen = !!(confirmCtrl && typeof confirmCtrl.isOpen === "function" && confirmCtrl.isOpen());

@@ -15,6 +15,8 @@
     profiles: [],
     nick: "",
     view: [],
+    tlRows: [],
+    tlFilter: { y: "", c: "", p: "" },
     lbItems: [],
     lbIndex: 0,
     ready: false
@@ -221,6 +223,8 @@
 
     if (!state.view.length) {
       $("#meResult").hidden = true;
+      const fbox = $("#meTlFilter");
+      if (fbox) fbox.hidden = true;
       $("#meEmpty").hidden = false;
       $("#meMain").classList.remove("is-idle");
       const meName = whoNick();
@@ -245,10 +249,11 @@
     renderContinents();
     renderPassportCard();
     renderMsgBtn();
-    renderTimeline();
+    refreshTimelineFilter();
     renderStamps();
     renderTimeLetter();
     renderMap();
+    renderYearbookBtn();
 
     /* 把结果区带到视野里（缓存先画 → 云端刷新时不再二次滚动） */
     if (opts.scroll !== false) scrollToBlock($("#meResult"));
@@ -407,6 +412,12 @@
     }
   }
 
+  function renderYearbookBtn() {
+    const btn = $("#meYearbookBtn");
+    if (!btn) return;
+    btn.hidden = state.view.length === 0;
+  }
+
   /* ---------- 关注这个人 ---------- */
   function meUser() {
     try {
@@ -474,11 +485,90 @@
     });
   }
 
+  /* ---------- 时间线筛选（v3.23） ---------- */
+  function yearOf(row) {
+    const d = new Date(row.visit_date || row.created_at);
+    if (isNaN(d.getTime())) return "";
+    return String(d.getFullYear());
+  }
+
+  function contOf(row) {
+    return placeOf(row).continent || "其他";
+  }
+
+  function placeNameOf(row) {
+    return placeOf(row).name;
+  }
+
+  function fillSelect(sel, values, allLabel) {
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">' + esc(allLabel) + "</option>" +
+      values.map(function (v) {
+        return '<option value="' + esc(v) + '">' + esc(v) + "</option>";
+      }).join("");
+    const keep = Array.prototype.some.call(sel.options, function (o) { return o.value === cur; });
+    if (keep) sel.value = cur;
+  }
+
+  function buildFilterOptions() {
+    const fy = $("#tlFY"), fc = $("#tlFC"), fp = $("#tlFP");
+    if (!fy || !fc || !fp) return;
+    const years = [];
+    const conts = new Map();
+    const places = new Map();
+    state.view.forEach(function (r) {
+      const y = yearOf(r);
+      if (y && years.indexOf(y) < 0) years.push(y);
+      const c = contOf(r);
+      conts.set(c, (conts.get(c) || 0) + 1);
+      const p = placeNameOf(r);
+      places.set(p, (places.get(p) || 0) + 1);
+    });
+    years.sort(function (a, b) { return Number(b) - Number(a); });
+    const otherConts = Array.from(conts.keys()).filter(function (c) { return CONTINENT_ORDER.indexOf(c) < 0; })
+      .sort(function (a, b) { return a.localeCompare(b, "zh"); });
+    const contList = CONTINENT_ORDER.filter(function (c) { return conts.has(c); }).concat(otherConts);
+    const placeList = Array.from(places.keys()).sort(function (a, b) { return a.localeCompare(b, "zh"); });
+    fillSelect(fy, years, "全部年份");
+    fillSelect(fc, contList, "全部大洲");
+    fillSelect(fp, placeList, "全部目的地");
+  }
+
+  function applyTlFilter() {
+    const f = state.tlFilter;
+    state.tlRows = state.view.filter(function (r) {
+      if (f.y && yearOf(r) !== f.y) return false;
+      if (f.c && contOf(r) !== f.c) return false;
+      if (f.p && placeNameOf(r) !== f.p) return false;
+      return true;
+    });
+    const countEl = $("#tlFCount");
+    const clear = $("#tlFClear");
+    const empty = $("#meTlEmpty");
+    const filtering = !!(f.y || f.c || f.p);
+    if (countEl) countEl.textContent = filtering
+      ? "筛出 " + state.tlRows.length + " / 共 " + state.view.length + " 条"
+      : "共 " + state.view.length + " 条";
+    if (clear) clear.hidden = !filtering;
+    if (empty) empty.hidden = !(filtering && state.tlRows.length === 0 && state.view.length > 0);
+    renderTimeline();
+  }
+
+  function refreshTimelineFilter() {
+    state.tlFilter = { y: "", c: "", p: "" };
+    state.tlRows = state.view.slice();
+    buildFilterOptions();
+    const filterBox = $("#meTlFilter");
+    if (filterBox) filterBox.hidden = state.view.length === 0;
+    applyTlFilter();
+  }
+
   function renderTimeline() {
     const tl = $("#meTimeline");
     if (!tl) return;
 
-    tl.innerHTML = state.view
+    const rows = state.tlRows;
+    tl.innerHTML = rows
       .map(function (row) {
         const p = placeOf(row);
         const d = shortDate(row.visit_date || row.created_at);
@@ -688,9 +778,13 @@
 
     paintLightbox();
     const box = $("#lightbox");
+    const wasOpen = box.classList.contains("is-open");
     box.classList.add("is-open");
     box.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) {
+      if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+      else document.body.classList.add("is-locked");
+    }
   }
 
   function paintLightbox() {
@@ -726,6 +820,7 @@
 
   function closeLightbox() {
     const box = $("#lightbox");
+    const wasOpen = box && box.classList.contains("is-open");
     box.classList.remove("is-open");
     box.setAttribute("aria-hidden", "true");
     const video = $("#lbVideo");
@@ -733,7 +828,10 @@
       video.pause();
       video.removeAttribute("src");
     }
-    if (!document.querySelector(".modal.is-open")) document.body.classList.remove("is-locked");
+    if (wasOpen) {
+      if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+      else document.body.classList.remove("is-locked");
+    }
   }
 
   function bindLightbox() {
@@ -756,6 +854,25 @@
     $("#meTimeline").addEventListener("click", function (e) {
       const card = e.target.closest("[data-open-lb]");
       if (card) openLightbox(card.getAttribute("data-open-lb"));
+    });
+  }
+
+  function bindFilter() {
+    const fy = $("#tlFY"), fc = $("#tlFC"), fp = $("#tlFP"), clear = $("#tlFClear");
+    if (fy) fy.addEventListener("change", function () { state.tlFilter.y = fy.value; applyTlFilter(); });
+    if (fc) fc.addEventListener("change", function () { state.tlFilter.c = fc.value; applyTlFilter(); });
+    if (fp) fp.addEventListener("change", function () { state.tlFilter.p = fp.value; applyTlFilter(); });
+    if (clear) clear.addEventListener("click", function () {
+      state.tlFilter = { y: "", c: "", p: "" };
+      if (fy) fy.value = "";
+      if (fc) fc.value = "";
+      if (fp) fp.value = "";
+      applyTlFilter();
+    });
+    const yb = $("#meYearbookBtn");
+    if (yb) yb.addEventListener("click", function () {
+      if (!window.WFPoster || !window.WFPoster.shareYearbook) return;
+      window.WFPoster.shareYearbook({ nick: state.nick, data: state.view });
     });
   }
 
@@ -852,6 +969,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     bindLightbox();
+    bindFilter();
 
     const input = $("#nickInput");
     const form = $("#nickForm");

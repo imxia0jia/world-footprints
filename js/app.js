@@ -19,6 +19,16 @@
     自由: "🕊️"
   };
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   const state = {
     rows: [],
     comments: [],
@@ -579,10 +589,11 @@
     paintDetail(row.id);
 
     const modal = $("#detailModal");
-    if (!modal.classList.contains("is-open")) state.detailOpener = opener || (window.WFUI ? window.WFUI.rememberFocus() : null);
+    const wasOpen = modal.classList.contains("is-open");
+    if (!wasOpen) state.detailOpener = opener || (window.WFUI ? window.WFUI.rememberFocus() : null);
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     /* 焦点圈定在弹层内，并先把焦点移进弹层（老秦 P2-12）
        弹层用 visibility 过渡显隐，刚加 is-open 的同一帧 focus 可能落空，所以补两次延迟重试 */
     if (window.WFUI) {
@@ -809,6 +820,7 @@
   function closeDetail() {
     const modal = $("#detailModal");
     if (!modal) return;
+    const wasOpen = modal.classList.contains("is-open");
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     state.detailId = null;
@@ -825,9 +837,7 @@
     }
     state.freshStamp = null;
     state.freshRow = null;
-    if (!document.querySelector(".modal.is-open, .lightbox.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    if (wasOpen) unlockBody();
     /* 关闭后焦点还给触发按钮（老秦 P2-12） */
     if (window.WFUI) window.WFUI.restoreFocus(state.detailOpener);
     state.detailOpener = null;
@@ -1066,10 +1076,11 @@
       dateInput.value = new Date().toISOString().slice(0, 10);
     }
 
-    if (!modal.classList.contains("is-open") && window.WFUI) state.checkinOpener = window.WFUI.rememberFocus();
+    const wasOpen = modal.classList.contains("is-open");
+    if (!wasOpen && window.WFUI) state.checkinOpener = window.WFUI.rememberFocus();
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     if (window.WFUI) {
       const card = modal.querySelector(".modal-card");
       if (card) window.WFUI.trapFocus(card);
@@ -1097,14 +1108,13 @@
       setFormNote("正在上传，完成后会自动打开", false);
       return;
     }
+    const wasOpen = modal.classList.contains("is-open");
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     /* 关闭时释放预览 objectURL、清空选点（老秦 P2-14） */
     try { resetPhoto(true); } catch (e) {}
     try { if (window.WFMap && window.WFMap.clearPick) window.WFMap.clearPick(); } catch (e) {}
-    if (!document.querySelector(".modal.is-open, .lightbox.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    if (wasOpen) unlockBody();
     /* 关闭后焦点还给「发布足迹 / 去打卡」等触发按钮（老秦 P2-12） */
     if (window.WFUI) window.WFUI.restoreFocus(state.checkinOpener);
     state.checkinOpener = null;
@@ -1696,10 +1706,11 @@
     state.lightboxIndex = Math.max(0, Math.min(index, items.length - 1));
 
     paintLightbox();
-    if (!box.classList.contains("is-open") && window.WFUI) state.lightboxOpener = window.WFUI.rememberFocus();
+    const wasOpen = box.classList.contains("is-open");
+    if (!wasOpen && window.WFUI) state.lightboxOpener = window.WFUI.rememberFocus();
     box.classList.add("is-open");
     box.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     if (window.WFUI) {
       window.WFUI.trapFocus(box);
       const cb = box.querySelector("[data-lb-close]");
@@ -1736,11 +1747,10 @@
   function closeLightbox() {
     const box = $("#lightbox");
     if (!box) return;
+    const wasOpen = box.classList.contains("is-open");
     box.classList.remove("is-open");
     box.setAttribute("aria-hidden", "true");
-    if (!document.querySelector(".modal.is-open")) {
-      document.body.classList.remove("is-locked");
-    }
+    if (wasOpen) unlockBody();
     if (window.WFUI) window.WFUI.restoreFocus(state.lightboxOpener);
     state.lightboxOpener = null;
   }

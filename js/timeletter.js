@@ -72,6 +72,16 @@
     if (window.WFUI && window.WFUI.trapFocus) window.WFUI.trapFocus(el);
   }
 
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
+
   function mediaUrl(raw) {
     var src = String(raw || "").trim();
     if (!src) return "";
@@ -447,6 +457,62 @@
     );
   }
 
+  /* v3.23：me 页按 已到期 / 30 天内到期 / 仍封存 分组 */
+  function splitLetters(letters, tKey) {
+    var due = [], near = [], sealed = [];
+    (letters || []).forEach(function (l) {
+      var st = stateOf(l, tKey);
+      if (st.unlocked) due.push(l);
+      else if (st.daysLeft > 0 && st.daysLeft <= 30) near.push(l);
+      else sealed.push(l);
+    });
+    return { due: due, near: near, sealed: sealed };
+  }
+
+  function groupLetterHTML(key, title, list, tKey) {
+    var cards = list.map(function (l) { return letterCardHTML(l, tKey); }).join("");
+    var body = cards || '<p class="tml-group-empty">这一组暂时没有信</p>';
+    return (
+      '<div class="tml-letter-group" data-tml-group="' + key + '" data-tml-group-count="' + list.length + '">' +
+      '<h4 class="tml-group-title">' + title + ' <b class="tml-group-num">' + list.length + "</b></h4>" +
+      body +
+      "</div>"
+    );
+  }
+
+  function groupedLettersHTML(letters, tKey) {
+    if (!letters || !letters.length) return emptyLettersHTML();
+    var g = splitLetters(letters, tKey);
+    return (
+      '<div class="tml-letter-list">' +
+      groupLetterHTML("due", "已到期 · 可以拆了", g.due, tKey) +
+      groupLetterHTML("near", "30 天内到期", g.near, tKey) +
+      groupLetterHTML("sealed", "仍封存", g.sealed, tKey) +
+      "</div>"
+    );
+  }
+
+  function remindBarHTML(letters, tKey) {
+    if (!letters || !letters.length) return "";
+    var g = splitLetters(letters, tKey);
+    var text, btn = "";
+    if (g.due.length > 0) {
+      text = "已到期 " + g.due.length + " 封 · 30 天内到期 " + g.near.length + " 封";
+      var firstDue = g.due[0];
+      if (firstDue) btn = '<button class="tml-remind-btn" type="button" data-tml-remind-open="' + esc(firstDue.id) + '">拆开最近的一封 →</button>';
+    } else if (g.near.length > 0) {
+      text = "30 天内有 " + g.near.length + " 封信要到期";
+      btn = '<button class="tml-remind-btn" type="button" data-tml-remind-go="near">看看哪几封要到期 →</button>';
+    } else {
+      text = "暂时没有临近到期的信";
+    }
+    return (
+      '<div class="tml-remind" data-tml-remind="bar" data-tml-due="' + g.due.length + '" data-tml-near="' + g.near.length + '" role="status" aria-live="polite" aria-label="时间信到期提醒">' +
+      '<p class="tml-remind-text">' + esc(text) + "</p>" + btn +
+      "</div>"
+    );
+  }
+
   function memoryBlockHTML(m, compact) {
     var place = m.place;
     var title =
@@ -609,13 +675,15 @@
         '<button class="btn btn-primary tml-btn" type="button" data-tml-compose>给一年后的自己写一句 →</button>' +
         "</div>";
     }
-    var listHTML = lettersListHTML(letters, { today: tKey, limit: 3 });
+    var listHTML = groupedLettersHTML(letters, tKey);
+    var remindHTML = remindBarHTML(letters, tKey);
     var meHTML =
       '<div class="tml-me-card" data-tml-card="me">' +
       '<div class="tml-me-head">' +
       '<p class="tml-eyebrow"><span class="tml-eyebrow-dot" aria-hidden="true"></span>ME &amp; MY PAST SELVES · 我与过去的自己</p>' +
       "<h2>和过去的自己，<span>在同一页相遇</span></h2>" +
       "</div>" +
+      remindHTML +
       '<div class="tml-me-grid">' +
       '<article class="tml-me-past" data-tml-card="me-past" data-tml-state="' + pastState + '" data-tml-index="' + idx + '" data-tml-total="' + matches.length + '" data-tml-today="' + tKey + '">' +
       '<div class="tml-subhead"><span class="tml-kicker">THAT DAY · 那年今日</span><span class="tml-pill">' + (nick ? esc(nick) : "我的足迹") + "</span></div>" +
@@ -706,6 +774,17 @@
       var openLetter = t.closest("[data-tml-open-letter]");
       if (openLetter) {
         openRead(openLetter.getAttribute("data-tml-open-letter") || "", openLetter);
+        return;
+      }
+      var remindOpen = t.closest("[data-tml-remind-open]");
+      if (remindOpen) {
+        openRead(remindOpen.getAttribute("data-tml-remind-open") || "", remindOpen);
+        return;
+      }
+      var remindGo = t.closest("[data-tml-remind-go]");
+      if (remindGo) {
+        var nearGroup = el.querySelector('[data-tml-group="near"]');
+        if (nearGroup) nearGroup.scrollIntoView({ block: "nearest" });
       }
     });
   }
@@ -776,11 +855,12 @@
     bindGlobalKeys();
     var modal = byId(id);
     if (!modal) return false;
+    var wasOpen = modal.classList.contains("is-open");
     openers[id] = opener || rememberFocus();
     if (modalStack.indexOf(id) === -1) modalStack.push(id);
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
-    document.body.classList.add("is-locked");
+    if (!wasOpen) lockBody();
     trapFocus(modal.querySelector(".tml-card"));
     focusInto(modal, focusSelector);
     return true;
@@ -789,6 +869,8 @@
   function closeModal(id) {
     var modal = byId(id);
     if (!modal) return;
+    var wasOpen = modal.classList.contains("is-open");
+    if (!wasOpen) return;
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     modalStack = modalStack.filter(function (x) {
@@ -808,7 +890,7 @@
       var ta = byId("tmlText");
       if (ta) ta.value = "";
     }
-    if (!document.querySelector(".modal.is-open")) document.body.classList.remove("is-locked");
+    unlockBody();
     var op = openers[id];
     openers[id] = null;
     if (op && op.isConnected !== false) restoreFocus(op);

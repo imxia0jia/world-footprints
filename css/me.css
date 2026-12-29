@@ -879,3 +879,173 @@
     transform: none;
   }
 }
+
+/* ============ v3.23 时间线筛选条（#meTimeline 上方） ============ */
+.tl-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(160deg, rgba(20, 32, 48, 0.5), rgba(9, 15, 24, 0.86));
+}
+
+.tl-filter[hidden] {
+  display: none;
+}
+
+.tl-filter-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.tl-filter-lab {
+  flex: 0 0 auto;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.tl-filter-field select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.tl-filter-field select:focus {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.tl-filter-field select option {
+  background: #0e1826;
+  color: var(--ink);
+}
+
+.tl-filter-clear {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px dashed rgba(227, 181, 106, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: #f0cf95;
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, color 0.25s;
+}
+
+.tl-filter-clear[hidden] {
+  display: none;
+}
+
+.tl-filter-clear:hover {
+  border-color: rgba(227, 181, 106, 0.55);
+  background: rgba(227, 181, 106, 0.08);
+  color: #ffe9bd;
+}
+
+.tl-filter-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-empty {
+  text-align: center;
+  padding: 46px 20px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.tl-empty[hidden] {
+  display: none;
+}
+
+/* ============ v3.23 年鉴海报弹层（#yearbookModal） ============ */
+#yearbookModal {
+  z-index: 3060;
+}
+
+#yearbookPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(420px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 24px 22px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: linear-gradient(165deg, #142234 0%, #0a1220 60%);
+  box-shadow: var(--shadow);
+  scrollbar-width: thin;
+}
+
+#ybImg {
+  display: block;
+  width: 100%;
+  max-width: min(92vw, 420px);
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(227, 181, 106, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+#yearbookPanel .yb-actions,
+#yearbookPanel .modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+#meYearbookBtn {
+  margin-top: 14px;
+}
+
+@media (max-width: 640px) {
+  .tl-filter {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .tl-filter-field {
+    flex-basis: 100%;
+  }
+
+  .tl-filter-count {
+    margin-left: 0;
+  }
+
+  #yearbookPanel {
+    padding: 18px 16px 16px;
+    border-radius: 18px;
+  }
+}

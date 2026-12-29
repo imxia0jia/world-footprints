@@ -176,6 +176,7 @@
             <a class="btn btn-ghost btn-sm profile-follows" id="profileFollows" href="follows.html" hidden>关注列表</a>
             <!-- v2.7 年鉴入口（v2.6 护照摘要卡下方紧邻）：自己 → report.html；看别人 → report.html?nick= -->
             <a class="btn btn-ghost btn-sm" id="meReportProfileLink" href="report.html">翻开 2026 年鉴 →</a>
+            <button class="btn btn-ghost btn-sm" type="button" id="meYearbookBtn" hidden>导出一张我的足迹年鉴 →</button>
             <a class="btn btn-ghost btn-sm profile-back" href="wall.html">回到足迹墙</a>
           </div>
 
@@ -205,6 +206,14 @@
             <p class="section-index">TIMELINE</p>
             <h2>按时间，把走过的路排成一条线</h2>
           </div>
+          <div class="tl-filter" id="meTlFilter" role="group" aria-label="按时间、大洲和目的地筛选足迹" hidden>
+            <label class="tl-filter-field"><span class="tl-filter-lab">时间</span><select id="tlFY" aria-label="按年份筛选"></select></label>
+            <label class="tl-filter-field"><span class="tl-filter-lab">大洲</span><select id="tlFC" aria-label="按大洲筛选"></select></label>
+            <label class="tl-filter-field"><span class="tl-filter-lab">目的地</span><select id="tlFP" aria-label="按目的地筛选"></select></label>
+            <button class="tl-filter-clear" type="button" id="tlFClear" hidden>清空筛选</button>
+            <p class="tl-filter-count" id="tlFCount" role="status" aria-live="polite">共 0 条</p>
+          </div>
+          <p class="tl-empty" id="meTlEmpty" hidden>没有符合筛选条件的足迹，换一组条件或清空筛选试试。</p>
           <div class="tl" id="meTimeline"></div>
         </div>
       </div>
@@ -267,6 +276,7 @@
   <script defer src="js/stamp.js"></script>
   <script defer src="js/worldstamp.js"></script>
   <script defer src="js/timeletter.js"></script>
+  <script defer src="js/poster.js"></script>
   <script defer src="js/me.js"></script>
 </body>
 </html>

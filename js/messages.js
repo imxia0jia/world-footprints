@@ -703,8 +703,8 @@
     var name = $("#msgPeerName"); if (name) name.textContent = prof.nickname;
     var status = $("#msgPeerStatus");
     if (status) {
-      if (friend) { status.textContent = "互相关注 · 好友"; status.hidden = false; }
-      else { status.textContent = "已不是好友 · 仅可查看历史"; status.hidden = false; }
+      if (friend) { status.textContent = "互相关注 · 可以私信"; status.hidden = false; }
+      else { status.textContent = "已不在互相关注之列 · 仅可查看历史"; status.hidden = false; }
     }
     var link = $("#msgProfileLink");
     if (link) link.href = "me.html?nick=" + encodeURIComponent(prof.nickname);
@@ -905,7 +905,7 @@
   function onSubmit(e) {
     e.preventDefault();
     if (!S.selected || !S.me) return;
-    if (isSelectedReadonly()) { toast("你们已不是好友，无法继续发送"); return; }
+    if (isSelectedReadonly()) { toast("你们已不在互相关注之列，无法继续发送"); return; }
     if (typeof navigator !== "undefined" && navigator.onLine === false) { toast("现在没网，网络恢复后再试"); return; }
     var input = $("#msgInput");
     var text = (input.value || "").trim();

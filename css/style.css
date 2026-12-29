@@ -2821,12 +2821,6 @@ video.uploader-preview {
    v2 · 全站通用：焦点可见 / 骨架 / 状态容器 / 网络横幅 / 缓存条
    ============================================================ */
 
-/* ---------- 键盘焦点：统一金色描边（v2 §3.6） ---------- */
-:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
 /* 屏幕阅读器专用文字 */
 .sr-only {
   position: absolute;

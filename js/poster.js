@@ -807,6 +807,316 @@ window.WFPoster = (function () {
       });
   }
 
+  /* ---------- v3.23 我的足迹年鉴海报（1080×1440，独立闭包变量，不与 ach/poster 互扰） ---------- */
+  var ybModal = null;
+  var ybCtrl = null;
+  var ybLastUrl = "";
+  var ybLastFile = null;
+  var ybOpener = null;
+
+  function cleanText(v) {
+    return String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+  }
+
+  function ybPlace(row) {
+    var custom = row.kind === "custom" || row.landmark_id === "custom";
+    var lm = null;
+    if (!custom && row.landmark_id) {
+      var arr = window.LANDMARKS || [];
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i].id === row.landmark_id) { lm = arr[i]; break; }
+      }
+    }
+    if (lm) return { name: cleanText(lm.name) || "未知地标", continent: cleanText(lm.continent) || "其他" };
+    return { name: cleanText(row.place_name) || (custom ? "自由地点" : "未知地点"), continent: cleanText(row.continent) || "其他" };
+  }
+
+  function ybYear(row) {
+    var d = new Date(row.visit_date || row.created_at);
+    if (isNaN(d.getTime())) return "";
+    return String(d.getFullYear());
+  }
+
+  function ybStats(rows, nick) {
+    var placeMap = new Map();
+    var contSet = new Set();
+    var years = [];
+    (rows || []).forEach(function (r) {
+      var p = ybPlace(r);
+      placeMap.set(p.name, (placeMap.get(p.name) || 0) + 1);
+      contSet.add(p.continent);
+      var y = ybYear(r);
+      if (y) years.push(y);
+    });
+    var pp = window.WFStamp && window.WFStamp.collect ? window.WFStamp.collect(rows || [], nick) : null;
+    var top = Array.from(placeMap.entries())
+      .sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0], "zh"); })
+      .slice(0, 5);
+    years.sort(function (a, b) { return Number(a) - Number(b); });
+    var range = "";
+    if (years.length) range = years[0] === years[years.length - 1] ? years[0] : years[0] + " — " + years[years.length - 1];
+    return {
+      photos: (rows || []).length,
+      places: placeMap.size,
+      continents: contSet.size,
+      seals: pp ? pp.count : 0,
+      title: titleFor(pp),
+      top: top,
+      range: range
+    };
+  }
+
+  function drawYearbook(canvas, nick, data) {
+    var rows = Array.isArray(data) ? data : (data && data.rows) || [];
+    var name = String(nick || "").trim() || "旅人";
+    var st = ybStats(rows, name);
+    var ctx = canvas.getContext("2d");
+    var dpr = Math.max(1, Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
+    var W = 1080, H = 1440;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0c1624");
+    bg.addColorStop(0.55, "#08111d");
+    bg.addColorStop(1, "#0f1c2e");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var glow = ctx.createRadialGradient(150, 120, 20, 150, 120, 460);
+    glow.addColorStop(0, "rgba(227,181,106,0.2)");
+    glow.addColorStop(1, "rgba(227,181,106,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(227,181,106,0.55)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(38, 38, W - 76, H - 76);
+    ctx.strokeStyle = "rgba(227,181,106,0.2)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(50, 50, W - 100, H - 100);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#c8a35e";
+    ctx.font = "600 24px " + SANS;
+    ctx.fillText("世界足迹 · WORLD FOOTPRINTS", W / 2, 118);
+
+    ctx.fillStyle = "#efe3cb";
+    ctx.font = "700 68px " + SERIF;
+    fitText(ctx, "我的足迹年鉴", W - 160, 68, 34);
+    ctx.fillText("我的足迹年鉴", W / 2, 208);
+
+    ctx.fillStyle = "#e3b56a";
+    ctx.font = "500 20px " + SANS;
+    ctx.fillText("MY FOOTPRINT YEARBOOK", W / 2, 250);
+
+    ctx.fillStyle = "#efe3cb";
+    ctx.font = "700 46px " + SERIF;
+    fitText(ctx, name, W - 160, 46, 24);
+    ctx.fillText(name, W / 2, 340);
+
+    ctx.fillStyle = "#c8a35e";
+    ctx.font = "500 22px " + SANS;
+    ctx.fillText(st.range || "这一年走过的路", W / 2, 388);
+
+    if (st.title) {
+      ctx.font = "600 24px " + SANS;
+      var tw = ctx.measureText(st.title).width;
+      var pillW = tw + 56, pillH = 46, pillX = W / 2 - pillW / 2, pillY = 420;
+      rr(ctx, pillX, pillY, pillW, pillH, 23);
+      ctx.fillStyle = "#b5342a";
+      ctx.fill();
+      ctx.fillStyle = "#fbf4e4";
+      ctx.textBaseline = "middle";
+      ctx.fillText(st.title, W / 2, pillY + pillH / 2 + 1);
+      ctx.textBaseline = "alphabetic";
+    }
+
+    var stats = [
+      { n: st.photos, label: "张留影" },
+      { n: st.places, label: "个地方" },
+      { n: st.continents, label: "个大洲" },
+      { n: st.seals, label: "枚印章" }
+    ];
+    var gx = 112, gy = 540, gw = W - 224, gh = 190;
+    var cellW = (gw - 32) / 2, cellH = (gh - 32) / 2;
+    stats.forEach(function (s, i) {
+      var col = i % 2, row = Math.floor(i / 2);
+      var x = gx + col * (cellW + 32);
+      var y = gy + row * (cellH + 32);
+      rr(ctx, x, y, cellW, cellH, 14);
+      ctx.fillStyle = "rgba(227,181,106,0.1)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(227,181,106,0.25)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#efe3cb";
+      ctx.font = "700 64px " + SERIF;
+      ctx.textAlign = "center";
+      ctx.fillText(String(s.n), x + cellW / 2, y + cellH / 2 - 6);
+      ctx.fillStyle = "#c8a35e";
+      ctx.font = "500 24px " + SANS;
+      ctx.fillText(s.label, x + cellW / 2, y + cellH / 2 + 40);
+    });
+
+    if (st.top.length) {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#e3b56a";
+      ctx.font = "600 26px " + SANS;
+      ctx.fillText("走过的地方", 112, 830);
+      ctx.strokeStyle = "rgba(227,181,106,0.3)";
+      ctx.beginPath();
+      ctx.moveTo(112, 852);
+      ctx.lineTo(W - 112, 852);
+      ctx.stroke();
+      st.top.forEach(function (entry, i) {
+        var y = 910 + i * 78;
+        ctx.fillStyle = "#c8a35e";
+        ctx.font = "600 26px " + SERIF;
+        ctx.fillText(pad2(i + 1), 112, y);
+        ctx.fillStyle = "#efe3cb";
+        ctx.font = "500 28px " + SANS;
+        fitText(ctx, entry[0], W - 260, 28, 18);
+        ctx.fillText(entry[0], 160, y);
+        ctx.fillStyle = "#c8a35e";
+        ctx.font = "500 22px " + SANS;
+        ctx.textAlign = "right";
+        ctx.fillText(entry[1] + " 次", W - 112, y);
+        ctx.textAlign = "left";
+      });
+    }
+
+    ctx.strokeStyle = "rgba(160,132,84,0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(170, 1250);
+    ctx.lineTo(W - 170, 1250);
+    ctx.stroke();
+
+    ctx.fillStyle = "#efe3cb";
+    ctx.font = "700 26px " + SERIF;
+    ctx.textAlign = "center";
+    ctx.fillText("世界足迹 · World Footprints", W / 2, 1296);
+    ctx.fillStyle = "#c8a35e";
+    ctx.font = "500 18px " + SANS;
+    ctx.fillText("一本会生长的世界留言簿 · " + todayStr(), W / 2, 1336);
+    return canvas;
+  }
+
+  function ensureYearbookModal() {
+    if (ybModal) return ybModal;
+    ybModal = document.createElement("div");
+    ybModal.className = "poster-modal";
+    ybModal.id = "yearbookModal";
+    ybModal.hidden = true;
+    ybModal.setAttribute("role", "dialog");
+    ybModal.setAttribute("aria-modal", "true");
+    ybModal.setAttribute("aria-labelledby", "yearbookTitle");
+    ybModal.innerHTML =
+      '<div class="poster-dialog ach-dialog" id="yearbookPanel">' +
+        '<div class="poster-head">' +
+          '<b id="yearbookTitle">我的足迹年鉴</b>' +
+          '<button type="button" class="poster-close" id="ybClose" data-yb-close aria-label="关闭年鉴海报">×</button>' +
+        "</div>" +
+        '<div class="poster-body">' +
+          '<div class="poster-preview"><img id="ybImg" alt="我的足迹年鉴预览" /></div>' +
+        "</div>" +
+        '<p class="poster-tip" id="ybLive" role="status" aria-live="polite"></p>' +
+        '<div class="poster-actions">' +
+          '<a class="btn btn-primary poster-dl" id="ybDl" download>保存为图片 →</a>' +
+          '<button type="button" class="btn btn-ghost" id="ybNewTab">新窗口打开</button>' +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(ybModal);
+    ybCtrl = window.WFUI && window.WFUI.bindModal ? window.WFUI.bindModal(ybModal, {
+      aria: true,
+      mode: "hidden",
+      panel: ".ach-dialog",
+      labelledBy: "yearbookTitle",
+      closeSelector: "[data-yb-close]",
+      focusFirst: ybModal.querySelector("[data-yb-close]"),
+      onClose: function () {
+        if (ybLastUrl) { try { URL.revokeObjectURL(ybLastUrl); } catch (e) {} }
+        ybLastUrl = "";
+        ybLastFile = null;
+        ybOpener = null;
+      }
+    }) : null;
+    return ybModal;
+  }
+
+  function openYearbook(canvas, blob, nick) {
+    var m = ensureYearbookModal();
+    if (m.hidden && window.WFUI && window.WFUI.rememberFocus) { try { ybOpener = window.WFUI.rememberFocus(); } catch (e) { ybOpener = null; } }
+    if (ybLastUrl) { try { URL.revokeObjectURL(ybLastUrl); } catch (e) {} }
+    ybLastUrl = URL.createObjectURL(blob);
+    var safeNick = safeFileName(nick);
+    ybLastFile = new File([blob], "足迹年鉴-" + safeNick + ".png", { type: "image/png" });
+
+    var img = m.querySelector("#ybImg");
+    img.src = ybLastUrl;
+    img.alt = "我的足迹年鉴 · " + nick;
+
+    var dl = m.querySelector("#ybDl");
+    dl.href = ybLastUrl;
+    dl.download = "足迹年鉴-" + safeNick + ".png";
+
+    var newTab = m.querySelector("#ybNewTab");
+    newTab.onclick = function () { window.open(ybLastUrl, "_blank", "noopener"); };
+
+    if (ybCtrl) { ybCtrl.open(ybOpener); return; }
+    m.hidden = false;
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} } else { document.body.classList.add("is-locked"); }
+    var closeBtn = m.querySelector("[data-yb-close]");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function generateYearbook(nick, data) {
+    var canvas = document.createElement("canvas");
+    drawYearbook(canvas, nick, data);
+    return new Promise(function (resolve, reject) {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (blob) {
+          if (blob) resolve({ canvas: canvas, blob: blob });
+          else reject(new Error("toBlob 失败"));
+        }, "image/png");
+      } else {
+        reject(new Error("浏览器不支持 canvas.toBlob"));
+      }
+    });
+  }
+
+  function shareYearbook(opts) {
+    opts = opts || {};
+    var nick = String(opts.nick || "").trim() || "旅人";
+    var data = opts.data || [];
+    var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+    return fontsReady
+      .then(function () { return generateYearbook(nick, data); })
+      .then(function (res) {
+        openYearbook(res.canvas, res.blob, nick);
+        return res;
+      })
+      .catch(function (err) {
+        if (window.WFUI && window.WFUI.toast) window.WFUI.toast("年鉴海报生成失败了，请再试一次");
+        if (window.console) console.warn("[WFPoster] yearbook", err);
+      });
+  }
+
+  function closeYearbook() {
+    if (ybCtrl) { ybCtrl.close(); return; }
+    if (!ybModal) return;
+    ybModal.hidden = true;
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} } else { document.body.classList.remove("is-locked"); }
+    if (ybLastUrl) { try { URL.revokeObjectURL(ybLastUrl); } catch (e) {} }
+    ybLastUrl = "";
+    ybLastFile = null;
+    if (ybOpener && window.WFUI && window.WFUI.restoreFocus) { try { window.WFUI.restoreFocus(ybOpener); } catch (e) {} }
+    ybOpener = null;
+  }
+
   return {
     titleFor: titleFor,
     titleForCount: titleForCount,
@@ -816,6 +1126,10 @@ window.WFPoster = (function () {
     generateAchievement: generateAchievement,
     shareAchievement: shareAchievement,
     closeAch: closeAch,
+    drawYearbook: drawYearbook,
+    generateYearbook: generateYearbook,
+    shareYearbook: shareYearbook,
+    closeYearbook: closeYearbook,
     draw: drawPoster,
     generate: generate,
     download: download,

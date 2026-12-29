@@ -18,6 +18,16 @@ window.WFAuth = (function () {
   const RESET_FLAG = "wf_reset_pending";
 
   const cfg = window.APP_CONFIG || {};
+
+  function lockBody() {
+    if (window.WFUI && window.WFUI.lockBody) { try { window.WFUI.lockBody(); } catch (e) {} }
+    else document.body.classList.add("is-locked");
+  }
+
+  function unlockBody() {
+    if (window.WFUI && window.WFUI.unlockBody) { try { window.WFUI.unlockBody(); } catch (e) {} }
+    else document.body.classList.remove("is-locked");
+  }
   let mode = "local";
   let sb = null;
   let session = null;
@@ -422,8 +432,9 @@ window.WFAuth = (function () {
       var em = $("#authEmail");
       if (em) em.value = opts.email;
     }
+    const wasHidden = mask.hidden;
     mask.hidden = false;
-    document.body.classList.add("is-locked");
+    if (wasHidden) lockBody();
     setTimeout(function () {
       var first = null;
       if (which === "reset") first = $("#resetPass");
@@ -437,8 +448,9 @@ window.WFAuth = (function () {
   function close() {
     const mask = $("#authMask");
     if (!mask) return;
+    const wasOpen = !mask.hidden;
     mask.hidden = true;
-    document.body.classList.remove("is-locked");
+    if (wasOpen) unlockBody();
     var f = $("#authForm"); if (f) f.reset();
     ["authErr", "forgotErr", "resetErr", "authConfirmErr"].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.hidden = true;
@@ -832,8 +844,10 @@ window.WFAuth = (function () {
             try { localStorage.setItem(RESET_FLAG, "1"); } catch (e) {}
             ensureModal();
             showPanel("reset");
-            $("#authMask").hidden = false;
-            document.body.classList.add("is-locked");
+            var rMask = $("#authMask");
+            var rWasHidden = rMask.hidden;
+            rMask.hidden = false;
+            if (rWasHidden) lockBody();
           } else if (s && s.user) {
             setSession(sessionFromUser(s.user), !session);
           }
@@ -853,7 +867,7 @@ window.WFAuth = (function () {
               history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
             }
           } catch (e2) {}
-          setTimeout(function () { ensureModal(); showPanel("reset"); $("#authMask").hidden = false; document.body.classList.add("is-locked"); }, 120);
+          setTimeout(function () { ensureModal(); showPanel("reset"); var r2 = $("#authMask"); var r2Hidden = r2.hidden; r2.hidden = false; if (r2Hidden) lockBody(); }, 120);
         }
       } catch (e) {}
 

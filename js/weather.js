@@ -101,7 +101,7 @@
     var counts = {};
     MOOD_ORDER.forEach(function (m) { counts[m] = 0; });
     var rowsArr = Array.isArray(rows) ? rows : [];
-    var nowD = parseNow(now);
+    var nowD = parseNow(now == null ? getNow() : now);
     rowsArr.forEach(function (r) {
       if (!r) return;
       var m = clean(r.mood);
@@ -129,7 +129,7 @@
     var m = clean(mood);
     if (!isValidMood(m)) return [];
     var rowsArr = Array.isArray(rows) ? rows : [];
-    var nowD = parseNow(now);
+    var nowD = parseNow(now == null ? getNow() : now);
     var list = rowsArr.filter(function (r) {
       if (!r) return false;
       if (clean(r.mood) !== m) return false;
@@ -145,7 +145,7 @@
     var id = clean(lmId);
     if (!id) return null;
     var rowsArr = Array.isArray(rows) ? rows : [];
-    var nowD = parseNow(now);
+    var nowD = parseNow(now == null ? getNow() : now);
     var counts = {};
     MOOD_ORDER.forEach(function (m) { counts[m] = 0; });
     rowsArr.forEach(function (r) {

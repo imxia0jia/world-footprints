@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/auth.css" />
   <link rel="stylesheet" href="css/v2.css" />
   <link rel="stylesheet" href="css/report.css" />
+  <link rel="stylesheet" href="css/reportcards.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -234,6 +235,7 @@
             <span class="rp-mini">这一年收获 <b id="rpLikesGot">0</b> 个赞</span>
             <span class="rp-mini">收到 <b id="rpCommentsGot">0</b> 条回话</span>
           </p>
+          <button class="btn btn-ghost btn-sm rp-card-btn" type="button" data-rp-card="stats" aria-label="生成数字小卡">生成本章小卡</button>
         </section>
 
         <!-- 第二章 · 大洲 -->
@@ -244,6 +246,7 @@
           </header>
           <ul class="rp-conts" id="rpConts" aria-label="六大洲点亮情况"></ul>
           <p class="rp-lead" id="rpContLead"></p>
+          <button class="btn btn-ghost btn-sm rp-card-btn" type="button" data-rp-card="continents" aria-label="生成大洲小卡">生成本章小卡</button>
         </section>
 
         <!-- 第三章 · 月份 -->
@@ -254,6 +257,7 @@
           </header>
           <ol class="rp-months" id="rpMonths" aria-label="2026 年 12 个月足迹分布"></ol>
           <p class="rp-lead" id="rpMonthLead"></p>
+          <button class="btn btn-ghost btn-sm rp-card-btn" type="button" data-rp-card="months" aria-label="生成月份小卡">生成本章小卡</button>
         </section>
 
         <!-- 第四章 · 高光 -->
@@ -287,6 +291,7 @@
             <p class="rp-empty-desc">去盖下这年的第一枚章，高光会在这里等你。</p>
             <a class="btn btn-primary btn-sm" href="index.html?lm=great-wall#checkin">去打卡 →</a>
           </div>
+          <button class="btn btn-ghost btn-sm rp-card-btn" type="button" data-rp-card="highlight" aria-label="生成高光小卡">生成本章小卡</button>
         </section>
 
         <!-- 第五章 · 同路人 -->
@@ -302,6 +307,7 @@
             <p class="rp-empty-desc">去图鉴多盖几枚章，同路人会慢慢出现。</p>
             <a class="btn btn-ghost btn-sm" href="landmarks.html">去图鉴盖章 →</a>
           </div>
+          <button class="btn btn-ghost btn-sm rp-card-btn" type="button" data-rp-card="mates" aria-label="生成同路人小卡">生成本章小卡</button>
         </section>
 
         <!-- 第六章 · 下一站 -->
@@ -317,6 +323,7 @@
             <p class="rp-empty-desc">地图上已经没有没盖的章了——回头翻翻图鉴，或者去帮别人指路吧。</p>
             <a class="btn btn-ghost btn-sm" href="landmarks.html">回图鉴看看 →</a>
           </div>
+          <button class="btn btn-ghost btn-sm rp-card-btn" type="button" data-rp-card="next" aria-label="生成下一站小卡">生成本章小卡</button>
         </section>
 
         <!-- 结尾 · 年度关键词 -->
@@ -332,6 +339,7 @@
             <button class="btn btn-ghost" type="button" id="rpCopyLink">复制年鉴链接</button>
             <a class="btn btn-ghost" id="rpEmptyCta" href="index.html?lm=great-wall#checkin" hidden>去盖下第一枚章 →</a>
           </div>
+          <button class="btn btn-ghost btn-sm rp-card-btn" type="button" data-rp-card="keyword" aria-label="生成关键词小卡">生成本章小卡</button>
           <p class="rp-finale-note">这本年鉴只从你的足迹里生长出来，数据改了，翻开的每一页也会跟着变。</p>
         </section>
 
@@ -354,6 +362,23 @@
       <div class="rp-poster-actions">
         <a class="btn btn-primary btn-sm" id="rpPosterDl" href="#" download="2026旅人年鉴.png">下载 PNG</a>
         <button class="btn btn-ghost btn-sm" type="button" id="rpPosterCopy">复制年鉴链接</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rp-card-modal" id="rpCardModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="rpCardTitle">
+    <div class="rp-card-backdrop" data-rp-card-close></div>
+    <div class="rp-card-panel" id="rpCardPanel" role="document">
+      <button class="rp-card-close" type="button" id="rpCardClose" data-rp-card-close aria-label="关闭小卡（Esc）">×</button>
+      <h2 class="rp-card-title" id="rpCardTitle">2026 旅人年鉴 · 小卡</h2>
+      <p class="rp-card-sub" id="rpCardSub"></p>
+      <div class="rp-card-stage">
+        <canvas id="rpCardCanvas" width="1080" height="1440" role="img" aria-label="本章小卡预览"></canvas>
+      </div>
+      <p class="rp-card-caption" id="rpCardCaption"></p>
+      <div class="rp-card-actions">
+        <a class="btn btn-primary btn-sm" id="rpCardDl" href="#" download="" aria-disabled="true" aria-label="下载本章小卡 PNG">下载 PNG</a>
+        <button class="btn btn-ghost btn-sm" type="button" id="rpCardCopy" aria-label="复制本章口语文案">复制口语文案</button>
       </div>
     </div>
   </div>
@@ -411,5 +436,6 @@
   <script defer src="js/match.js"></script>
   <script defer src="js/stamp.js"></script>
   <script defer src="js/report.js"></script>
+  <script defer src="js/reportcards.js"></script>
 </body>
 </html>

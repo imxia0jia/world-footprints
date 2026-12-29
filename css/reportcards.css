@@ -1,0 +1,176 @@
+#rpCardModal {
+  position: fixed;
+  inset: 0;
+  z-index: 290;
+  display: none;
+  place-items: center;
+  padding: 20px;
+}
+
+#rpCardModal.is-open {
+  display: grid;
+}
+
+#rpCardModal[hidden] {
+  display: none;
+}
+
+.rp-card-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.rp-card-panel {
+  position: relative;
+  z-index: 1;
+  width: min(430px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  min-width: 0;
+  padding: 22px 22px 20px;
+  border-radius: 22px;
+  border: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+  background: linear-gradient(170deg, #101c2d, var(--bg-card, #0e1826) 62%);
+  box-shadow: var(--shadow, 0 24px 60px -24px rgba(0, 0, 0, 0.9));
+}
+
+.rp-card-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft, #b9c6d8);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rp-card-close:hover,
+.rp-card-close:focus-visible {
+  color: var(--gold, #e3b56a);
+  border-color: var(--line-strong, rgba(227, 181, 106, 0.32));
+  background: rgba(227, 181, 106, 0.1);
+}
+
+.rp-card-close:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 3px;
+}
+
+.rp-card-title {
+  margin: 0 0 6px;
+  padding-right: 44px;
+  font-family: var(--font-serif, "Noto Serif SC", "Songti SC", serif);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink, #e9eff8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.rp-card-sub {
+  margin: 0 0 14px;
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  color: var(--muted, #8794a8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.rp-card-stage {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  background: #05090f;
+}
+
+#rpCardCanvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 52vh;
+  max-height: 52dvh;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 18px 44px -20px rgba(0, 0, 0, 0.85);
+}
+
+.rp-card-caption {
+  margin: 14px 0 0;
+  min-width: 0;
+  font-size: 0.82rem;
+  line-height: 1.85;
+  color: var(--ink-soft, #b9c6d8);
+  overflow-wrap: anywhere;
+}
+
+.rp-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.rp-card-actions .btn {
+  min-width: 140px;
+  min-height: 40px;
+  padding: 0 18px;
+}
+
+#rpCardDl[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rp-card-actions .btn:focus-visible,
+.rp-card-btn:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 3px;
+}
+
+.rp-card-btn {
+  margin-top: 18px;
+}
+
+.rp-finale-actions + .rp-card-btn {
+  margin-top: 16px;
+}
+
+@media (max-width: 620px) {
+  #rpCardModal {
+    padding: 10px;
+  }
+
+  .rp-card-panel {
+    padding: 18px 14px 16px;
+    border-radius: 18px;
+  }
+
+  #rpCardCanvas {
+    max-height: 46vh;
+    max-height: 46dvh;
+  }
+
+  .rp-card-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .rp-card-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}

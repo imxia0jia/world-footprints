@@ -128,11 +128,30 @@
     var box = document.getElementById("atlasExtended");
     if (box && box.scrollIntoView) box.scrollIntoView();
   }
+  function watchAnchor() {
+    if (String(document.URL || "").indexOf("#atlasExtended") < 0) return;
+    var stop = false;
+    var onUser = function () { stop = true; };
+    var events = ["wheel", "touchstart", "keydown", "mousedown"];
+    for (var i = 0; i < events.length; i++) window.addEventListener(events[i], onUser, { once: true, passive: true });
+    var grid = document.getElementById("atlasGrid");
+    var mo = null;
+    if (grid && window.MutationObserver) {
+      mo = new MutationObserver(function () { if (!stop) scrollToTarget(); });
+      mo.observe(grid, { childList: true });
+    }
+    setTimeout(scrollToTarget, 0);
+    window.addEventListener("load", function () { if (!stop) scrollToTarget(); }, { once: true });
+    setTimeout(function () {
+      if (mo) mo.disconnect();
+      for (var j = 0; j < events.length; j++) window.removeEventListener(events[j], onUser);
+    }, 8000);
+  }
   function boot() {
     if (document.getElementById("placesStrip")) mountOne(document.getElementById("placesStrip"), undefined, "home");
     if (document.getElementById("atlasExtended")) {
       mountOne(document.getElementById("atlasExtended"), undefined, "atlas");
-      setTimeout(scrollToTarget, 0);
+      watchAnchor();
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

@@ -2,6 +2,8 @@
   "use strict";
   var FIELDS = ["name", "en", "country", "continent", "category", "desc", "spot", "best"];
   var CONTINENTS = ["亚洲", "欧洲", "非洲", "北美洲", "南美洲", "大洋洲"];
+  var SORTS = ["default", "name", "category", "reverse"];
+  var CATEGORY_ORDER = ["历史文明", "建筑奇观", "自然地理"];
   function clean(v) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim(); }
   function source() { return Array.isArray(window.PLACES) ? window.PLACES : []; }
   function list() {
@@ -38,7 +40,7 @@
     }
     return out;
   }
-  var state = { shown: 0, total: 0, continent: "全部", keyword: "" };
+  var state = { shown: 0, total: 0, continent: "全部", keyword: "", sort: "default", lucky: "" };
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function $(root, sel) { return root.querySelector(sel); }
   function el(tag, cls, text) {
@@ -47,8 +49,8 @@
     if (text !== undefined) node.textContent = text;
     return node;
   }
-  function card(it, index, mode) {
-    var art = el("article", "pl-card" + (mode === "home" ? " pl-card--home" : ""));
+  function card(it, index, mode, lucky) {
+    var art = el("article", "pl-card" + (mode === "home" ? " pl-card--home" : "") + (lucky ? " pl-card--lucky" : ""));
     art.setAttribute("data-place", String(it.id == null ? "" : it.id));
     var visual = el("div", "pl-visual");
     visual.appendChild(el("span", "pl-no", "No." + pad(index + 1)));
@@ -85,6 +87,41 @@
   function filterActive() {
     return !!(clean(state.keyword) || currentContinent() !== "全部");
   }
+  function currentSort() {
+    var s = clean(state.sort);
+    return SORTS.indexOf(s) >= 0 ? s : "default";
+  }
+  function sortData(items) {
+    var key = currentSort();
+    var out = items.slice();
+    if (key === "reverse") return out.reverse();
+    if (key === "name") {
+      var rows = [];
+      for (var i = 0; i < out.length; i++) rows.push({ it: out[i], i: i });
+      rows.sort(function (a, b) {
+        var cmp = clean(a.it.name).localeCompare(clean(b.it.name), "zh-CN");
+        return cmp || a.i - b.i;
+      });
+      var names = [];
+      for (var j = 0; j < rows.length; j++) names.push(rows[j].it);
+      return names;
+    }
+    if (key === "category") {
+      var bins = [];
+      for (var k = 0; k < out.length; k++) bins.push({ it: out[k], i: k });
+      bins.sort(function (a, b) {
+        var ca = CATEGORY_ORDER.indexOf(clean(a.it.category));
+        var cb = CATEGORY_ORDER.indexOf(clean(b.it.category));
+        if (ca < 0) ca = 99;
+        if (cb < 0) cb = 99;
+        return (ca - cb) || (a.i - b.i);
+      });
+      var cats = [];
+      for (var m = 0; m < bins.length; m++) cats.push(bins[m].it);
+      return cats;
+    }
+    return out;
+  }
   function countContinent(items, c) {
     var n = 0;
     for (var i = 0; i < items.length; i++) if (items[i] && clean(items[i].continent) === c) n++;
@@ -107,7 +144,7 @@
       chips.appendChild(btn);
     }
   }
-  function syncTools(box, full, shown) {
+  function syncTools(box, full, shown, data) {
     if (!box) return;
     var count = box.querySelector("#placesExtendedCount");
     if (count) count.textContent = full.length + " 处新坐标 · 自由地点足迹";
@@ -119,11 +156,27 @@
         btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-continent") === cur ? "true" : "false");
       }
     }
+    var sortSel = box.querySelector("#placesSort");
+    if (sortSel) sortSel.value = currentSort();
+    var luckyBtn = box.querySelector("#placesLucky");
+    if (luckyBtn) luckyBtn.disabled = shown === 0;
     var reset = box.querySelector("#placesReset");
     var active = filterActive();
     if (reset) reset.hidden = !active;
     var stateEl = box.querySelector("#placesState");
-    if (stateEl) stateEl.textContent = "共 " + full.length + " 处 · " + (active ? "找到 " + shown + " 处" : "当前显示 " + shown + " 处");
+    if (stateEl) {
+      var text = "共 " + full.length + " 处 · " + (active ? "找到 " + shown + " 处" : "当前显示 " + shown + " 处");
+      if (state.lucky && Array.isArray(data)) {
+        for (var d = 0; d < data.length; d++) {
+          if (String(data[d].id) === state.lucky) {
+            var origIdx = full.indexOf(data[d]);
+            if (origIdx >= 0) text += " · 手气选中 No." + pad(origIdx + 1) + " " + clean(data[d].name);
+            break;
+          }
+        }
+      }
+      stateEl.textContent = text;
+    }
   }
   function setEmptyText(box, active) {
     var empty = box.querySelector("#placesAtlasEmpty");
@@ -141,6 +194,8 @@
     var chips = box.querySelector("#placesChips");
     var search = box.querySelector("#placesSearch");
     var reset = box.querySelector("#placesReset");
+    var sortSel = box.querySelector("#placesSort");
+    var luckyBtn = box.querySelector("#placesLucky");
     if (chips) {
       chips.addEventListener("click", function (e) {
         var target = e.target;
@@ -148,12 +203,14 @@
         if (!btn || !chips.contains(btn)) return;
         var c = clean(btn.getAttribute("data-continent"));
         state.continent = CONTINENTS.indexOf(c) >= 0 ? c : "全部";
+        state.lucky = "";
         mountOne(document.getElementById("atlasExtended"), undefined, "atlas");
       });
     }
     if (search) {
       search.addEventListener("input", function () {
         state.keyword = search.value;
+        state.lucky = "";
         mountOne(document.getElementById("atlasExtended"), undefined, "atlas");
       });
     }
@@ -164,6 +221,16 @@
         if (allBtn) allBtn.focus();
       });
     }
+    if (sortSel) {
+      sortSel.addEventListener("change", function () {
+        setSort(sortSel.value);
+      });
+    }
+    if (luckyBtn) {
+      luckyBtn.addEventListener("click", function () {
+        pickLucky();
+      });
+    }
   }
   function setFilter(opts) {
     opts = opts || {};
@@ -172,6 +239,7 @@
     var kw = opts.keyword == null ? "" : String(opts.keyword);
     state.continent = c;
     state.keyword = kw;
+    state.lucky = "";
     var box = document.getElementById("atlasExtended");
     var search = box ? box.querySelector("#placesSearch") : null;
     if (search) search.value = kw;
@@ -184,6 +252,7 @@
   function resetFilter() {
     state.continent = "全部";
     state.keyword = "";
+    state.lucky = "";
     var box = document.getElementById("atlasExtended");
     var search = box ? box.querySelector("#placesSearch") : null;
     if (search) search.value = "";
@@ -192,6 +261,43 @@
       return mountOne(box, undefined, "atlas");
     }
     return true;
+  }
+  function setSort(value) {
+    var s = clean(value);
+    if (SORTS.indexOf(s) < 0) s = "default";
+    state.sort = s;
+    state.lucky = "";
+    var box = document.getElementById("atlasExtended");
+    var sortSel = box ? box.querySelector("#placesSort") : null;
+    if (sortSel) sortSel.value = s;
+    if (box) {
+      ensureTools(box);
+      return mountOne(box, undefined, "atlas");
+    }
+    return true;
+  }
+  function pickLucky() {
+    var box = document.getElementById("atlasExtended");
+    if (!box) return "";
+    var full = list();
+    var data = sortData(filter(full, { continent: currentContinent(), keyword: state.keyword }));
+    if (!data.length) {
+      state.lucky = "";
+      ensureTools(box);
+      mountOne(box, undefined, "atlas");
+      return "";
+    }
+    state.lucky = String(data[Math.floor(Math.random() * data.length)].id);
+    ensureTools(box);
+    mountOne(box, undefined, "atlas");
+    var cards = box.querySelectorAll("#placesAtlasGrid .pl-card");
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].getAttribute("data-place") === state.lucky) {
+        if (cards[i].scrollIntoView) cards[i].scrollIntoView({ block: "center", behavior: "instant" });
+        break;
+      }
+    }
+    return state.lucky;
   }
   function mountOne(box, items, mode) {
     var auto = items === undefined;
@@ -204,7 +310,13 @@
     }
     if (mode === "atlas" && auto) {
       state.continent = currentContinent();
-      data = filter(full, { continent: state.continent, keyword: state.keyword });
+      state.sort = currentSort();
+      data = sortData(filter(full, { continent: state.continent, keyword: state.keyword }));
+      if (state.lucky) {
+        var keep = false;
+        for (var q = 0; q < data.length; q++) if (String(data[q].id) === state.lucky) keep = true;
+        if (!keep) state.lucky = "";
+      }
     }
     if (!box) return false;
     if (mode === "atlas" && auto) ensureTools(box);
@@ -213,13 +325,14 @@
     if (!grid || !Array.isArray(data) || !data.length) {
       state.shown = 0;
       state.total = (mode === "atlas" && auto) ? full.length : 0;
+      if (mode === "atlas" && auto) state.lucky = "";
       if (grid) { grid.textContent = ""; grid.hidden = true; }
       if (empty) {
         if (mode === "atlas") setEmptyText(box, auto && filterActive());
         empty.hidden = false;
       }
       box.hidden = false;
-      if (mode === "atlas" && auto) syncTools(box, full, 0);
+      if (mode === "atlas" && auto) syncTools(box, full, 0, []);
       return false;
     }
     try {
@@ -230,7 +343,7 @@
           var orig = full.indexOf(data[j]);
           if (orig >= 0) noIdx = orig;
         }
-        grid.appendChild(card(data[j], noIdx, mode));
+        grid.appendChild(card(data[j], noIdx, mode, mode === "atlas" && auto && state.lucky === String(data[j].id)));
       }
       grid.hidden = false;
       if (empty) {
@@ -240,17 +353,18 @@
       box.hidden = false;
       state.total = (mode === "atlas" && auto) ? full.length : data.length;
       state.shown = data.length;
-      if (mode === "atlas" && auto) syncTools(box, full, data.length);
+      if (mode === "atlas" && auto) syncTools(box, full, data.length, data);
       return true;
     } catch (err) {
       state.shown = 0;
       state.total = (mode === "atlas" && auto) ? full.length : 0;
+      if (mode === "atlas" && auto) state.lucky = "";
       grid.hidden = true;
       if (empty) {
         if (mode === "atlas") setEmptyText(box, auto && filterActive());
         empty.hidden = false;
       }
-      if (mode === "atlas" && auto) syncTools(box, full, 0);
+      if (mode === "atlas" && auto) syncTools(box, full, 0, []);
       return false;
     }
   }
@@ -299,5 +413,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-  window.WFPlaces = { get: get, list: list, filter: filter, mount: mount, setFilter: setFilter, resetFilter: resetFilter, state: state };
+  window.WFPlaces = { get: get, list: list, filter: filter, mount: mount, setFilter: setFilter, resetFilter: resetFilter, setSort: setSort, pickLucky: pickLucky, state: state };
 })();

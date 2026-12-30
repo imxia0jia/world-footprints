@@ -175,6 +175,66 @@
 #atlasExtended .pl-reset[hidden] {
   display: none;
 }
+#atlasExtended .pl-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+#atlasExtended .pl-sort-label {
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--muted, #8794a8);
+}
+#atlasExtended .pl-sort-select {
+  height: 38px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  background: rgba(7, 12, 20, 0.45);
+  color: var(--ink, #e9eff8);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+#atlasExtended .pl-sort-select:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 2px;
+}
+#atlasExtended .pl-lucky {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(227, 181, 106, 0.38);
+  border-radius: 10px;
+  background: rgba(227, 181, 106, 0.1);
+  color: var(--gold, #e3b56a);
+  font: inherit;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#atlasExtended .pl-lucky:hover {
+  background: rgba(227, 181, 106, 0.18);
+}
+#atlasExtended .pl-lucky:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 2px;
+}
+#atlasExtended .pl-lucky[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#atlasExtended .pl-card--lucky {
+  border-color: var(--gold, #e3b56a);
+  box-shadow: 0 0 0 1px rgba(227, 181, 106, 0.42), 0 14px 34px rgba(0, 0, 0, 0.28);
+}
+#atlasExtended .pl-card--lucky .pl-visual {
+  border-bottom-color: rgba(227, 181, 106, 0.45);
+}
 #atlasExtended .pl-state {
   flex: 1 0 100%;
   margin: 0;
@@ -369,6 +429,8 @@
   #atlasExtended .pl-tools { gap: 10px; }
   #atlasExtended .pl-chips { gap: 7px; }
   #atlasExtended .pl-search { flex: 1 1 100%; }
+  #atlasExtended .pl-sort { flex: 1 1 100%; }
+  #atlasExtended .pl-sort-select { flex: 1 1 auto; }
   #atlasExtended .pl-chip { min-height: 32px; padding: 0 10px; font-size: 0.74rem; }
   #placesStrip .pl-grid { grid-template-columns: 1fr; }
   #atlasExtended .pl-grid--atlas { grid-template-columns: 1fr; }

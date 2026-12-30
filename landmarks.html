@@ -203,6 +203,16 @@
             <input class="pl-search-input" id="placesSearch" type="search" placeholder="搜索地名 / 国家 / 类别 / 关键词" aria-label="搜索扩展馆藏" autocomplete="off" />
             <button class="pl-reset" id="placesReset" type="button" hidden>清空筛选</button>
           </div>
+          <div class="pl-sort">
+            <label class="pl-sort-label" for="placesSort">排序</label>
+            <select class="pl-sort-select" id="placesSort" aria-label="排序扩展馆藏">
+              <option value="default">馆藏编号</option>
+              <option value="name">名称 A–Z</option>
+              <option value="category">按类别</option>
+              <option value="reverse">编号倒序</option>
+            </select>
+            <button class="pl-lucky" id="placesLucky" type="button" aria-label="从当前结果随机看一处">手气不错</button>
+          </div>
           <p class="pl-state" id="placesState" role="status" aria-live="polite">共 12 处 · 当前显示 12 处</p>
         </div>
         <div class="pl-grid pl-grid--atlas" id="placesAtlasGrid"></div>

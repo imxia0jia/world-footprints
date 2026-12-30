@@ -40,7 +40,8 @@
     }
     return out;
   }
-  var state = { shown: 0, total: 0, continent: "全部", keyword: "", sort: "default", lucky: "" };
+  var state = { shown: 0, total: 0, continent: "全部", keyword: "", sort: "default", lucky: "", detail: "" };
+  var detailCtrl = null;
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   function $(root, sel) { return root.querySelector(sel); }
   function el(tag, cls, text) {
@@ -73,6 +74,13 @@
     best.appendChild(document.createTextNode(" " + clean(it.best)));
     art.appendChild(best);
     var acts = el("div", "pl-acts");
+    if (mode === "atlas") {
+      var detail = el("button", "btn btn-ghost btn-sm pl-detail", "查看详情");
+      detail.type = "button";
+      detail.setAttribute("data-pl-detail", String(it.id == null ? "" : it.id));
+      detail.setAttribute("aria-label", "查看" + clean(it.name) + "详情");
+      acts.appendChild(detail);
+    }
     var go = el("a", "btn btn-primary btn-sm pl-go", "去这里打卡 →");
     go.href = "index.html?place=" + encodeURIComponent(String(it.id)) + "#checkin";
     acts.appendChild(go);
@@ -231,6 +239,16 @@
         pickLucky();
       });
     }
+    var grid = box.querySelector("#placesAtlasGrid");
+    if (grid && grid.getAttribute("data-pl-detail-bound") !== "1") {
+      grid.setAttribute("data-pl-detail-bound", "1");
+      grid.addEventListener("click", function (e) {
+        var target = e.target;
+        var btn = target && target.closest ? target.closest(".pl-detail") : null;
+        if (!btn || !grid.contains(btn)) return;
+        openDetail(btn.getAttribute("data-pl-detail"), btn);
+      });
+    }
   }
   function setFilter(opts) {
     opts = opts || {};
@@ -298,6 +316,86 @@
       }
     }
     return state.lucky;
+  }
+  function coordText(it) {
+    var lat = Number(it.lat), lng = Number(it.lng);
+    if (!isFinite(lat) || !isFinite(lng)) return "";
+    return Math.abs(lat).toFixed(3) + "°" + (lat >= 0 ? "N" : "S") + " · " + Math.abs(lng).toFixed(3) + "°" + (lng >= 0 ? "E" : "W");
+  }
+  function visibleData() {
+    return sortData(filter(list(), { continent: currentContinent(), keyword: state.keyword }));
+  }
+  function setDetailText(id, text) {
+    var node = document.getElementById(id);
+    if (node) node.textContent = text;
+  }
+  function renderDetail(it) {
+    var full = list();
+    var idx = full.indexOf(it);
+    var no = idx >= 0 ? "No." + pad(idx + 1) : "";
+    setDetailText("plDetailEyebrow", "EXTENDED COLLECTION" + (no ? " · " + no : ""));
+    setDetailText("plDetailTitle", clean(it.name));
+    setDetailText("plDetailEn", clean(it.en));
+    setDetailText("plDetailMeta", clean(it.country) + " · " + clean(it.continent) + " · " + clean(it.category));
+    setDetailText("plDetailDesc", clean(it.desc));
+    setDetailText("plDetailCoord", coordText(it));
+    setDetailText("plDetailSpot", clean(it.spot));
+    setDetailText("plDetailBest", clean(it.best));
+    var go = document.getElementById("plDetailGo");
+    if (go) go.href = "index.html?place=" + encodeURIComponent(String(it.id)) + "#checkin";
+  }
+  function stepDetail(delta) {
+    var cur = get(state.detail);
+    if (!cur) return "";
+    var order = visibleData();
+    var idx = order.indexOf(cur);
+    if (idx < 0) {
+      order = list();
+      idx = order.indexOf(cur);
+    }
+    if (!order.length || idx < 0) return "";
+    var next = order[(idx + delta + order.length) % order.length];
+    state.detail = String(next.id);
+    renderDetail(next);
+    return state.detail;
+  }
+  function ensureDetail() {
+    var modal = document.getElementById("plDetailModal");
+    if (!modal) return null;
+    if (!detailCtrl && window.WFUI && window.WFUI.bindModal) {
+      detailCtrl = window.WFUI.bindModal(modal, {
+        panel: "#plDetailPanel",
+        labelledBy: "plDetailTitle",
+        closeSelector: "[data-pl-detail-close]",
+        focusFirst: "#plDetailClose",
+        onClose: function () { state.detail = ""; }
+      });
+      var prev = document.getElementById("plDetailPrev");
+      var next = document.getElementById("plDetailNext");
+      if (prev) prev.addEventListener("click", function () { stepDetail(-1); });
+      if (next) next.addEventListener("click", function () { stepDetail(1); });
+    }
+    return detailCtrl;
+  }
+  function openDetail(id, opener) {
+    var it = get(id);
+    if (!it) return false;
+    if (!document.getElementById("atlasExtended")) return false;
+    var ctrl = ensureDetail();
+    if (!ctrl) return false;
+    state.detail = String(it.id);
+    renderDetail(it);
+    if (!ctrl.isOpen()) ctrl.open(opener || null);
+    return true;
+  }
+  function closeDetail() {
+    if (!detailCtrl || !detailCtrl.isOpen()) {
+      state.detail = "";
+      return false;
+    }
+    detailCtrl.close();
+    state.detail = "";
+    return true;
   }
   function mountOne(box, items, mode) {
     var auto = items === undefined;
@@ -413,5 +511,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-  window.WFPlaces = { get: get, list: list, filter: filter, mount: mount, setFilter: setFilter, resetFilter: resetFilter, setSort: setSort, pickLucky: pickLucky, state: state };
+  window.WFPlaces = { get: get, list: list, filter: filter, mount: mount, setFilter: setFilter, resetFilter: resetFilter, setSort: setSort, pickLucky: pickLucky, openDetail: openDetail, closeDetail: closeDetail, state: state };
 })();

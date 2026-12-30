@@ -219,6 +219,28 @@
         <p class="pl-empty" id="placesAtlasEmpty" hidden>扩展馆藏暂时没有可展示的地点。</p>
         <p class="pl-foot-note">扩展馆藏不计入 36 枚地标印章与世界护照格；打卡时按自由地点记录，发布后展示在足迹墙与我的足迹。</p>
       </div>
+      <div class="pl-detail-modal" id="plDetailModal" role="dialog" aria-modal="true" aria-labelledby="plDetailTitle" hidden>
+        <div class="pl-detail-panel" id="plDetailPanel">
+          <button class="pl-detail-close" id="plDetailClose" type="button" data-pl-detail-close aria-label="关闭详情">×</button>
+          <p class="pl-detail-eyebrow" id="plDetailEyebrow">EXTENDED COLLECTION</p>
+          <h2 class="pl-detail-title" id="plDetailTitle"></h2>
+          <p class="pl-detail-en" id="plDetailEn" lang="en"></p>
+          <p class="pl-detail-meta" id="plDetailMeta"></p>
+          <p class="pl-detail-desc" id="plDetailDesc"></p>
+          <dl class="pl-detail-facts">
+            <div><dt>坐标</dt><dd id="plDetailCoord"></dd></div>
+            <div><dt>推荐机位</dt><dd id="plDetailSpot"></dd></div>
+            <div><dt>最佳时间</dt><dd id="plDetailBest"></dd></div>
+          </dl>
+          <div class="pl-detail-acts">
+            <a class="btn btn-primary" id="plDetailGo" href="index.html#checkin">去这里打卡 →</a>
+            <button class="btn btn-ghost" id="plDetailBack" type="button" data-pl-detail-close>返回扩展馆藏</button>
+            <button class="pl-detail-nav" id="plDetailPrev" type="button" aria-label="上一处扩展馆藏">← 上一处</button>
+            <button class="pl-detail-nav" id="plDetailNext" type="button" aria-label="下一处扩展馆藏">下一处 →</button>
+          </div>
+          <p class="pl-detail-note">扩展馆藏不计入 36 枚地标印章与世界护照格；打卡时按自由地点记录。</p>
+        </div>
+      </div>
     </section>
   </main>
 

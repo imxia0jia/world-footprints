@@ -327,6 +327,17 @@
     $("#figWords").textContent = String(state.comments.length);
   }
 
+  function renderWorldbook() {
+    const box = $("#wallWorldbook");
+    if (!box) return;
+    if (!window.WFWorldbook || !window.WFWorldbook.mount) {
+      box.hidden = true;
+      return;
+    }
+    const ok = window.WFWorldbook.mount(box, state.rows, { source: "wall" });
+    box.hidden = !ok;
+  }
+
   /* ---- tablist 无障碍：aria-selected + roving tabindex + 方向键/Home/End（老秦 P2-13） ---- */
   function syncTablist(wrap, itemSel) {
     if (!wrap) return;
@@ -910,6 +921,7 @@
       });
       state.recRank = null;
       renderFigures();
+      renderWorldbook();
       renderTabs();
       render();
       toast("那条足迹已经删掉了");
@@ -1064,6 +1076,7 @@
 
     state.ready = true;
     renderFigures();
+    renderWorldbook();
     renderTabs();
     render();
     renderNow();

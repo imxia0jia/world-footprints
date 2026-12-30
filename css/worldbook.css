@@ -1,0 +1,150 @@
+#wallWorldbook {
+  position: relative;
+  padding: 34px 0 30px;
+  box-sizing: border-box;
+  min-width: 0;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+}
+#wallWorldbook[hidden] {
+  display: none;
+}
+#wallWorldbook .wb-inner {
+  position: relative;
+  min-width: 0;
+}
+#wallWorldbook .wb-head {
+  min-width: 0;
+}
+#wallWorldbook .wb-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--gold, #e3b56a);
+}
+#wallWorldbook .wb-title {
+  margin: 8px 0 0;
+  font-family: var(--font-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink, #e9eff8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wallWorldbook .wb-title em {
+  font-style: normal;
+  color: var(--gold, #e3b56a);
+}
+#wallWorldbook .wb-sub {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--muted, #8794a8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wallWorldbook .wb-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+#wallWorldbook .wb-stat {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  border-radius: var(--radius-sm, 12px);
+  background: rgba(255, 255, 255, 0.025);
+}
+#wallWorldbook .wb-stat-v {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+#wallWorldbook .wb-stat-v b {
+  font-family: var(--font-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 1.7rem;
+  font-weight: 400;
+  color: var(--ink, #e9eff8);
+}
+#wallWorldbook .wb-stat-v i {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--muted, #8794a8);
+}
+#wallWorldbook .wb-stat-k {
+  margin: 6px 0 0;
+  margin-left: 0;
+  font-size: 0.74rem;
+  color: var(--ink-soft, #b9c6d8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wallWorldbook .wb-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+#wallWorldbook .wb-fact {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  border-radius: var(--radius-sm, 12px);
+  background: rgba(255, 255, 255, 0.025);
+}
+#wallWorldbook .wb-fact-k {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--gold, #e3b56a);
+}
+#wallWorldbook .wb-fact-v {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink, #e9eff8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wallWorldbook .wb-fact-n {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  color: var(--muted, #8794a8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wallWorldbook .wb-note {
+  margin: 18px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--muted, #8794a8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  #wallWorldbook .wb-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (max-width: 480px) {
+  #wallWorldbook {
+    padding: 24px 0 22px;
+  }
+  #wallWorldbook .wb-facts {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  #wallWorldbook .wb-stat {
+    padding: 12px;
+  }
+}

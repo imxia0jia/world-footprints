@@ -1,0 +1,233 @@
+#mePersona {
+  position: relative;
+  margin-top: 22px;
+  padding: 20px 22px;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(227, 181, 106, 0.28);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(20, 34, 52, 0.92), rgba(8, 15, 26, 0.92));
+}
+
+#mePersona[hidden] {
+  display: none;
+}
+
+#mePersona::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.me-persona-eyebrow {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.me-persona-title {
+  position: relative;
+  z-index: 1;
+  margin: 8px 0 0;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.me-persona-sub {
+  position: relative;
+  z-index: 1;
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.me-persona-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  min-width: 0;
+}
+
+.me-persona-glyph {
+  position: relative;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(227, 181, 106, 0.5);
+  border-radius: 50%;
+}
+
+.me-persona-glyph::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3d79e, var(--gold));
+}
+
+.me-persona-type {
+  min-width: 0;
+  font-family: "Noto Serif SC", Georgia, serif;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+.me-persona-verdict {
+  position: relative;
+  z-index: 1;
+  margin: 12px 0 0;
+  font-size: 0.91rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.me-persona-traits {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.me-persona-trait {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "lab val" "bar bar";
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.me-persona-trait-lab {
+  grid-area: lab;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.me-persona-trait-val {
+  grid-area: val;
+  justify-self: end;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+.me-persona-bar {
+  grid-area: bar;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+#mePersona .me-persona-bar i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--teal));
+}
+
+.me-persona-note {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.me-persona-copy {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(227, 181, 106, 0.06);
+  color: var(--gold);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.me-persona-copy:hover {
+  border-color: var(--gold);
+  background: rgba(227, 181, 106, 0.12);
+}
+
+.me-persona-copy:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  #mePersona {
+    margin-top: 18px;
+    padding: 16px 14px;
+  }
+
+  .me-persona-title {
+    font-size: 1.25rem;
+  }
+
+  .me-persona-type {
+    font-size: 1.4375rem;
+  }
+
+  .me-persona-traits {
+    gap: 10px;
+  }
+
+  .me-persona-trait {
+    grid-template-columns: 1fr auto;
+    padding: 10px;
+  }
+
+  .me-persona-copy {
+    width: 100%;
+    min-height: 44px;
+  }
+}

@@ -246,6 +246,7 @@
 
     renderProfile();
     renderStats();
+    renderPersona();
     renderContinents();
     renderPassportCard();
     renderMsgBtn();
@@ -622,6 +623,17 @@
       return;
     }
     const ok = window.WFTimeLetter.mountMe(box, state.view, { nick: state.nick, source: "me" });
+    box.hidden = !ok;
+  }
+
+  function renderPersona() {
+    const box = $("#mePersona");
+    if (!box) return;
+    if (!window.WFPersona || !window.WFPersona.mount) {
+      box.hidden = true;
+      return;
+    }
+    const ok = window.WFPersona.mount(box, state.view, { nick: state.nick, source: "me" });
     box.hidden = !ok;
   }
 

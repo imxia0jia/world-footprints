@@ -154,6 +154,62 @@
     if (!form || !input) return;
 
     var onWall = /wall\.html$/i.test(location.pathname);
+    var isMac = /Mac|iPhone|iPad|iPod/i.test(String((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || ""));
+    var kbd = form.querySelector("kbd");
+    if (kbd) {
+      kbd.textContent = isMac ? "⌘K" : "Ctrl K";
+      kbd.setAttribute("aria-hidden", "true");
+    }
+    input.setAttribute("aria-keyshortcuts", "Control+K Meta+K /");
+
+    function isEditable(target) {
+      if (!target || !target.tagName) return false;
+      var tag = target.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
+    }
+
+    function shortcutBlocked() {
+      if (modalStack.length) return true;
+      if (document.body && document.body.classList.contains("is-locked")) return true;
+      return false;
+    }
+
+    function focusSearch() {
+      input.focus();
+      try { input.select(); } catch (err) {}
+    }
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (e.isComposing || e.keyCode === 229) return;
+      if (shortcutBlocked()) return;
+      e.preventDefault();
+      if (input.value) {
+        input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      } else {
+        input.blur();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      if (e.altKey || e.shiftKey) return;
+      var key = e.key || "";
+      var mod = e.ctrlKey || e.metaKey;
+      var slash = key === "/" && !mod;
+      var combo = mod && key.toLowerCase() === "k";
+      if (!slash && !combo) return;
+      if (shortcutBlocked()) return;
+      if (slash) {
+        if (e.repeat || isEditable(e.target)) return;
+        e.preventDefault();
+        focusSearch();
+        return;
+      }
+      e.preventDefault();
+      focusSearch();
+    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();

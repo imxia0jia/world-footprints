@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/blindbox.css" />
   <link rel="stylesheet" href="css/timeletter.css" />
   <link rel="stylesheet" href="css/weather.css" />
+  <link rel="stylesheet" href="css/places.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -228,6 +229,23 @@
     <!-- ============ 那年今日 · 给一年后的自己（v3.6，js/timeletter.js 渲染；默认 hidden，脚本挂载后显示） ============ -->
     <section class="timeletter-strip" id="timeLetter" aria-label="那年今日 · 给一年后的自己" hidden>
       <div class="container" id="timeLetterMount"></div>
+    </section>
+
+    <section class="places-strip" id="placesStrip" aria-labelledby="placesTitle" hidden>
+      <div class="container">
+        <header class="pl-head">
+          <p class="pl-eyebrow"><span class="pl-dot" aria-hidden="true"></span>NEW COORDINATES · 新收录的地方</p>
+          <div class="pl-head-row">
+            <div>
+              <h2 class="pl-title" id="placesTitle">新收录的地方</h2>
+              <p class="pl-sub">三十六枚章之外，又多了几处想去的地方。世界留言簿还在生长，这一批是新添进来的坐标。</p>
+            </div>
+            <a class="pl-all" href="landmarks.html#atlasExtended">查看全部扩展馆藏 →</a>
+          </div>
+        </header>
+        <div class="pl-grid" id="placesGrid"></div>
+        <p class="pl-empty" id="placesEmpty" hidden>新收录还在路上，先回图鉴看看三十六处老地方。</p>
+      </div>
     </section>
 
     <!-- ============ 足迹盲盒 · 抽一张陌生人的车票（v3.4，js/blindbox.js 渲染；默认 hidden，没有可用足迹时保持 hidden） ============ -->
@@ -645,6 +663,8 @@
   <script defer src="js/timeletter.js"></script>
   <script defer src="data/wonders.js"></script>
   <script defer src="js/wonders.js"></script>
+  <script defer src="data/places.js"></script>
+  <script defer src="js/places.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

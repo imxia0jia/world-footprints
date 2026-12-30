@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/chronicle.css" />
   <link rel="stylesheet" href="css/wonders.css" />
   <link rel="stylesheet" href="css/stories.css" />
+  <link rel="stylesheet" href="css/places.css" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -183,6 +184,24 @@
         </div>
       </div>
     </section>
+
+    <section class="places-extended" id="atlasExtended" aria-labelledby="placesExtendedTitle" hidden>
+      <div class="container">
+        <header class="pl-head">
+          <p class="pl-eyebrow"><span class="pl-dot" aria-hidden="true"></span>EXTENDED COLLECTION · 扩展馆藏</p>
+          <div class="pl-head-row">
+            <div>
+              <h2 class="pl-title" id="placesExtendedTitle">扩展馆藏</h2>
+              <p class="pl-sub">三十六枚章之外，又多了几处想去的地方。世界留言簿还在生长，这一批是新添进来的坐标。</p>
+            </div>
+            <span class="pl-count" id="placesExtendedCount">12 处新坐标 · 自由地点足迹</span>
+          </div>
+        </header>
+        <div class="pl-grid pl-grid--atlas" id="placesAtlasGrid"></div>
+        <p class="pl-empty" id="placesAtlasEmpty" hidden>扩展馆藏暂时没有可展示的地点。</p>
+        <p class="pl-foot-note">扩展馆藏不计入 36 枚地标印章与世界护照格；打卡时按自由地点记录，发布后展示在足迹墙与我的足迹。</p>
+      </div>
+    </section>
   </main>
 
   <!-- ============ 详情 ============ -->
@@ -330,6 +349,8 @@
   <script defer src="js/weather.js"></script>
   <script defer src="js/chronicle.js"></script>
   <script defer src="js/atlas.js"></script>
+  <script defer src="data/places.js"></script>
+  <script defer src="js/places.js"></script>
   <script defer src="js/notes.js"></script>
 </body>
 </html>

@@ -127,6 +127,25 @@
       if (location.hash !== "#checkin") return;
       setTimeout(function () {
         const params = new URLSearchParams(location.search);
+        const placeId = params.get("place");
+        if (placeId && window.WFPlaces && typeof WFPlaces.get === "function") {
+          const p = WFPlaces.get(placeId);
+          if (p) {
+            openCheckin("custom", "custom");
+            const nameEl = $("#placeName");
+            if (nameEl) nameEl.value = p.name;
+            const contEl = $("#customContinent");
+            if (contEl) {
+              let has = false;
+              for (let oi = 0; oi < contEl.options.length; oi++) {
+                if (contEl.options[oi].value === p.continent) { has = true; break; }
+              }
+              if (has) contEl.value = p.continent;
+            }
+            history.replaceState(null, "", location.pathname);
+            return;
+          }
+        }
         const wonderId = params.get("wonder");
         if (wonderId && window.WFWonders && typeof WFWonders.get === "function") {
           const w = WFWonders.get(wonderId);

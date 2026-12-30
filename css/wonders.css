@@ -1,0 +1,208 @@
+#wondersPage { min-width: 0; }
+#wondersPage .wnd-hero {
+  position: relative;
+  padding: 104px 0 36px;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+}
+#wondersPage .wnd-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--gold, #e3b56a);
+}
+#wondersPage .wnd-hero h1 {
+  margin: 18px 0 20px;
+  font-size: clamp(1.9rem, 3.8vw, 3rem);
+  line-height: 1.28;
+  letter-spacing: 0.02em;
+}
+#wondersPage .wnd-hero h1 .gold { color: var(--gold, #e3b56a); }
+#wondersPage .wnd-hero-desc {
+  max-width: 600px;
+  color: var(--ink-soft, #b9c6d8);
+  font-size: 0.96rem;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+#wondersPage .wnd-figs { display: flex; flex-wrap: wrap; gap: 42px; margin-top: 34px; }
+#wondersPage .wnd-figs > div { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+#wondersPage .wnd-figs b {
+  font-family: var(--font-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 1.9rem;
+  font-weight: 400;
+  color: var(--ink, #e9eff8);
+}
+#wondersPage .wnd-figs span { font-size: 0.74rem; letter-spacing: 0.12em; color: var(--muted, #8794a8); }
+#wondersPage .wnd-back { display: inline-flex; margin-top: 22px; font-size: 0.82rem; color: var(--ink-soft, #b9c6d8); }
+#wondersPage .wnd-back:hover { color: var(--gold, #e3b56a); }
+#wondersPage .wnd-back:focus-visible { outline: 2px solid var(--gold, #e3b56a); outline-offset: 3px; border-radius: 6px; }
+#wondersPage .wnd-bar-wrap { padding: 16px 0; border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.09)); }
+#wondersPage .wnd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; min-width: 0; }
+#wondersPage #wndCats { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+#wondersPage .wnd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted, #8794a8);
+  font-family: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+#wondersPage .wnd-chip i { font-style: normal; font-size: 0.7rem; color: var(--muted, #8794a8); }
+#wondersPage .wnd-chip:hover { color: var(--ink-soft, #b9c6d8); border-color: var(--line-strong, rgba(227, 181, 106, 0.32)); }
+#wondersPage .wnd-chip.is-active { color: #1a1206; border-color: transparent; background: linear-gradient(140deg, #e9c27f, #d8a457); }
+#wondersPage .wnd-chip.is-active i { color: #1a1206; }
+#wondersPage .wnd-chip:focus-visible { outline: 2px solid var(--gold, #e3b56a); outline-offset: 2px; }
+#wondersPage #wndSearch {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink, #e9eff8);
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+#wondersPage #wndSearch::placeholder { color: var(--muted, #8794a8); }
+#wondersPage #wndSearch:focus-visible { outline: 2px solid var(--gold, #e3b56a); outline-offset: 2px; }
+#wondersPage #wndCount { flex: 0 0 auto; margin: 0; font-size: 0.78rem; color: var(--muted, #8794a8); }
+#wondersPage .wnd-main { padding: 30px 0 60px; }
+#wondersPage #wndGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+#wondersPage .wnd-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+  border-radius: var(--radius, 20px);
+  background: linear-gradient(160deg, rgba(20, 32, 48, 0.72), rgba(9, 15, 24, 0.9));
+}
+#wondersPage .wnd-no {
+  font-family: var(--font-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--gold, #e3b56a);
+}
+#wondersPage .wnd-cat {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: var(--gold, #e3b56a);
+}
+#wondersPage .wnd-record { margin: 12px 0 0; font-size: 0.8rem; color: var(--ink-soft, #b9c6d8); letter-spacing: 0.03em; overflow-wrap: anywhere; }
+#wondersPage .wnd-metric {
+  margin: 10px 0 0;
+  font-family: var(--font-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink, #e9eff8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wondersPage .wnd-metric-note { margin: 5px 0 0; font-size: 0.72rem; color: var(--muted, #8794a8); overflow-wrap: anywhere; }
+#wondersPage .wnd-name {
+  margin: 14px 0 0;
+  font-family: var(--font-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--ink, #e9eff8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wondersPage .wnd-name em { font-style: normal; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted, #8794a8); }
+#wondersPage .wnd-meta { margin: 6px 0 0; font-size: 0.74rem; color: var(--muted, #8794a8); overflow-wrap: anywhere; }
+#wondersPage .wnd-desc {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.85;
+  color: var(--ink-soft, #b9c6d8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wondersPage .wnd-tip {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--gold, #e3b56a);
+  background: rgba(227, 181, 106, 0.06);
+  font-size: 0.76rem;
+  line-height: 1.75;
+  color: var(--ink-soft, #b9c6d8);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#wondersPage .wnd-tip span { display: block; margin-bottom: 3px; font-size: 0.68rem; letter-spacing: 0.12em; color: var(--gold, #e3b56a); }
+#wondersPage .wnd-coords { margin: 10px 0 0; font-size: 0.72rem; color: var(--muted, #8794a8); overflow-wrap: anywhere; }
+#wondersPage .wnd-acts { margin-top: auto; padding-top: 16px; }
+#wondersPage #wndEmpty {
+  margin-top: 16px;
+  padding: 40px 20px;
+  border: 1px dashed var(--line, rgba(255, 255, 255, 0.09));
+  border-radius: var(--radius, 20px);
+  text-align: center;
+  color: var(--muted, #8794a8);
+}
+#wondersPage #wndEmpty p { margin: 0 0 16px; }
+#wondersPage #wndReset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+  border-radius: var(--radius-sm, 12px);
+  background: transparent;
+  color: var(--gold, #e3b56a);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+#wondersPage #wndReset:focus-visible { outline: 2px solid var(--gold, #e3b56a); outline-offset: 3px; }
+#wondersPage #wndNote { margin: 26px 0 0; font-size: 0.72rem; line-height: 1.7; color: var(--muted, #8794a8); overflow-wrap: anywhere; }
+#atlasWondersEntry { padding: 18px 0; }
+#atlasWondersEntry .awe-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong, rgba(227, 181, 106, 0.32));
+  border-radius: var(--radius, 20px);
+  background: linear-gradient(160deg, rgba(20, 34, 52, 0.72), rgba(9, 15, 24, 0.9));
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+#atlasWondersEntry .awe-kicker { flex: 0 0 auto; font-size: 0.7rem; letter-spacing: 0.16em; color: var(--gold, #e3b56a); }
+#atlasWondersEntry #aweTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink, #e9eff8);
+  overflow-wrap: anywhere;
+}
+#atlasWondersEntry .awe-go { flex: 0 0 auto; margin-left: auto; font-size: 0.82rem; color: var(--gold, #e3b56a); }
+#atlasWondersEntry .awe-link:hover { border-color: var(--gold, #e3b56a); }
+#atlasWondersEntry .awe-link:focus-visible { outline: 2px solid var(--gold, #e3b56a); outline-offset: 3px; }
+@media (max-width: 900px) {
+  #wondersPage #wndGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  #wondersPage .wnd-hero { padding: 80px 0 28px; }
+  #wondersPage #wndGrid { grid-template-columns: 1fr; }
+  #wondersPage #wndSearch { flex: 1 1 100%; }
+}

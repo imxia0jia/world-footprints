@@ -126,7 +126,27 @@
     function openFromHash() {
       if (location.hash !== "#checkin") return;
       setTimeout(function () {
-        const lm = new URLSearchParams(location.search).get("lm");
+        const params = new URLSearchParams(location.search);
+        const wonderId = params.get("wonder");
+        if (wonderId && window.WFWonders && typeof WFWonders.get === "function") {
+          const w = WFWonders.get(wonderId);
+          if (w) {
+            openCheckin("custom", "custom");
+            const nameEl = $("#placeName");
+            if (nameEl) nameEl.value = w.name;
+            const contEl = $("#customContinent");
+            if (contEl) {
+              let has = false;
+              for (let oi = 0; oi < contEl.options.length; oi++) {
+                if (contEl.options[oi].value === w.continent) { has = true; break; }
+              }
+              if (has) contEl.value = w.continent;
+            }
+            history.replaceState(null, "", location.pathname);
+            return;
+          }
+        }
+        const lm = params.get("lm");
         openCheckin(lm && findLandmark(lm) ? lm : undefined);
         history.replaceState(null, "", location.pathname);
       }, 260);

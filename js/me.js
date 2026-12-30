@@ -252,6 +252,7 @@
     renderMsgBtn();
     refreshTimelineFilter();
     renderStamps();
+    renderYearCal();
     renderTimeLetter();
     renderMap();
     renderYearbookBtn();
@@ -634,6 +635,17 @@
       return;
     }
     const ok = window.WFPersona.mount(box, state.view, { nick: state.nick, source: "me" });
+    box.hidden = !ok;
+  }
+
+  function renderYearCal() {
+    const box = $("#meCalendar");
+    if (!box) return;
+    if (!window.WFCalendar || !window.WFCalendar.mount) {
+      box.hidden = true;
+      return;
+    }
+    const ok = window.WFCalendar.mount(box, state.view, { nick: state.nick, source: "me" });
     box.hidden = !ok;
   }
 

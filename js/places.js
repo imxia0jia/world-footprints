@@ -343,6 +343,36 @@
     setDetailText("plDetailBest", clean(it.best));
     var go = document.getElementById("plDetailGo");
     if (go) go.href = "index.html?place=" + encodeURIComponent(String(it.id)) + "#checkin";
+    renderRelated(it);
+  }
+  function renderRelated(it) {
+    var wrap = document.getElementById("plDetailRelatedWrap");
+    var host = document.getElementById("plDetailRelated");
+    if (!wrap || !host) return;
+    while (host.firstChild) host.removeChild(host.firstChild);
+    var cont = clean(it.continent);
+    var all = Array.isArray(window.LANDMARKS) ? window.LANDMARKS : [];
+    var picks = [];
+    for (var i = 0; i < all.length && picks.length < 4; i++) {
+      var x = all[i];
+      if (x && x.id != null && clean(x.continent) === cont) picks.push(x);
+    }
+    if (!picks.length) {
+      wrap.hidden = true;
+      return;
+    }
+    var title = document.getElementById("plDetailRelTitle");
+    if (title) title.textContent = "同洲 36 站馆藏 · " + cont + " · 前 " + picks.length + " 站";
+    wrap.hidden = false;
+    for (var j = 0; j < picks.length; j++) {
+      var p = picks[j];
+      var a = document.createElement("a");
+      a.className = "pl-detail-rel-link";
+      a.href = "landmarks.html?lm=" + encodeURIComponent(String(p.id));
+      a.textContent = clean(p.name);
+      a.setAttribute("aria-label", "看 36 站馆藏：" + clean(p.name));
+      host.appendChild(a);
+    }
   }
   function stepDetail(delta) {
     var cur = get(state.detail);

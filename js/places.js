@@ -275,6 +275,41 @@
     if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
     return { x: ((lng + 180) / 360) * 100, y: ((90 - lat) / 180) * 100 };
   }
+  function renderCoordFacts(box) {
+    if (!box) return;
+    var wrap = box.querySelector("#plCoordFactsWrap");
+    var host = box.querySelector("#plCoordFacts");
+    if (!host) return;
+    while (host.firstChild) host.removeChild(host.firstChild);
+    var full = list();
+    var picks = { north: null, south: null, east: null, west: null };
+    for (var i = 0; i < full.length; i++) {
+      var it = full[i];
+      if (!it || !coordXY(it)) continue;
+      var lat = Number(it.lat), lng = Number(it.lng);
+      if (!picks.north || lat > Number(picks.north.lat)) picks.north = it;
+      if (!picks.south || lat < Number(picks.south.lat)) picks.south = it;
+      if (!picks.east || lng > Number(picks.east.lng)) picks.east = it;
+      if (!picks.west || lng < Number(picks.west.lng)) picks.west = it;
+    }
+    var order = [["north", "最北", "NORTH"], ["south", "最南", "SOUTH"], ["east", "最东", "EAST"], ["west", "最西", "WEST"]];
+    var count = 0;
+    for (var k = 0; k < order.length; k++) {
+      var key = order[k][0], label = order[k][1], en = order[k][2], row = picks[key];
+      if (!row) continue;
+      var btn = el("button", "pl-coord-fact");
+      btn.type = "button";
+      btn.setAttribute("data-coord-fact", key);
+      btn.setAttribute("data-coord-id", String(row.id == null ? "" : row.id));
+      btn.setAttribute("aria-label", "查看" + clean(row.name) + "详情（" + label + "）");
+      btn.appendChild(el("span", "pl-coord-fact-tag", label + " · " + en));
+      btn.appendChild(el("strong", "pl-coord-fact-name", clean(row.name)));
+      btn.appendChild(el("span", "pl-coord-fact-val", coordText(row)));
+      host.appendChild(btn);
+      count++;
+    }
+    if (wrap) wrap.hidden = count === 0;
+  }
   function renderCoord(box, data, full) {
     if (!box) return;
     var plate = box.querySelector("#plCoordPlate");
@@ -332,6 +367,7 @@
       }
       legend.hidden = legend.children.length === 0;
     }
+    renderCoordFacts(box);
   }
   function ensureTools(box) {
     if (!box) return;
@@ -399,6 +435,16 @@
         var dot = target && target.closest ? target.closest(".pl-coord-dot") : null;
         if (!dot || !plate.contains(dot)) return;
         openDetail(dot.getAttribute("data-coord-id"), dot);
+      });
+    }
+    var facts = box.querySelector("#plCoordFacts");
+    if (facts && facts.getAttribute("data-pl-coord-facts-bound") !== "1") {
+      facts.setAttribute("data-pl-coord-facts-bound", "1");
+      facts.addEventListener("click", function (e) {
+        var target = e.target;
+        var card = target && target.closest ? target.closest(".pl-coord-fact") : null;
+        if (!card || !facts.contains(card)) return;
+        openDetail(card.getAttribute("data-coord-id"), card);
       });
     }
   }

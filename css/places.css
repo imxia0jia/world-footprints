@@ -837,3 +837,76 @@
   #atlasExtended .pl-coord-dot:hover .pl-coord-pin { top: 3px; left: 3px; }
   #atlasExtended .pl-coord-name { font-size: 0.64rem; }
 }
+#atlasExtended .pl-coord-facts {
+  max-width: 960px;
+  margin-top: 18px;
+  min-width: 0;
+}
+#atlasExtended .pl-coord-facts[hidden] { display: none; }
+#atlasExtended .pl-coord-facts-title {
+  margin: 0 0 4px;
+  color: var(--ink, #e9eff8);
+  font-family: var(--font-serif, "Noto Serif SC", Georgia, serif);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+#atlasExtended .pl-coord-facts-note {
+  margin: 0 0 12px;
+  color: var(--muted, #8794a8);
+  font-size: 0.74rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#atlasExtended .pl-coord-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#atlasExtended .pl-coord-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 14px;
+  background: rgba(14, 27, 46, 0.62);
+  color: var(--ink, #e9eff8);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#atlasExtended .pl-coord-fact:hover { border-color: var(--line-strong, rgba(227, 181, 106, 0.32)); }
+#atlasExtended .pl-coord-fact:focus-visible {
+  outline: 2px solid var(--gold, #e3b56a);
+  outline-offset: 2px;
+}
+#atlasExtended .pl-coord-fact-tag {
+  color: var(--gold, #e3b56a);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+#atlasExtended .pl-coord-fact-name {
+  color: var(--ink, #e9eff8);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#atlasExtended .pl-coord-fact-val {
+  color: var(--ink-soft, #b9c6d8);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  #atlasExtended .pl-coord-facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #atlasExtended .pl-coord-fact { min-height: 78px; padding: 10px 12px; border-radius: 12px; }
+  #atlasExtended .pl-coord-fact-name { font-size: 0.82rem; }
+  #atlasExtended .pl-coord-fact-val { font-size: 0.68rem; }
+}

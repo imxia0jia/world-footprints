@@ -277,7 +277,14 @@
       selEl.addEventListener("change", function () {
         var y = +selEl.value;
         var s2 = derive(state.rows, { nick: state.nick, year: y, landmarks: state.landmarks });
-        if (s2.empty) { box.hidden = true; return; }
+        if (s2.empty) {
+          while (box.firstChild) box.removeChild(box.firstChild);
+          state.year = 0;
+          state.selected = "";
+          state.snap = null;
+          box.hidden = true;
+          return;
+        }
         state.year = s2.year;
         state.selected = s2.selected.date;
         state.snap = s2;
@@ -311,7 +318,13 @@
       box.hidden = false;
       return true;
     } catch (e) {
-      if (box) box.hidden = true;
+      if (box) {
+        while (box.firstChild) box.removeChild(box.firstChild);
+        box.hidden = true;
+      }
+      state.year = 0;
+      state.selected = "";
+      state.snap = null;
       return false;
     }
   }

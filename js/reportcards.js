@@ -27,6 +27,8 @@
     caption: ""
   };
 
+  var blobSeq = 0;
+
   function $(id) { return document.getElementById(id); }
 
   function num(v) {
@@ -532,11 +534,13 @@
 
   function queueBlob(snap) {
     var cv = $("rpCardCanvas");
+    var seq = ++blobSeq;
     state.busy = true;
     new Promise(function (resolve, reject) {
       if (!cv || !cv.toBlob) { reject(new Error("no canvas")); return; }
       cv.toBlob(function (b) { b ? resolve(b) : reject(new Error("blob")); }, "image/png");
     }).then(function (blob) {
+      if (seq !== blobSeq) return;
       state.busy = false;
       if (!state.open) { return; }
       revokeOld();
@@ -549,6 +553,7 @@
         dl.removeAttribute("aria-disabled");
       }
     }).catch(function () {
+      if (seq !== blobSeq) return;
       state.busy = false;
       toast("小卡生成没成功，换个浏览器再试试");
     });
@@ -610,6 +615,7 @@
     state.chapter = null;
     state.caption = "";
     state.busy = false;
+    blobSeq++;
   }
 
   function legacyCopy(text) {

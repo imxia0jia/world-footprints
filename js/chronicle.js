@@ -158,18 +158,18 @@
     var list = $("amChronicleList");
     var more = $("amChronicleMore");
     var n = state.entries.length;
-    if (list) list.innerHTML = "";
+    if (list) { list.innerHTML = ""; list.hidden = n === 0; }
     if (n === 0) {
       if (more) { more.hidden = true; more.setAttribute("aria-expanded", "false"); }
       return;
     }
     var reversed = state.entries.slice().reverse();
     var shown = state.expanded ? reversed : reversed.slice(0, PAGE_SIZE);
-    if (list) list.innerHTML = shown.map(itemHTML).join("");
+    if (list) { list.innerHTML = shown.map(itemHTML).join(""); list.hidden = false; }
     if (more) {
       more.hidden = n <= PAGE_SIZE;
       more.setAttribute("aria-expanded", String(state.expanded));
-      more.textContent = state.expanded ? "收起" : "展开更早的 " + (n - PAGE_SIZE) + " 页";
+      more.textContent = state.expanded ? "收起" : "展开更早的 " + Math.max(0, n - PAGE_SIZE) + " 页";
     }
   }
 
@@ -196,12 +196,11 @@
   function ensureBound() {
     if (state.bound) return;
     var more = $("amChronicleMore");
-    if (more) {
-      more.addEventListener("click", function () {
-        state.expanded = !state.expanded;
-        renderListAndMore();
-      });
-    }
+    if (!more) return;
+    more.addEventListener("click", function () {
+      state.expanded = !state.expanded;
+      renderListAndMore();
+    });
     state.bound = true;
   }
 
@@ -215,6 +214,9 @@
       render();
     } catch (e) {
       state.entries = [];
+      state.rows = [];
+      state.expanded = false;
+      try { render(); } catch (e2) {}
     }
   }
 

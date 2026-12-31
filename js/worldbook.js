@@ -53,7 +53,8 @@
     entries.forEach(function (e) { yearSet[e.y] = true; });
     var years = Object.keys(yearSet).map(Number).sort(function (a, b) { return b - a; });
     var want = opts.year;
-    var year = (Number.isInteger(want) && want > 0 && years.indexOf(want) >= 0) ? want : years[0];
+    var wantNum = typeof want === "string" && want.trim() !== "" ? Number(want) : want;
+    var year = (typeof wantNum === "number" && Number.isInteger(wantNum) && wantNum > 0 && years.indexOf(wantNum) >= 0) ? wantNum : years[0];
 
     var mine = entries.filter(function (e) { return e.y === year; });
     if (!mine.length) return emptyModel();
@@ -82,7 +83,11 @@
 
       if (!isCustom && lid) {
         lmCount[lid] = (lmCount[lid] || 0) + 1;
-        if (!(lid in lmPlace)) lmPlace[lid] = clean(row.place_name);
+        if (!(lid in lmPlace)) lmPlace[lid] = "";
+        if (!lmPlace[lid]) {
+          var rowPlace = clean(row.place_name);
+          if (rowPlace) lmPlace[lid] = rowPlace;
+        }
         if (!(lid in lmOrder)) lmOrder[lid] = landmarks ? landmarks.indexOf(lmMap[lid]) : -1;
       }
       monthCount[e.monthKey] = (monthCount[e.monthKey] || 0) + 1;
@@ -224,7 +229,10 @@
       box.hidden = false;
       return true;
     } catch (e) {
-      if (box) box.hidden = true;
+      if (box) {
+        while (box.firstChild) box.removeChild(box.firstChild);
+        box.hidden = true;
+      }
       state.year = 0;
       state.snap = null;
       return false;

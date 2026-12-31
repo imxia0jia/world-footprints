@@ -289,6 +289,9 @@
       state.rows = Array.isArray(rows) ? rows : [];
       render();
     } catch (e) {
+      var sec = $("moodcast");
+      if (sec) sec.hidden = true;
+      state.selected = "";
       state.ready = true;
     }
   }

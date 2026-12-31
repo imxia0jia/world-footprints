@@ -20,6 +20,21 @@
     "easter-island": ["M10 56H54", "M24 56V49C18 47 16 41 17 35C18 27 23 19 31 16C39 13 46 18 46 28V56", "M17 32H22", "M18 36H21", "M16 39L13 45L18 45", "M38 34V43", "M25 18Q30 11 37 14", "M30 49V56"],
     "fallback": ["M32 8L37 27L56 32L37 37L32 56L27 37L8 32L27 27Z", "M32 26A6 6 0 1 0 32 38A6 6 0 1 0 32 26"]
   };
+  var COORD_LAND = [
+    "M38 26L58 18L80 20L94 30L104 38L98 48L88 52L80 44L72 50L66 60L58 64L54 56L56 48L46 44L40 36Z",
+    "M116 15L132 12L146 16L152 25L144 34L134 30L128 36L120 31L114 23Z",
+    "M80 70L94 66L104 72L108 86L104 102L98 118L90 126L84 116L82 102L78 88Z",
+    "M166 34L178 28L196 30L204 38L198 44L188 42L182 48L174 46L170 42Z",
+    "M168 54L188 50L204 54L212 66L210 82L202 96L194 110L186 114L180 100L178 84L170 72L166 62Z",
+    "M206 24L232 18L262 20L286 26L304 34L312 44L304 52L292 56L282 50L270 56L260 50L248 54L238 46L226 50L216 42L208 34Z",
+    "M250 62L266 60L278 66L286 74L280 82L268 78L258 74L250 70Z",
+    "M286 98L304 92L322 96L330 110L326 122L312 128L298 122L290 112Z",
+    "M18 160L48 156L82 158L120 156L160 158L200 156L240 158L280 156L318 158L342 162L338 170L300 172L260 170L220 172L180 170L140 172L100 170L60 172L24 170L18 166Z",
+    "M198 78L208 74L216 80L218 90L212 98L204 102L200 94Z",
+    "M212 104L220 100L226 106L222 114L214 112Z",
+    "M230 118L236 114L242 120L238 126L232 124Z",
+    "M254 126L262 122L268 130L262 136L256 134Z"
+  ];
   function glyphId(id) {
     var key = clean(id);
     return Object.prototype.hasOwnProperty.call(GLYPHS, key) ? key : "fallback";
@@ -236,6 +251,88 @@
     if (!empty) return;
     empty.textContent = active ? "没有找到匹配的扩展馆藏，试试别的大洲或关键词。" : "扩展馆藏暂时没有可展示的地点。";
   }
+  function createCoordSvg() {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "pl-coord-svg");
+    svg.setAttribute("viewBox", "0 0 360 180");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var grid = document.createElementNS(SVG_NS, "path");
+    grid.setAttribute("class", "pl-coord-grid");
+    grid.setAttribute("d", "M0 30H360M0 90H360M0 150H360M180 0V180");
+    svg.appendChild(grid);
+    for (var i = 0; i < COORD_LAND.length; i++) {
+      var land = document.createElementNS(SVG_NS, "path");
+      land.setAttribute("class", "pl-coord-land");
+      land.setAttribute("d", COORD_LAND[i]);
+      svg.appendChild(land);
+    }
+    return svg;
+  }
+  function coordXY(it) {
+    var lat = Number(it.lat), lng = Number(it.lng);
+    if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    return { x: ((lng + 180) / 360) * 100, y: ((90 - lat) / 180) * 100 };
+  }
+  function renderCoord(box, data, full) {
+    if (!box) return;
+    var plate = box.querySelector("#plCoordPlate");
+    var sub = box.querySelector("#plCoordSub");
+    var empty = box.querySelector("#plCoordEmpty");
+    var legend = box.querySelector("#plCoordLegend");
+    var rows = Array.isArray(data) ? data : [];
+    var total = Array.isArray(full) ? full.length : 0;
+    var shown = 0;
+    if (plate) {
+      while (plate.firstChild) plate.removeChild(plate.firstChild);
+      plate.appendChild(createCoordSvg());
+      for (var i = 0; i < rows.length; i++) {
+        var it = rows[i];
+        if (!it) continue;
+        var pt = coordXY(it);
+        if (!pt) continue;
+        var dot = el("button", "pl-coord-dot");
+        dot.type = "button";
+        dot.setAttribute("data-coord-id", String(it.id == null ? "" : it.id));
+        dot.setAttribute("aria-label", "查看" + clean(it.name) + "详情");
+        dot.style.left = pt.x.toFixed(3) + "%";
+        dot.style.top = pt.y.toFixed(3) + "%";
+        var pin = el("span", "pl-coord-pin");
+        pin.setAttribute("aria-hidden", "true");
+        dot.appendChild(pin);
+        var name = el("span", "pl-coord-name", clean(it.name));
+        name.setAttribute("aria-hidden", "true");
+        dot.appendChild(name);
+        plate.appendChild(dot);
+        shown++;
+      }
+    }
+    if (sub) {
+      if (!shown) sub.textContent = "当前筛选下暂无可落点馆藏 · 清空筛选可恢复全图";
+      else if (total && shown !== total) sub.textContent = "当前显示 " + shown + " / 共 " + total + " 处 · 按经纬度落点 · 点击金点查看详情";
+      else sub.textContent = "共 " + shown + " 处馆藏 · 按经纬度落点 · 点击金点查看详情";
+    }
+    if (empty) empty.hidden = shown > 0;
+    if (legend) {
+      while (legend.firstChild) legend.removeChild(legend.firstChild);
+      for (var c = 0; c < CONTINENTS.length; c++) {
+        var cont = CONTINENTS[c];
+        var n = 0;
+        for (var k = 0; k < rows.length; k++) {
+          if (!rows[k] || !coordXY(rows[k])) continue;
+          if (clean(rows[k].continent) === cont) n++;
+        }
+        if (!n) continue;
+        var li = el("li", "pl-coord-leg");
+        li.setAttribute("data-continent", cont);
+        li.appendChild(el("span", "pl-coord-leg-name", cont));
+        li.appendChild(el("span", "pl-coord-leg-count", String(n)));
+        legend.appendChild(li);
+      }
+      legend.hidden = legend.children.length === 0;
+    }
+  }
   function ensureTools(box) {
     if (!box) return;
     if (box.getAttribute("data-pl-tools") !== "1") {
@@ -292,6 +389,16 @@
         var btn = target && target.closest ? target.closest(".pl-detail") : null;
         if (!btn || !grid.contains(btn)) return;
         openDetail(btn.getAttribute("data-pl-detail"), btn);
+      });
+    }
+    var plate = box.querySelector("#plCoordPlate");
+    if (plate && plate.getAttribute("data-pl-coord-bound") !== "1") {
+      plate.setAttribute("data-pl-coord-bound", "1");
+      plate.addEventListener("click", function (e) {
+        var target = e.target;
+        var dot = target && target.closest ? target.closest(".pl-coord-dot") : null;
+        if (!dot || !plate.contains(dot)) return;
+        openDetail(dot.getAttribute("data-coord-id"), dot);
       });
     }
   }
@@ -511,6 +618,7 @@
       }
       box.hidden = false;
       if (mode === "atlas" && auto) syncTools(box, full, 0, []);
+      if (mode === "atlas") renderCoord(box, [], full);
       return false;
     }
     try {
@@ -532,6 +640,7 @@
       state.total = (mode === "atlas" && auto) ? full.length : data.length;
       state.shown = data.length;
       if (mode === "atlas" && auto) syncTools(box, full, data.length, data);
+      if (mode === "atlas") renderCoord(box, data, full);
       return true;
     } catch (err) {
       state.shown = 0;
@@ -543,6 +652,7 @@
         empty.hidden = false;
       }
       if (mode === "atlas" && auto) syncTools(box, full, 0, []);
+      if (mode === "atlas") renderCoord(box, [], full);
       return false;
     }
   }

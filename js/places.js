@@ -4,6 +4,49 @@
   var CONTINENTS = ["亚洲", "欧洲", "非洲", "北美洲", "南美洲", "大洋洲"];
   var SORTS = ["default", "name", "category", "reverse"];
   var CATEGORY_ORDER = ["历史文明", "建筑奇观", "自然地理"];
+  var SVG_NS = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
+  var GLYPHS = {
+    "mogao-caves": ["M6 54H58", "M14 54V32H34V54", "M18 54V42H30V54", "M14 44H34", "M16 36H32", "M18 28H30", "M24 14V32", "M38 54V42Q38 36 44 36Q50 36 50 42V54", "M52 54V46Q52 42 56 42V54"],
+    "leshan-buddha": ["M12 54C12 45 20 41 32 41C44 41 52 45 52 54", "M22 36C22 26 26 19 32 19C38 19 42 26 42 36C42 42 38 44 32 44C26 44 22 42 22 36Z", "M26 23Q32 18 38 23", "M27 32Q28.5 33.5 30 32", "M34 32Q35.5 33.5 37 32", "M32 35V39", "M29 41Q32 43 35 41"],
+    "fujian-tulou": ["M32 10A22 22 0 1 0 32 54A22 22 0 1 0 32 10", "M32 20A12 12 0 1 0 32 44A12 12 0 1 0 32 20", "M28 54V44H36V54", "M32 4V10", "M50 14L45 19", "M14 14L19 19"],
+    "jiuzhaigou": ["M6 39L20 16L30 32L38 22L58 40", "M8 49Q16 45 24 49T40 49T56 49", "M8 56Q16 52 24 56T40 56T56 56", "M48 13A4 4 0 1 0 48 21A4 4 0 1 0 48 13"],
+    "cappadocia": ["M6 54H58", "M12 54V34L18 14L24 34V54", "M10 34H26", "M26 54V42L31 26L36 42V54", "M24 42H38", "M40 54V38L46 22L52 38V54", "M38 38H54", "M18 30V34", "M46 34V38"],
+    "acropolis": ["M8 54H56", "M10 50H54", "M16 50V28", "M24 50V28", "M32 50V28", "M40 50V28", "M48 50V28", "M12 28L32 14L52 28Z", "M14 28H50", "M6 58H58"],
+    "versailles": ["M6 54H58", "M14 54V32H50V54", "M20 32L27 25L37 25L44 32", "M6 54V42H14", "M50 54V42H58", "M24 54V36H30V54", "M34 54V36H40V54", "M31 54V46Q32 44 33 46V54", "M18 38V44", "M46 38V44"],
+    "cologne-cathedral": ["M6 54H58", "M16 54V28L20 8L24 28V54", "M40 54V28L44 8L48 28V54", "M24 54V38H40V54", "M24 38L32 29L40 38", "M29 54V46Q32 42 35 46V54", "M20 28V54", "M44 28V54"],
+    "abu-simbel": ["M8 54H56", "M10 54V30H54V54", "M6 30V26H58V30", "M12 54V43H18V54", "M15 43V33", "M22 54V43H26V54", "M24 43V33", "M29 54V41Q32 37 35 41V54", "M38 54V43H42V54", "M40 43V33", "M46 54V43H52V54", "M49 43V33"],
+    "lalibela": ["M8 56H56", "M12 54V22H52V54", "M26 22H38V30H34V44H38V52H26V44H30V30H26Z", "M20 22V30", "M44 22V30"],
+    "antelope-canyon": ["M8 56C18 42 22 28 24 8", "M20 56C30 42 34 28 36 8", "M32 56C42 42 46 28 48 8", "M44 56C52 44 56 30 58 12", "M6 56H58", "M27 20Q32 16 37 20"],
+    "easter-island": ["M10 56H54", "M24 56V49C18 47 16 41 17 35C18 27 23 19 31 16C39 13 46 18 46 28V56", "M17 32H22", "M18 36H21", "M16 39L13 45L18 45", "M38 34V43", "M25 18Q30 11 37 14", "M30 49V56"],
+    "fallback": ["M32 8L37 27L56 32L37 37L32 56L27 37L8 32L27 27Z", "M32 26A6 6 0 1 0 32 38A6 6 0 1 0 32 26"]
+  };
+  function glyphId(id) {
+    var key = clean(id);
+    return Object.prototype.hasOwnProperty.call(GLYPHS, key) ? key : "fallback";
+  }
+  function glyphNode(id) {
+    var key = glyphId(id);
+    var paths = GLYPHS[key];
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "pl-glyph");
+    svg.setAttribute("viewBox", "0 0 64 64");
+    svg.setAttribute("width", "64");
+    svg.setAttribute("height", "64");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("data-glyph", key);
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.7");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    for (var i = 0; i < paths.length; i++) {
+      var p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", paths[i]);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
   function clean(v) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim(); }
   function source() { return Array.isArray(window.PLACES) ? window.PLACES : []; }
   function list() {
@@ -53,7 +96,9 @@
   function card(it, index, mode, lucky) {
     var art = el("article", "pl-card" + (mode === "home" ? " pl-card--home" : "") + (lucky ? " pl-card--lucky" : ""));
     art.setAttribute("data-place", String(it.id == null ? "" : it.id));
+    art.setAttribute("data-glyph", glyphId(it.id));
     var visual = el("div", "pl-visual");
+    visual.appendChild(glyphNode(it.id));
     visual.appendChild(el("span", "pl-no", "No." + pad(index + 1)));
     visual.appendChild(el("span", "pl-tag", "新收录"));
     visual.appendChild(el("strong", "pl-index", pad(index + 1)));
@@ -343,6 +388,11 @@
     setDetailText("plDetailBest", clean(it.best));
     var go = document.getElementById("plDetailGo");
     if (go) go.href = "index.html?place=" + encodeURIComponent(String(it.id)) + "#checkin";
+    var mark = document.getElementById("plDetailGlyph");
+    if (mark) {
+      while (mark.firstChild) mark.removeChild(mark.firstChild);
+      mark.appendChild(glyphNode(it.id));
+    }
     renderRelated(it);
   }
   function renderRelated(it) {
